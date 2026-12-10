@@ -143,7 +143,7 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
     }
     return;
   }
-  if (crop.kind === 'head' && crop.id === 'cabbage') {
+  if (crop.kind === 'head' && crop.id !== 'pumpkin') { // cabbage / cauliflower head
     leafFan(6, 21 * s * grow, y - 4 * s);
     if (stage >= 2) {
       const R = (stage === 4 ? 15.5 : 11) * s;
@@ -228,8 +228,41 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
     }
     return;
   }
-  // kale / thyme: ruffled greens and herb sprigs
-  if (crop.id === 'kale') {
+
+  if (crop.kind === 'fruit') { // apple / plum: young orchard tree, laden boughs
+    stem(ctx, x, y, x + j(6) * 4 * s, y - H * 0.62, 3 * s, '#6b4426', 5.4 * s);
+    stem(ctx, x, y - H * 0.4, x - 13 * s, y - H * 0.78, -4 * s, '#6b4426', 3.4 * s);
+    stem(ctx, x, y - H * 0.48, x + 14 * s, y - H * 0.84, 4 * s, '#6b4426', 3.4 * s);
+    for (const [dx, dy, r] of [[-14, -0.86, 13], [0, -1.02, 15], [14, -0.9, 13], [-6, -0.72, 11], [8, -0.7, 11]])
+      ell(ctx, x + dx * s, y + dy * H, r * s * grow + 3, r * 0.78 * s * grow + 2.4, shade(L, 0.92));
+    for (const [dx, dy, r] of [[-15, -0.92, 10], [-1, -1.1, 12], [13, -0.97, 10]])
+      ell(ctx, x + dx * s, y + dy * H, r * s * grow + 2.4, r * 0.74 * s * grow + 2, L);
+    ell(ctx, x - 8 * s, y - H * 1.08, 9 * s, 4.6 * s, shade(L, 1.24), -0.5); // lit crown
+    if (stage >= 3) for (let i = 0; i < 9; i++) {
+      const dx = j(i + 60) * 30 * s, dy = -H * (0.72 + hash(seed, i + 70) * 0.42);
+      if (stage === 3) { for (let p = 0; p < 5; p++) ell(ctx, x + dx + Math.cos(p * 1.26) * 3 * s, y + dy + Math.sin(p * 1.26) * 3 * s, 2.7 * s, 1.9 * s, '#fff0f4', p * 1.26); circ(ctx, x + dx, y + dy, 1.8 * s, '#f2b01e'); }
+      else orb(ctx, x + dx, y + dy, 4.8 * s, i % 3 ? F : shade(F, 1.18));
+    }
+    return;
+  }
+  if (crop.kind === 'bulb') { // onion / garlic / leek: strap leaves, shoulder bulb
+    for (let i = 0; i < 7; i++) {
+      const a = -1.57 + (i - 3) * 0.3;
+      stem(ctx, x, y - 5 * s, x + Math.cos(a) * H * 0.92, y - 5 * s + Math.sin(a) * H * 0.92, (i - 3) * 2.4 * s, i % 2 ? shade(L, 1.1) : L, 3.6 * s);
+    }
+    if (stage >= 3) {
+      const R = (stage === 4 ? 1 : 0.64);
+      ell(ctx, x, y - 5 * s, 10.5 * s * R + 2, 8 * s * R + 1.6, shade(F, 0.9));
+      ell(ctx, x - 2.4 * s, y - 7.4 * s, 8 * s * R, 6 * s * R, F);
+      ctx.strokeStyle = shade(F, 0.72); ctx.lineWidth = 1.7 * s;
+      for (const dx of [-5.4, -1.8, 1.8, 5.4]) { ctx.beginPath(); ctx.arc(x + dx * s * R, y - 5 * s, 6.4 * s * R, -1.9, -1.2); ctx.stroke(); }
+      ell(ctx, x - 4.4 * s, y - 10.4 * s, 3.6 * s, 2 * s, 'rgba(255,255,246,.8)', -0.5);
+      if (stage === 4) { ell(ctx, x + 15 * s, y - 3.4 * s, 6.4 * s, 4.8 * s, shade(F, 0.94)); ell(ctx, x - 15 * s, y - 3 * s, 5.6 * s, 4.2 * s, F); }
+    }
+    return;
+  }
+  // leafy greens / herb sprigs
+  if (crop.kind === 'leafy') { // kale / spinach / chard ruffle
     for (let i = 0; i < 8; i++) {
       const a = -2.9 + i * 0.4 + j(i) * 0.14;
       leaf(ctx, x + Math.cos(a) * 5 * s, y - 6 * s, 20 * s * grow, 8.6 * s, a, i % 2 ? shade(L, 1.14) : L);

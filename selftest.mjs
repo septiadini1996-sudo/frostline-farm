@@ -1,5 +1,6 @@
 // FROSTLINE engine selftest: frost descent, growth, decision pricing, sales.
-import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, isRipe } from './game/src/world.js';
+import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, isRipe, processRecipe, sellGoods, fillOrder, ORDERS, MEDALS } from './game/src/world.js';
+import { CROPS, FAMILIES, RECIPES } from './game/src/config.js';
 import { stageCover, stageLedger } from './game/src/shots.js';
 let pass = 0, fail = 0;
 const ok = (name, cond) => { cond ? pass++ : (fail++, console.log('FAIL', name)); };
@@ -18,11 +19,19 @@ const before = c.crowns; applyDecision(c, 'Z');
 ok('pick green pays', c.crowns > before);
 const { ledger } = stageLedger();
 ok('ledger sums', ledger.lines.reduce((s, l) => s + l.amount, 0) === ledger.total);
-ok('board ranked', ledger.board[0].score >= ledger.board[1].score && ledger.board[0].you);
+ok('board ranked', ledger.board.every((r, i) => i === 0 || ledger.board[i - 1].score >= r.score) && ledger.board[ledger.rank - 1].you && ledger.board.length === 10);
 const f = newWorld(9); f.frostTonight = 0;
 plotAt(f, 0, 0).tilled = true; plotAt(f, 0, 0).crop = 'berry'; plotAt(f, 0, 0).age = 5;
 sleep(f);
 ok('frost mulches tender crop', plotAt(f, 0, 0).crop === null && plotAt(f, 0, 0).mulch === 1);
 ok('frost descends', f.frostTonight === 1);
+ok('24 crops 8 families', CROPS.length === 24 && FAMILIES.length === 8 && FAMILIES.every(([, ids]) => ids.length === 3));
+ok('120 growth drawings', CROPS.length * 5 === 120);
+ok('12 recipes 36 orders 36 medals', RECIPES.length === 12 && ORDERS.length === 36 && MEDALS.length === 36);
+const k = newWorld(3); k.basket.berry = 6;
+ok('recipe processes', processRecipe(k, 'berry-jam') && k.goods['berry-jam'] === 1 && k.basket.berry === 3);
+ok('goods sell above raw', sellGoods(k) > 3 * 30);
+const o = ORDERS[0]; k.basket[o.crop] = o.qty;
+const kc = k.crowns; ok('order fills and pays', fillOrder(k, 0) && k.crowns === kc + o.pay && k.ordersFilled === 1);
 console.log(`selftest ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

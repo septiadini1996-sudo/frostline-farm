@@ -15,8 +15,10 @@ Each evening the decision panel prices your choices from the real state of
 your fields: pick the threatened row green, raise a stone wall to hold the
 frost one night, or let the frost mulch the crop into +25% yield.
 
-- 12 crops in 6 families, 5 growth stages each (60 growth drawings)
-- 3 animals (goats, hens, ducks), 8 upgrades, 9 medals, 6 neighbour farms
+- 24 crops in 8 families, 5 growth stages each (120 growth drawings)
+- 12 kitchen recipes: basket crops become shelf goods (jam, cider, soup, vials)
+- 36 village orders and 36 medals across harvest, kitchen, and frost craft
+- 3 animals (goats, hens, ducks), 8 upgrades, 10 neighbour farms on the village board
 - Day/season/year calendar, weather forecast, energy, seed pouch, harvest basket
 - Season ledger with itemised sales and a village board; a full almanac
 

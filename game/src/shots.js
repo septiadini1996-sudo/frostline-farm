@@ -28,16 +28,17 @@ export function stageCover() {
   fillFarm(w, {
     0: [['kale', 3], [null], ['thyme', 4], [null], ['kale', 2], [null], ['thyme', 3], [null]],
     1: [['berry', 5], ['berry', 5], ['sunflower', 5], ['berry', 5], ['berry', 4], ['saffron', 6], ['berry', 5], ['sunflower', 4]],
-    2: [['cabbage', 4], ['carrot', 2], ['pumpkin', 5], ['beet', 3], ['cabbage', 2], ['carrot', 3], ['kale', 3], ['pumpkin', 3]],
-    3: [['barley', 3], ['wheat', 2], ['potato', 4], ['barley', 1], [null], ['wheat', 4], ['potato', 2], ['carrot', 1]],
-    4: [['wheat', 3], ['barley', 2], [null], ['cabbage', 3], ['beet', 4], ['barley', 3], [null], ['kale', 1]],
-    5: [['potato', 3], ['carrot', 3], ['wheat', 1], [null], ['barley', 2], ['potato', 1], ['thyme', 2], [null]],
+    2: [['cabbage', 4], ['apple', 6], ['pumpkin', 5], ['beet', 3], ['cauliflower', 5], ['plum', 6], ['kale', 3], ['pumpkin', 3]],
+    3: [['barley', 3], ['wheat', 2], ['potato', 4], ['oat', 3], [null], ['wheat', 4], ['onion', 4], ['carrot', 1]],
+    4: [['wheat', 3], ['spinach', 3], [null], ['cabbage', 3], ['garlic', 5], ['barley', 3], [null], ['chard', 4]],
+    5: [['potato', 3], ['leek', 4], ['wheat', 1], [null], ['lavender', 5], ['potato', 1], ['thyme', 2], [null]],
   });
   plotAt(w, 3, 4).tilled = false; // the hoe target
   w.farmer = { row: 3, col: 3, swing: 0.55, facing: 1 };
   w.tool = 'hoe'; w.selCrop = 'berry';
   Object.assign(w.seeds, { barley: 4, carrot: 6, cabbage: 6, potato: 8, kale: 5, wheat: 3 });
   Object.assign(w.basket, { barley: 8, wheat: 4, carrot: 3, cabbage: 1, potato: 1 });
+  Object.assign(w.goods, { 'berry-jam': 2, 'wheat-loaf': 1 });
   w.decision = computeDecision(w);
   w.callouts = [
     { x: 300, y: 398, text: 'Ripe' },
@@ -78,29 +79,34 @@ export function stageStorm() {
 export function stageLedger() {
   const w = stageCover();
   w.day = 28; w.crowns = 2412; w.energy = 84; w.clock = 16 * 60 + 5;
-  w.medals = ['first-harvest', 'sun-sweet', 'frost-friend', 'high-terrace', 'full-basket', 'lantern', 'wall-raiser'];
+  w.ordersFilled = 17; w.goodsMade = 23;
+  w.medals = Array.from({ length: 20 }, (_, i) => `medal-${i}`);
   const lines = [
-    { label: 'Strawberries · 42 baskets', amount: 1260 },
-    { label: 'Saffron · 9 vials', amount: 468 },
-    { label: 'Pumpkins · 18', amount: 648 },
+    { label: 'Orders filled · 17 of 36', amount: 1184 },
+    { label: 'Strawberry jam · 14 jars', amount: 1092 },
+    { label: 'Saffron vials · 9', amount: 1053 },
+    { label: 'Pumpkin soup · 18 bowls', amount: 1244 },
     { label: 'Barley & wheat · 61 sheaves', amount: 732 },
     { label: 'Honey from the beehives', amount: 214 },
-    { label: 'Lantern Fair prize', amount: 300 },
   ];
   const total = lines.reduce((s, l) => s + l.amount, 0);
   const board = [
+    { name: 'Marta Vane', role: 'market cart', score: 5818 },
     { name: 'You · Frostline', role: 'terraces', score: total, you: true },
-    { name: 'Marta Vane', role: 'market cart', score: 3318 },
-    { name: 'Old Tomas', role: 'stone walls', score: 2974 },
-    { name: 'The Berg sisters', role: 'glasshouse', score: 2681 },
-    { name: 'Piotr Lind', role: 'goats & cheese', score: 2402 },
-    { name: 'Ana Ruiz', role: 'saffron beds', score: 2190 },
-    { name: 'Henrik Moss', role: 'orchard', score: 1877 },
+    { name: 'Old Tomas', role: 'stone walls', score: 4974 },
+    { name: 'The Berg sisters', role: 'glasshouse', score: 4681 },
+    { name: 'Piotr Lind', role: 'goats & cheese', score: 4402 },
+    { name: 'Ana Ruiz', role: 'saffron beds', score: 4190 },
+    { name: 'Henrik Moss', role: 'orchard', score: 3877 },
+    { name: 'Sister Wren', role: 'herb garden', score: 3540 },
+    { name: 'The miller', role: 'grain loft', score: 3218 },
+    { name: 'The ferryman', role: 'river plots', score: 2906 },
   ];
   return {
     world: w,
     ledger: {
-      lines, total, rank: 1, board,
+      lines, total, rank: 2, board, grade: 'A', goal: 6400,
+      goalNote: 'Grade A · 881 more for S',
       loss: ['The frost took 9 strawberry beds on Terrace 2 — 270 crowns lost.',
              'A stone wall would have cost 48. Next season, wall the high rows first.'],
     },

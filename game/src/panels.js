@@ -1,6 +1,6 @@
 // FROSTLINE chrome: brown status bar, cream stakes banner, decision panel,
 // bottom tool/seed/basket bar, footer proof strip, ledger and almanac pages.
-import { W, H, TOP_H, BANNER_H, BOT_Y, FOOT_Y, PAL, CROPS, TOOLS, FOOTER, cropById } from './config.js';
+import { W, H, TOP_H, BANNER_H, BOT_Y, FOOT_Y, PAL, CROPS, TOOLS, FOOTER, FAMILIES, RECIPES, cropById } from './config.js';
 import { clockText, seasonText, threatText, computeDecision } from './world.js';
 import { drawCrop, drawSky, drawFarmstead, drawTerraces, drawStream, pill } from './render.js';
 import { shade, hash, ell, circ, leaf, drawToolIconRich, drawMedal, drawWeatherRich, drawCoin } from './art.js';
@@ -227,38 +227,52 @@ export function drawLedger(ctx, w, ledger) {
   // left panel
   paper(ctx, 44, 162, 640, 470, 16);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 84px ${SERIF}`;
-  ctx.fillText(ledger.total.toLocaleString('en-US'), 76, 262);
+  ctx.fillText(ledger.total.toLocaleString('en-US'), 76, 252);
   ctx.font = `italic 21px ${SERIF}`; ctx.fillStyle = '#7a5a38';
-  ctx.fillText('crowns earned this season', 80, 294);
-  let y = 330;
+  ctx.fillText('crowns earned this season', 80, 282);
+  // grade seal + season goal bar (goal and grade from ledger state)
+  circ(ctx, 618, 218, 33, '#fdf3e3');
+  ctx.strokeStyle = PAL.red; ctx.lineWidth = 3.4;
+  ctx.beginPath(); ctx.arc(618, 218, 33, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.arc(618, 218, 27, 0, 7); ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = PAL.red; ctx.font = `bold 40px ${SERIF}`; ctx.textAlign = 'center';
+  ctx.fillText(ledger.grade || 'A', 618, 233); ctx.textAlign = 'left';
+  const goal = ledger.goal || 3200, frac = Math.min(1, ledger.total / goal);
+  ctx.fillStyle = '#e2d2ae'; rr(ctx, 80, 294, 480, 13, 6); ctx.fill();
+  const gg2 = ctx.createLinearGradient(80, 0, 560, 0);
+  gg2.addColorStop(0, '#7fae4c'); gg2.addColorStop(1, '#4a7a3a');
+  ctx.fillStyle = gg2; rr(ctx, 80, 294, Math.max(14, 480 * frac), 13, 6); ctx.fill();
+  ctx.fillStyle = '#7a5a38'; ctx.font = `bold 15px ${SANS}`;
+  ctx.fillText(`Season goal ${goal.toLocaleString('en-US')} · ${ledger.goalNote || ''}`, 80, 326);
+  let y = 352;
   ctx.font = `19px ${SANS}`;
   for (const line of ledger.lines) {
     ctx.fillStyle = PAL.inkBrown; ctx.fillText(line.label, 80, y);
     ctx.fillStyle = '#4a7a3a'; ctx.font = `bold 19px ${SANS}`; ctx.textAlign = 'right';
     ctx.fillText(`+${line.amount.toLocaleString('en-US')}`, 648, y); ctx.textAlign = 'left';
-    ctx.font = `19px ${SANS}`; y += 29;
+    ctx.font = `19px ${SANS}`; y += 24;
   }
   // loss box
-  ctx.fillStyle = '#fdf3e3'; rr(ctx, 76, y + 4, 576, 66, 10); ctx.fill();
-  ctx.strokeStyle = PAL.red; ctx.lineWidth = 2.2; rr(ctx, 76, y + 4, 576, 66, 10); ctx.stroke();
+  ctx.fillStyle = '#fdf3e3'; rr(ctx, 76, y + 2, 576, 56, 10); ctx.fill();
+  ctx.strokeStyle = PAL.red; ctx.lineWidth = 2.2; rr(ctx, 76, y + 2, 576, 56, 10); ctx.stroke();
   ctx.fillStyle = PAL.red; ctx.font = `bold 18px ${SANS}`;
-  ctx.fillText(ledger.loss[0], 94, y + 32);
+  ctx.fillText(ledger.loss[0], 94, y + 27);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `17px ${SANS}`;
-  ctx.fillText(ledger.loss[1], 94, y + 56);
+  ctx.fillText(ledger.loss[1], 94, y + 49);
   // medals
-  const my = 596;
+  const my = 572;
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SANS}`;
-  ctx.fillText(`Medals ${w.medals.length} OF 9`, 80, my);
-  for (let i = 0; i < 9; i++) drawMedal(ctx, 252 + i * 42, my - 4, i < w.medals.length, 1.02);
-  ctx.fillStyle = '#7a5a38'; ctx.font = `italic 17px ${SERIF}`;
-  ctx.fillText('“Plant high, pick before the white line, mulch what you lose.”', 80, my + 28);
+  ctx.fillText(`Medals ${w.medals.length} OF 36 · Orders ${w.ordersFilled} OF 36`, 80, my);
+  for (let i = 0; i < 36; i++)
+    drawMedal(ctx, 96 + (i % 18) * 31, my + 20 + Math.floor(i / 18) * 26, i < w.medals.length, 0.66);
+
   // right: village board
-  paper(ctx, 712, 162, 524, 330, 16);
+  paper(ctx, 712, 162, 524, 342, 16);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 23px ${SERIF}`;
   ctx.fillText('VILLAGE BOARD', 740, 198);
   ctx.font = `italic 18px ${SERIF}`; ctx.fillStyle = '#7a5a38';
-  ctx.fillText(`You are ${ledger.rank}${ledger.rank === 1 ? 'st' : ledger.rank === 2 ? 'nd' : ledger.rank === 3 ? 'rd' : 'th'} of 7 farms`, 740, 224);
-  let by = 252;
+  ctx.fillText(`You are ${ledger.rank}${ledger.rank === 1 ? 'st' : ledger.rank === 2 ? 'nd' : ledger.rank === 3 ? 'rd' : 'th'} of ${ledger.board.length} farms`, 740, 224);
+  let by = 250;
   ledger.board.forEach((row, i) => {
     if (row.you) { ctx.fillStyle = '#f2d8a8'; rr(ctx, 728, by - 21, 492, 30, 8); ctx.fill(); }
     ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 17px ${SANS}`;
@@ -267,24 +281,19 @@ export function drawLedger(ctx, w, ledger) {
     ctx.fillText(row.role, 952, by);
     ctx.font = `bold 17px ${SANS}`; ctx.fillStyle = PAL.inkBrown; ctx.textAlign = 'right';
     ctx.fillText(row.score.toLocaleString('en-US'), 1204, by); ctx.textAlign = 'left';
-    by += 32;
+    by += 25.4;
   });
   // farm thumbnail: mini scene
   ctx.save();
-  rr(ctx, 712, 508, 524, 124, 14); ctx.clip();
-  ctx.translate(712, 508 - 150); ctx.scale(524 / W, 0.34);
+  rr(ctx, 712, 516, 524, 116, 14); ctx.clip();
+  ctx.translate(712, 516 - 150); ctx.scale(524 / W, 0.34);
   drawSky(ctx, w); drawFarmstead(ctx, w); drawTerraces(ctx, w); drawStream(ctx, w);
   ctx.restore();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.4; rr(ctx, 712, 508, 524, 124, 14); ctx.stroke();
+  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.4; rr(ctx, 712, 516, 524, 116, 14); ctx.stroke();
   pill(ctx, 974, 646, 'The farm as the season closed · Enter: next season');
 }
 
 // ---------- Frame 4: almanac ----------
-const FAMILIES = [
-  ['Grains', ['barley', 'wheat']], ['Roots', ['potato', 'carrot', 'beet']],
-  ['Heads', ['cabbage', 'pumpkin']], ['Fruit', ['berry']],
-  ['Flowers', ['saffron', 'sunflower']], ['Greens', ['kale', 'thyme']],
-];
 export function drawAlmanac(ctx, w) {
   const pg = ctx.createLinearGradient(0, TOP_H + BANNER_H, 0, BOT_Y);
   pg.addColorStop(0, '#f4e8cc'); pg.addColorStop(1, '#e9d9b4');
@@ -293,7 +302,7 @@ export function drawAlmanac(ctx, w) {
     ell(ctx, hash(i, 31) * W, TOP_H + BANNER_H + hash(i, 37) * (BOT_Y - TOP_H - BANNER_H), 16 + hash(i, 41) * 22, 4, i % 2 ? 'rgba(201,164,92,.08)' : 'rgba(255,255,255,.12)');
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 34px ${SERIF}`;
   ctx.fillText('The Frostline Almanac', 44, 138);
-  const stats = [[12, 'crops'], [60, 'growth drawings'], [3, 'animals'], [8, 'upgrades'], [6, 'neighbour farms'], [9, 'medals']];
+  const stats = [[24, 'crops'], [120, 'growth drawings'], [12, 'recipes'], [36, 'orders'], [10, 'neighbour farms'], [36, 'medals']];
   stats.forEach(([n, label], i) => {
     const x = 44 + i * 202;
     paper(ctx, x, 156, 188, 96, 14);
@@ -305,16 +314,16 @@ export function drawAlmanac(ctx, w) {
   // crop catalogue
   paper(ctx, 44, 270, 700, 262, 16);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 21px ${SERIF}`;
-  ctx.fillText('The crop catalogue · 6 families, 12 crops, 5 stages each', 68, 302);
+  ctx.fillText('The crop catalogue · 8 families x 3 kinds · 5 stages each', 68, 302);
   FAMILIES.forEach(([fam, ids], fi) => {
-    const fx = 68 + (fi % 3) * 228, fy = 322 + Math.floor(fi / 3) * 104;
+    const fx = 68 + (fi % 4) * 172, fy = 322 + Math.floor(fi / 4) * 104;
     ctx.fillStyle = '#7a5a38'; ctx.font = `bold 15px ${SANS}`;
     ctx.fillText(fam.toUpperCase(), fx, fy);
     ids.forEach((id, i) => {
-      const c = cropById(id), cx = fx + 26 + i * 72;
-      drawCrop(ctx, c, 4, cx, fy + 60, 1.04, fi * 13 + i * 7);
-      ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 13.5px ${SANS}`; ctx.textAlign = 'center';
-      ctx.fillText(c.name, cx, fy + 82); ctx.textAlign = 'left';
+      const c = cropById(id), cx = fx + 24 + i * 54;
+      drawCrop(ctx, c, 4, cx, fy + 60, 0.88, fi * 13 + i * 7);
+      ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 10.5px ${SANS}`; ctx.textAlign = 'center';
+      ctx.fillText(c.name.replace('Cauliflower', 'Cauliflow.').replace('Strawberry', 'Strawb.'), cx, fy + 82); ctx.textAlign = 'left';
     });
   });
   // year chart: frost depth by season
@@ -348,19 +357,29 @@ export function drawAlmanac(ctx, w) {
   }
   ctx.fillStyle = '#7a5a38'; ctx.font = `italic 15px ${SERIF}`;
   ctx.fillText('Terraces under frost, month by month. Plant against the line.', 792, 522);
-  // threats and counters
-  ctx.save(); rr(ctx, 44, 548, 1192, 100, 16); ctx.clip(); woodBar(ctx, 44, 548, 1192, 100); ctx.restore();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.2; rr(ctx, 44, 548, 1192, 100, 16); ctx.stroke();
-  ctx.fillStyle = PAL.cream; ctx.font = `bold 20px ${SERIF}`;
-  ctx.fillText('Threats and their counters', 68, 580);
+  // recipes strip + threats and counters
+  paper(ctx, 44, 548, 764, 100, 16);
+  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SERIF}`;
+  ctx.fillText('Recipes · the sun dries it, the frost spoils it', 68, 578);
+  RECIPES.forEach((r, i) => {
+    const x = 84 + i * 62, y = 624;
+    circ(ctx, x, y - 12, 17, 'rgba(201,164,92,.25)');
+    drawCrop(ctx, cropById(r.from), 4, x, y + 2, 0.52, i * 11 + 5);
+    ell(ctx, x + 13, y - 24, 8.4, 6.4, r.color);
+    ell(ctx, x + 10.4, y - 26.4, 3.4, 2.4, 'rgba(255,255,255,.65)', -0.5);
+  });
+  ctx.save(); rr(ctx, 824, 548, 412, 100, 16); ctx.clip(); woodBar(ctx, 824, 548, 412, 100); ctx.restore();
+  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.2; rr(ctx, 824, 548, 412, 100, 16); ctx.stroke();
+  ctx.fillStyle = PAL.cream; ctx.font = `bold 19px ${SERIF}`;
+  ctx.fillText('Threats and counters', 848, 578);
   const rows = [
     ['Frost line', 'stone wall · glasshouse · hardy kale'],
     ['Storm night', 'pick green · cable cart · lanterns'],
     ['Thin soil', 'frost mulch · thyme rotation · beehives'],
   ];
   rows.forEach(([threat, counter], i) => {
-    const x = 68 + i * 398;
-    ctx.fillStyle = '#f2b8a0'; ctx.font = `bold 17px ${SANS}`; ctx.fillText(threat, x, 612);
-    ctx.fillStyle = PAL.cream; ctx.font = `16px ${SANS}`; ctx.fillText(`→ ${counter}`, x, 636);
+    const y = 604 + i * 17;
+    ctx.fillStyle = '#f2b8a0'; ctx.font = `bold 14.5px ${SANS}`; ctx.fillText(threat, 848, y);
+    ctx.fillStyle = PAL.cream; ctx.font = `14px ${SANS}`; ctx.fillText(`→ ${counter}`, 946, y);
   });
 }

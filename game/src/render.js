@@ -554,9 +554,9 @@ export function drawTerraces(ctx, w) {
       if (p.crop) {
         const st = stageOf(p);
         // cluster: main plant + smaller neighbour shoots (organic clump)
-        drawCropRich(ctx, cropById(p.crop), Math.max(0, st - 1), rect.x + rect.w * 0.24, rect.y + rect.h - 8, 0.66, seed + 100);
-        drawCropRich(ctx, cropById(p.crop), st, rect.x + rect.w / 2, rect.y + rect.h - 9, 0.98, seed);
-        drawCropRich(ctx, cropById(p.crop), Math.max(0, st - 1), rect.x + rect.w * 0.78, rect.y + rect.h - 8, 0.6, seed + 200);
+        drawCropRich(ctx, cropById(p.crop), Math.max(0, st - 1), rect.x + rect.w * 0.23, rect.y + rect.h - 8, 0.72, seed + 100);
+        drawCropRich(ctx, cropById(p.crop), st, rect.x + rect.w / 2, rect.y + rect.h - 9, 1.08, seed);
+        drawCropRich(ctx, cropById(p.crop), Math.max(0, st - 1), rect.x + rect.w * 0.79, rect.y + rect.h - 8, 0.66, seed + 200);
         if (frozen) { // frost rime on leaf edges + sparkle
           ctx.fillStyle = 'rgba(234,244,251,.5)';
           for (let i = 0; i < 8; i++)
@@ -601,7 +601,7 @@ export function drawTerraces(ctx, w) {
 }
 export function drawFarmer(ctx, w) {
   const rect = plotRect(w.farmer.row, w.farmer.col);
-  drawFarmerRich(ctx, rect.x + rect.w / 2 + 30, rect.y + rect.h - 2, 1.06, w.tool, w.farmer.swing);
+  drawFarmerRich(ctx, rect.x + rect.w / 2 + 32, rect.y + rect.h - 2, 1.14, w.tool, w.farmer.swing);
 }
 function drawDuck(ctx, x, y, s, duckling = false) {
   ell(ctx, x, y + 6 * s, 17 * s, 4 * s, 'rgba(30,80,80,.35)'); // reflection shadow
