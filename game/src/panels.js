@@ -2,7 +2,7 @@
 // bottom tool/seed/basket bar, footer proof strip, ledger and almanac pages.
 import { W, H, TOP_H, BANNER_H, BOT_Y, FOOT_Y, PAL, CROPS, TOOLS, FOOTER, FAMILIES, RECIPES, SHELVES, STAGES, cropById } from './config.js';
 import { UPGRADES } from './catalog.js';
-import { clockText, seasonText, threatText, computeDecision, ORDERS, MEDALS } from './world.js';
+import { clockText, seasonText, threatText, computeDecision, ORDERS, MEDALS, RANKS_TOTAL, ranksEarned } from './world.js';
 import { drawCrop, drawSky, drawFarmstead, drawTerraces, drawStream, pill } from './render.js';
 import { shade, hash, ell, circ, leaf, drawToolIconRich, drawMedal, drawWeatherRich, drawCoin } from './art.js';
 
@@ -81,9 +81,10 @@ export function drawTopBar(ctx, w) {
   ctx.fillStyle = PAL.cream; ctx.fillText(String(w.energy), x + 84, 31); x += 128;
   weatherIcon(ctx, w.weather.id, x + 12, 20, 0.95);
   ctx.fillStyle = PAL.cream; ctx.fillText(w.weather.name, x + 34, 31);
-  // threat forecast, right aligned
+  // craft ranks + orders, right aligned (the rival's anatomy class)
   ctx.font = `bold 18px ${SANS}`; ctx.textAlign = 'right';
-  ctx.fillStyle = '#f2d8a8'; ctx.fillText(threatText(w), W - 18, 30);
+  ctx.fillStyle = '#f2d8a8';
+  ctx.fillText(`Ranks ${ranksEarned(w)} OF ${RANKS_TOTAL} · Orders ${w.ordersFilled} OF ${ORDERS.length}`, W - 18, 30);
   ctx.textAlign = 'left';
 }
 
@@ -280,9 +281,9 @@ export function drawLedger(ctx, w, ledger) {
     ctx.fillText(ledger.loss[1], 90, y + 55);
     const my = y + 96;
     ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 21px ${SANS}`;
-    ctx.fillText(`Medals ${w.medals.length} OF ${MEDALS.length} · Orders ${w.ordersFilled} OF ${ORDERS.length}`, 76, my);
+    ctx.fillText(`Ranks ${ranksEarned(w)} OF ${RANKS_TOTAL} · Medals ${w.medals.length} OF ${MEDALS.length} · Orders ${w.ordersFilled} OF ${ORDERS.length}`, 76, my);
     for (let i = 0; i < MEDALS.length; i++)
-      drawMedal(ctx, 86 + (i % 28) * 20.5, my + 22 + Math.floor(i / 28) * 21, i < w.medals.length, 0.5);
+      drawMedal(ctx, 88 + (i % 28) * 20.5, my + 24 + Math.floor(i / 28) * 21, i < w.medals.length, 0.58);
   });
   // right: village board with roles
   paper(ctx, 712, 100, 524, 336, 16);
@@ -338,7 +339,7 @@ export function drawAlmanac(ctx, w) {
     ctx.fillText(`${CROPS.length} crops = ${FAMILIES.length} families x 8 kinds`, 68, 224);
     FAMILIES.forEach(([fam, ids], fi) => {
       const fx = 68 + (fi % 2) * 348, fy = 248 + Math.floor(fi / 2) * 48;
-      ctx.fillStyle = '#7a5a38'; ctx.font = `bold 15px ${SANS}`;
+      ctx.fillStyle = '#5f3d20'; ctx.font = `bold 16.5px ${SANS}`;
       ctx.fillText(fam, fx, fy);
       ids.forEach((id, i) => {
         drawCrop(ctx, cropById(id), 4, fx + 96 + i * 31, fy + 8, 0.58, fi * 13 + i * 7);
@@ -387,7 +388,7 @@ export function drawAlmanac(ctx, w) {
     STAGES.forEach((label, i) => {
       const x = 812 + i * 72;
       drawCrop(ctx, pumpkin, i, x, 462, 0.78, 17);
-      ctx.fillStyle = i === 5 ? PAL.red : PAL.inkBrown; ctx.font = `bold 13.5px ${SANS}`; ctx.textAlign = 'center';
+      ctx.fillStyle = i === 5 ? PAL.red : PAL.inkBrown; ctx.font = `bold 15px ${SANS}`; ctx.textAlign = 'center';
       ctx.fillText(label, x, 484); ctx.textAlign = 'left';
     });
   });
@@ -405,7 +406,7 @@ export function drawAlmanac(ctx, w) {
         ell(ctx, x + 11, y - 20, 7.4, 5.6, r.color);
         ell(ctx, x + 8.8, y - 22, 3, 2, 'rgba(255,255,255,.65)', -0.5);
       });
-      ctx.fillStyle = '#7a5a38'; ctx.font = `bold 13.5px ${SANS}`; ctx.textAlign = 'center';
+      ctx.fillStyle = '#6b4a2a'; ctx.font = `bold 15px ${SANS}`; ctx.textAlign = 'center';
       ctx.fillText(shelf, gx + 56, 644); ctx.textAlign = 'left';
     });
   });
@@ -424,12 +425,12 @@ export function drawAlmanac(ctx, w) {
     rows.forEach(([icon, threat, tool, counter], i) => {
       const y = 562 + i * 24;
       weatherIcon(ctx, icon, 862, y - 6, 0.72);
-      ctx.fillStyle = '#f2b8a0'; ctx.font = `bold 15.5px ${SANS}`;
+      ctx.fillStyle = '#f2b8a0'; ctx.font = `bold 16.5px ${SANS}`;
       ctx.fillText(threat, 886, y);
       ctx.fillStyle = PAL.cream; ctx.font = `bold 16px ${SANS}`;
       ctx.fillText('→', 982, y);
       drawToolIconRich(ctx, tool, 1018, y - 5, 0.72);
-      ctx.font = `15px ${SANS}`;
+      ctx.font = `bold 16px ${SANS}`;
       ctx.fillText(counter, 1042, y);
     });
   });

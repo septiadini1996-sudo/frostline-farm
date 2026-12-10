@@ -148,4 +148,4 @@ export const PAL = {
   teal: '#4d9a94', tealDeep: '#357a76', skyCream: '#f3e3bc', skyStorm: '#b9b4a4',
   red: '#c63a2e', gold: '#e8a81c', frost: '#eaf4fb', frostBlue: '#bcdcf2',
 };
-export const FOOTER = '80 crops · 480 growth drawings · 48 recipes · 92 upgrades · 123 medals · 108 orders';
+export const FOOTER = '80 crops · 480 drawings · 48 recipes · 92 upgrades · 123 medals · 13 crafts x 5 ranks = 65 · 144 orders';

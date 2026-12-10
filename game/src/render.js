@@ -489,7 +489,7 @@ function soilPlot(ctx, rect, seed, frozen, mulch, fresh = false) {
   // PLOUGHED at contact-sheet size, against grass and crops alike.
   const g = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
   if (frozen) { g.addColorStop(0, '#97826c'); g.addColorStop(1, '#7d6c5a'); }
-  else if (fresh) { g.addColorStop(0, '#5d3a20'); g.addColorStop(0.5, '#4a2c17'); g.addColorStop(1, '#38200f'); }
+  else if (fresh) { g.addColorStop(0, '#452a16'); g.addColorStop(0.5, '#37200f'); g.addColorStop(1, '#281708'); }
   else { g.addColorStop(0, '#96603a'); g.addColorStop(0.5, PAL.soil); g.addColorStop(1, '#653e22'); }
   ctx.fillStyle = g; rr(ctx, rect.x + 3, rect.y + 4, rect.w - 6, rect.h - 8, 7); ctx.fill();
   // furrow ridges: dark trough, lit crest, speckle stones
@@ -599,14 +599,14 @@ export function drawTerraces(ctx, w) {
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.setLineDash([11, 7]);
       rr(ctx, TERRACE.x - 4, y + 1, TERRACE.w + 8, TERRACE.rowH + 2, 9); ctx.stroke(); ctx.setLineDash([]);
     }
-    // terrace number stone, shaded
-    shadow(ctx, TERRACE.x - 25, y + 38, 14, 4, 0.25);
-    circ(ctx, TERRACE.x - 26, y + 26, 13.6, '#c9bda2');
-    circ(ctx, TERRACE.x - 27.4, y + 24.6, 12.4, PAL.cream);
+    // terrace number stone, clear of the terrace border
+    shadow(ctx, TERRACE.x - 19, y + 38, 14, 4, 0.25);
+    circ(ctx, TERRACE.x - 20, y + 26, 13.6, '#c9bda2');
+    circ(ctx, TERRACE.x - 21.4, y + 24.6, 12.4, PAL.cream);
     ctx.strokeStyle = '#a8936e'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(TERRACE.x - 26, y + 26, 13.2, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(TERRACE.x - 20, y + 26, 13.2, 0, 7); ctx.stroke();
     ctx.fillStyle = PAL.inkBrown; ctx.font = 'bold 15px Georgia,serif'; ctx.textAlign = 'center';
-    ctx.fillText(String(r + 1), TERRACE.x - 26, y + 31.4);
+    ctx.fillText(String(r + 1), TERRACE.x - 20, y + 31.4);
   }
 }
 export function drawFarmer(ctx, w) {

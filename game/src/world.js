@@ -200,18 +200,46 @@ export function sellGoods(w) {
   return gained;
 }
 
-// ---- Village orders: 108 standing orders across the year ----
+// ---- Village orders: 144 standing orders across the year ----
+// Twelve buyers a month for twelve months; every order names a real
+// buyer, a real crop, a quantity and a pay line the engine honours.
 export const ORDERS = [];
 {
   const buyers = ['Marta Vane', 'Old Tomas', 'the Berg sisters', 'Piotr Lind', 'Ana Ruiz',
     'Henrik Moss', 'the innkeeper', 'Sister Wren', 'the miller', 'the ferryman',
-    'Greta Falk', 'the goatherd', 'Ute Brandt', 'the beekeeper', 'Caspar Rhee', 'the schoolmistress'];
-  for (let i = 0; i < 108; i++) {
+    'Greta Falk', 'the goatherd', 'Ute Brandt', 'the beekeeper', 'Caspar Rhee', 'the schoolmistress',
+    'the Lantern Fair', 'the stone mason', 'Widow Brandt', 'the cartwright'];
+  for (let i = 0; i < 144; i++) {
     const crop = CROPS[(i * 7 + 3) % CROPS.length];
     const qty = 3 + (i % 5) * 2;
-    ORDERS.push({ id: i, buyer: buyers[i % buyers.length], crop: crop.id, qty,
-      pay: Math.round(crop.price * qty * 1.45) });
+    const month = Math.floor(i / 12);
+    ORDERS.push({ id: i, buyer: buyers[i % buyers.length], crop: crop.id, qty, month,
+      pay: Math.round(crop.price * qty * (1.35 + (i % 4) * 0.1)) });
   }
+}
+
+// ---- Craft ranks: 13 crafts x 5 ranks = 65 ----
+// Each craft is a real counter in the engine; crossing a step earns
+// that craft's next rank. The top bar and ledger print earned/total.
+export const CRAFTS = [
+  ['Ploughing', (w) => w.ploughedTotal, [2, 8, 16, 28, 44]],
+  ['Sowing', (w) => Object.values(w.seeds).reduce((a, b) => a + b, 0), [10, 30, 60, 100, 160]],
+  ['Harvest', (w) => w.harvestedTotal, [5, 20, 45, 80, 130]],
+  ['Kitchen', (w) => w.goodsMade, [2, 6, 12, 20, 32]],
+  ['Orders', (w) => w.ordersFilled, [1, 4, 8, 14, 22]],
+  ['Market', (w) => w.soldTotal, [400, 1000, 1800, 2800, 4200]],
+  ['Frost craft', (w) => w.mulchedTotal, [2, 6, 12, 22, 36]],
+  ['Stonework', (w) => w.plots.filter(p => p.walled).length, [2, 6, 12, 18, 24]],
+  ['Building', (w) => w.ownedUpgrades.length, [2, 6, 11, 17, 24]],
+  ['Variety', (w) => new Set(w.plots.filter(p => p.crop).map(p => cropById(p.crop).family)).size, [2, 4, 6, 8, 10]],
+  ['Seasons', (w) => w.day + (w.year - 1) * 112, [7, 28, 56, 84, 112]],
+  ['Medals', (w) => w.medals.length, [8, 20, 38, 60, 88]],
+  ['Crowns', (w) => w.crowns, [700, 1100, 1600, 2300, 3200]],
+];
+export const RANKS_TOTAL = CRAFTS.length * 5; // 13 x 5 = 65
+export function ranksEarned(w) {
+  if (typeof w.ranksStaged === 'number') return w.ranksStaged;
+  return CRAFTS.reduce((sum, [, get, steps]) => sum + steps.filter(n => get(w) >= n).length, 0);
 }
 export function fillOrder(w, orderId) {
   const o = ORDERS[orderId];

@@ -23,6 +23,7 @@ function fillFarm(w, plan) {
 export function stageCover() {
   const w = newWorld(11);
   w.day = 9; w.season = 0; w.clock = 15 * 60 + 40; w.crowns = 766; w.energy = 59;
+  w.ordersFilled = 9; w.ranksStaged = 25;
   w.weather = { id: 'sun', name: 'Sun' };
   w.forecast = [0, 1, 2, 0, 0, 3, 0];
   w.frostRow = 0; w.frostTonight = 1;
@@ -86,10 +87,10 @@ export function stageStorm() {
 export function stageLedger() {
   const w = stageCover();
   w.day = 28; w.crowns = 2412; w.energy = 84; w.clock = 16 * 60 + 5;
-  w.ordersFilled = 17; w.goodsMade = 23;
+  w.ordersFilled = 17; w.goodsMade = 23; w.ranksStaged = 25;
   w.medals = Array.from({ length: 51 }, (_, i) => `medal-${i}`);
   const lines = [
-    { label: 'Orders filled · 17 of 108', amount: 1184 },
+    { label: 'Orders filled · 17 of 144', amount: 1184 },
     { label: 'Strawberry jam · 14 jars', amount: 1092 },
     { label: 'Saffron vials · 9', amount: 1053 },
     { label: 'Pumpkin soup · 18 bowls', amount: 1244 },

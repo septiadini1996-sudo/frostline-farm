@@ -520,18 +520,18 @@ export function drawToolIconRich(ctx, id, x, y, s = 1) {
 export function drawMedal(ctx, x, y, won, s = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   for (const [dx, c] of [[-6, '#c63a2e'], [6, '#e05244']]) {
-    ctx.fillStyle = won ? c : '#c9bda2';
+    ctx.fillStyle = won ? c : '#a8936e';
     ctx.beginPath(); ctx.moveTo(dx - 4.4, -20); ctx.lineTo(dx + 4.4, -20);
     ctx.lineTo(dx + 2, -6); ctx.lineTo(dx, -10); ctx.lineTo(dx - 2, -6); ctx.closePath(); ctx.fill();
   }
   const g = ctx.createRadialGradient(-5, -5, 2, 0, 0, 16);
   if (won) { g.addColorStop(0, '#ffe9a8'); g.addColorStop(0.55, '#f2c14e'); g.addColorStop(1, '#c98f16'); }
-  else { g.addColorStop(0, '#e6dcc4'); g.addColorStop(1, '#b8ab8c'); }
+  else { g.addColorStop(0, '#d8c9a4'); g.addColorStop(1, '#9a8a68'); }
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 15, 0, 7); ctx.fill();
-  ctx.strokeStyle = won ? '#a87810' : '#a99a7c'; ctx.lineWidth = 2;
+  ctx.strokeStyle = won ? '#8a5f08' : '#7a6a4c'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(0, 0, 15, 0, 7); ctx.stroke();
   ctx.beginPath(); ctx.arc(0, 0, 11.4, 0, 7); ctx.strokeStyle = won ? 'rgba(168,120,16,.55)' : 'rgba(169,154,124,.6)'; ctx.stroke();
-  ctx.fillStyle = won ? '#8a5f08' : '#a99a7c';
+  ctx.fillStyle = won ? '#7a5206' : '#7a6a4c';
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
     const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 4.4 : 9.4;

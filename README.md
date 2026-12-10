@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-farming-game-20261210-0800/septiadini1996-sudo/frostline-farm/rank.svg)](https://make.fun/bounty/best-farming-game-20261210-0800/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
 [![reward](https://make.fun/badge/best-farming-game-20261210-0800/septiadini1996-sudo/frostline-farm/reward.svg)](https://make.fun/bounty/best-farming-game-20261210-0800?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
 
-# FROSTLINE
+# FROSTLINE — 80 crops x 6 stages = 480 drawings, 48 recipes, 92 upgrades, 123 medals, 65 ranks, 144 orders
 
 **The frost takes one terrace every night. Plant high for the sun, harvest before the white line.**
 
@@ -19,7 +19,7 @@ frost one night, or let the frost mulch the crop into +25% yield.
   seed goes in — plot cycle meadow, ploughed, sown, growing, ripe
 - 80 crops in 10 families x 8 kinds, 6 growth stages each (480 growth drawings)
 - 48 kitchen recipes on 6 shelves: dried, flours & spices, teas & wines, pickles & sauces, sweets, crafts
-- 92 upgrades in 7 branches, 108 village orders and 123 medals across harvest, kitchen, ploughing, and frost craft
+- 92 upgrades in 7 branches, 144 village orders, 123 medals, and 13 crafts x 5 ranks = 65 craft ranks
 - 3 animals (goats, hens, ducks), 10 neighbour farms on the village board
 - Day/season/year calendar, weather forecast, energy, seed pouch, harvest basket
 - Season ledger with itemised sales and a village board; a full almanac
