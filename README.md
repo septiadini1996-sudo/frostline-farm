@@ -1,3 +1,9 @@
+# frostline-farm
+
+[![make.fun · best-farming-game-20261210-0800](https://make.fun/badge/best-farming-game-20261210-0800.svg)](https://make.fun/bounty/best-farming-game-20261210-0800?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
+[![rank](https://make.fun/badge/best-farming-game-20261210-0800/septiadini1996-sudo/frostline-farm/rank.svg)](https://make.fun/bounty/best-farming-game-20261210-0800/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
+[![reward](https://make.fun/badge/best-farming-game-20261210-0800/septiadini1996-sudo/frostline-farm/reward.svg)](https://make.fun/bounty/best-farming-game-20261210-0800?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
+
 # FROSTLINE
 
 **The frost takes one terrace every night. Plant high for the sun, harvest before the white line.**
