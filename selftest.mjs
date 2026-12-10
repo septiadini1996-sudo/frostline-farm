@@ -1,0 +1,28 @@
+// FROSTLINE engine selftest: frost descent, growth, decision pricing, sales.
+import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, isRipe } from './game/src/world.js';
+import { stageCover, stageLedger } from './game/src/shots.js';
+let pass = 0, fail = 0;
+const ok = (name, cond) => { cond ? pass++ : (fail++, console.log('FAIL', name)); };
+const w = newWorld(5);
+w.tool = 'hoe'; ok('hoe tills', useTool(w, 2, 2) && plotAt(w, 2, 2).tilled);
+w.tool = 'seed'; w.selCrop = 'barley'; ok('seed plants', useTool(w, 2, 2) && plotAt(w, 2, 2).crop === 'barley');
+sleep(w); sleep(w); sleep(w);
+ok('crop ripens', isRipe(plotAt(w, 2, 2)));
+w.tool = 'scythe'; ok('harvest', useTool(w, 2, 2) && w.basket.barley === 1);
+ok('sell pays', sellBasket(w) > 0);
+const c = stageCover();
+const d = computeDecision(c);
+ok('decision exists', !!d && d.options.length === 3);
+ok('decision priced', d.options[0].value > 0 && d.options[1].value < 0);
+const before = c.crowns; applyDecision(c, 'Z');
+ok('pick green pays', c.crowns > before);
+const { ledger } = stageLedger();
+ok('ledger sums', ledger.lines.reduce((s, l) => s + l.amount, 0) === ledger.total);
+ok('board ranked', ledger.board[0].score >= ledger.board[1].score && ledger.board[0].you);
+const f = newWorld(9); f.frostTonight = 0;
+plotAt(f, 0, 0).tilled = true; plotAt(f, 0, 0).crop = 'berry'; plotAt(f, 0, 0).age = 5;
+sleep(f);
+ok('frost mulches tender crop', plotAt(f, 0, 0).crop === null && plotAt(f, 0, 0).mulch === 1);
+ok('frost descends', f.frostTonight === 1);
+console.log(`selftest ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);
