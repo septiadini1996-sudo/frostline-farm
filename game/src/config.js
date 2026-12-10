@@ -1,13 +1,17 @@
-// FROSTLINE constants (v3.5): canvas, wide edge-to-edge terraces, 80 crops
-// 6 growth stages (480 drawings), 48 recipes on 6 shelves, tools, palette.
-// Every count printed on screen is derived from these tables, so the
-// dossier arithmetic always multiplies out: 80 x 6 = 480.
+// FROSTLINE constants (v3.6): canvas, raised wide terraces above a broad
+// meltwater river, 80 crops x 6 growth stages (480 drawings), 48 recipes
+// on 6 shelves, tools, palette. Every count printed on screen derives
+// from these tables, so the dossier arithmetic multiplies out: 80 x 6 = 480.
 export const W = 1280, H = 800;
 export const TOP_H = 46, BANNER_H = 40, BOT_Y = 664, FOOT_Y = 766;
 export const ROWS = 6, COLS = 8;
-// The field runs nearly edge to edge: six terraces stretch 1008px wide,
-// leaving a slim valley bank for the cart, well, haystack and hives.
-export const TERRACE = { x: 40, y: 268, w: 1008, rowH: 56, gap: 5 };
+// The field is lifted clear of the water: six terraces stretch 1008px
+// wide from y238, their stone foot ends at FIELD_BOTTOM, an earth bank
+// carries the stage labels, and only then does the river begin — the
+// threat on these rows is frost, never flood.
+export const TERRACE = { x: 40, y: 238, w: 1008, rowH: 50, gap: 4 };
+export const FIELD_BOTTOM = TERRACE.y + ROWS * TERRACE.rowH + (ROWS - 1) * TERRACE.gap;
+export const STREAM_Y = BOT_Y - 72; // river band 72px tall, bank above it
 export const STAGES = ['Seed', 'Sprout', 'Leafy', 'Flowering', 'Ripe', 'Gone to seed'];
 
 // [id, name, leaf, fruit, kind, hardiness] — stats derive from position

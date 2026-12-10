@@ -1,8 +1,9 @@
-// FROSTLINE scene renderer (v3.5): shaded storybook terraces stretched
-// edge to edge — layered sky and peaks, textured soil and meadow, organic
-// crops, a frost mill wheel turning in the meltwater, geese, living banks.
-// Flat fields are banned: every surface carries gradient, texture or shade.
-import { W, TOP_H, BANNER_H, BOT_Y, ROWS, COLS, TERRACE, PAL, cropById } from './config.js';
+// FROSTLINE scene renderer (v3.6): shaded storybook terraces raised
+// edge to edge above an earth bank and a broad meltwater river — layered
+// sky and peaks, textured soil and meadow, organic crops, a frost mill
+// wheel turning in the current, geese, living banks. Flat fields are
+// banned: every surface carries gradient, texture or shade.
+import { W, TOP_H, BANNER_H, BOT_Y, ROWS, COLS, TERRACE, FIELD_BOTTOM, STREAM_Y, PAL, cropById } from './config.js';
 import { plotAt, stageOf } from './world.js';
 import { shade, hash, rr, ell, circ, tri, shadow, leaf, orb, drawCropRich, drawFarmerRich } from './art.js';
 
@@ -244,7 +245,9 @@ function grassTexture(ctx, x0, y0, wdt, hgt, seed, density = 1) {
   }
 }
 export function drawFarmstead(ctx, w) {
-  const gy = TERRACE.y + 2;
+  // The village keeps its own ground line; the raised field now climbs
+  // into the meadow below the houses instead of pushing them skyward.
+  const gy = 270;
   const gg = ctx.createLinearGradient(0, gy - 62, 0, gy + 4);
   gg.addColorStop(0, '#8fbf6a'); gg.addColorStop(0.4, PAL.grass); gg.addColorStop(1, PAL.grassDark);
   ctx.fillStyle = gg; ctx.fillRect(0, gy - 62, W, 66);
@@ -763,20 +766,63 @@ function drawDock(ctx, y) {
   ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 3.4;
   for (const rad of [11, 7.6, 4.4]) { ctx.beginPath(); ctx.ellipse(x0 + 104, dy - 2, rad, rad * 0.42, 0, 0, 7); ctx.stroke(); }
 }
+// Earth bank between the lowest terrace and the river: grass lip, bare
+// earth face with stones and roots, a worn path — dry land the stage
+// labels stand on, so no row ever reads as flooded.
+function drawEarthBank(ctx) {
+  const top = FIELD_BOTTOM + 4, face = STREAM_Y - top;
+  const g = ctx.createLinearGradient(0, top, 0, STREAM_Y);
+  g.addColorStop(0, '#8a5a33'); g.addColorStop(0.55, '#6e4525'); g.addColorStop(1, '#54341c');
+  ctx.fillStyle = g; ctx.fillRect(0, top, W, face);
+  // grass lip overhanging the face, lit crest on top
+  const lip = ctx.createLinearGradient(0, top - 5, 0, top + 7);
+  lip.addColorStop(0, '#8fbf6a'); lip.addColorStop(1, '#578a42');
+  ctx.fillStyle = lip; ctx.fillRect(0, top - 5, W, 12);
+  ctx.fillStyle = 'rgba(255,246,210,.4)'; ctx.fillRect(0, top - 5, W, 2.6);
+  for (let i = 0; i < 90; i++) { // grass blades along the lip
+    const gx = 8 + hash(i, 41) * (W - 16);
+    ctx.strokeStyle = i % 2 ? '#6aa84f' : '#8fbf6a'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(gx, top + 4);
+    ctx.quadraticCurveTo(gx - 2, top - 4, gx - 5, top - 8 - hash(i, 43) * 5); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+  // stones, roots and clods studding the earth face
+  for (let i = 0; i < 64; i++) {
+    const sx = 14 + hash(i, 47) * (W - 28), sy = top + 10 + hash(i, 53) * (face - 14);
+    ell(ctx, sx, sy, 4 + hash(i, 59) * 7, 2.6 + hash(i, 61) * 2.4,
+      ['#9a8d7d', '#857664', '#a3967f', '#4a2c14'][i % 4]);
+  }
+  ctx.strokeStyle = 'rgba(60,36,16,.7)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+  for (let i = 0; i < 22; i++) {
+    const rx = 30 + hash(i, 67) * (W - 60);
+    ctx.beginPath(); ctx.moveTo(rx, top + 5);
+    ctx.quadraticCurveTo(rx + 7, top + face * 0.55, rx + 2, STREAM_Y - 3); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+  // worn footpath running the bank's length, pale dust on the lip
+  ctx.fillStyle = 'rgba(203,176,134,.55)';
+  ctx.beginPath(); ctx.moveTo(0, top + 3);
+  for (let x = 0; x <= W; x += 80) ctx.lineTo(x, top + 3 + Math.sin(x / 190) * 2.4);
+  ctx.lineTo(W, top + 10); ctx.lineTo(0, top + 10); ctx.closePath(); ctx.fill();
+  // foam kissing the foot of the bank where current meets land
+  for (let i = 0; i < 40; i++)
+    ell(ctx, 16 + i * 32 + hash(i, 71) * 14, STREAM_Y + 2.4, 9 + hash(i, 73) * 8, 2.4, 'rgba(255,255,255,.5)');
+}
 export function drawStream(ctx, w) {
-  const y = BOT_Y - 50;
-  const g = ctx.createLinearGradient(0, y, 0, y + 50);
+  const y = STREAM_Y, depth = BOT_Y - y;
+  drawEarthBank(ctx);
+  const g = ctx.createLinearGradient(0, y, 0, BOT_Y);
   g.addColorStop(0, '#63b5ae'); g.addColorStop(0.35, PAL.teal); g.addColorStop(1, PAL.tealDeep);
-  ctx.fillStyle = g; ctx.fillRect(0, y, W, 50);
+  ctx.fillStyle = g; ctx.fillRect(0, y, W, depth);
   ctx.fillStyle = 'rgba(255,246,210,.5)'; ctx.fillRect(0, y, W, 3.4);
-  // sun sparkle path + ripples
-  for (let i = 0; i < 34; i++) {
-    const sx = 40 + hash(i, 11) * (W - 80), sy = y + 8 + hash(i, 13) * 36;
+  // sun sparkle path + ripples across the wider water
+  for (let i = 0; i < 48; i++) {
+    const sx = 40 + hash(i, 11) * (W - 80), sy = y + 8 + hash(i, 13) * (depth - 14);
     ell(ctx, sx, sy, 7 + hash(i, 17) * 13, 1.9, `rgba(255,255,255,${0.16 + hash(i, 19) * 0.3})`);
   }
   ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2;
-  for (let i = 0; i < 14; i++) {
-    const x = 60 + i * 88 + (i % 3) * 19, ry = y + 20 + (i % 3) * 12;
+  for (let i = 0; i < 18; i++) {
+    const x = 60 + i * 70 + (i % 3) * 19, ry = y + 18 + (i % 4) * 14;
     ctx.beginPath(); ctx.ellipse(x, ry, 18, 4.6, 0, 0.15, Math.PI - 0.15); ctx.stroke();
   }
   // rocks + reeds + cattails along the banks
@@ -799,7 +845,7 @@ export function drawStream(ctx, w) {
     }
   }
   // lily pads with flowers
-  for (const [x, ry, s] of [[212, y + 40, 1], [562, y + 30, 0.85], [1012, y + 44, 1.1], [812, y + 42, 0.8]]) {
+  for (const [x, ry, s] of [[212, y + 52, 1], [562, y + 38, 0.85], [1012, y + 56, 1.1], [812, y + 54, 0.8], [392, y + 60, 0.9]]) {
     ell(ctx, x, ry + 2.4, 17 * s, 6.4 * s, 'rgba(30,80,80,.35)');
     ctx.fillStyle = '#5d9247';
     ctx.beginPath(); ctx.ellipse(x, ry, 16 * s, 6.6 * s, 0, 0.35, Math.PI * 2 - 0.35);
@@ -811,11 +857,14 @@ export function drawStream(ctx, w) {
     }
     circ(ctx, x + 4 * s, ry - 4.4 * s, 2.4 * s, '#f2b01e');
   }
-  // fish shadow gliding under the surface
-  ell(ctx, 640, y + 38, 26, 6.4, 'rgba(30,80,86,.4)');
-  tri(ctx, 614, y + 38, 602, y + 31, 602, y + 45, 'rgba(30,80,86,.4)');
-  drawDuck(ctx, 332, y + 32, 1); drawDuck(ctx, 384, y + 40, 0.62, true);
-  drawDuck(ctx, 424, y + 36, 0.56, true); drawDuck(ctx, 762, y + 34, 0.94);
+  // fish shadows gliding under the surface, a second trailing the first
+  ell(ctx, 640, y + 50, 26, 6.4, 'rgba(30,80,86,.4)');
+  tri(ctx, 614, y + 50, 602, y + 43, 602, y + 57, 'rgba(30,80,86,.4)');
+  ell(ctx, 716, y + 60, 19, 5, 'rgba(30,80,86,.32)');
+  tri(ctx, 697, y + 60, 688, y + 54, 688, y + 66, 'rgba(30,80,86,.32)');
+  drawDuck(ctx, 332, y + 42, 1); drawDuck(ctx, 384, y + 54, 0.62, true);
+  drawDuck(ctx, 424, y + 48, 0.56, true); drawDuck(ctx, 762, y + 44, 0.94);
+  drawDuck(ctx, 486, y + 34, 0.8);
   // wooden footbridge: planks, posts, rope rail
   shadow(ctx, 1010, y + 26, 96, 8, 0.25);
   for (let i = 0; i < 9; i++) {
@@ -847,10 +896,11 @@ export function drawStream(ctx, w) {
   // valley life: dock on the right bank, snow geese on the water,
   // frost mill wheel turning at the left edge beside the gauge post
   drawDock(ctx, y);
-  drawSnowGoose(ctx, 1072, y + 38, 0.86);
-  drawSnowGoose(ctx, 1024, y + 46, 0.58);
+  drawSnowGoose(ctx, 1072, y + 48, 0.86);
+  drawSnowGoose(ctx, 1024, y + 58, 0.58);
   drawSnowGoose(ctx, 1226, y + 2, 0.82, true);
-  drawMillWheel(ctx, 108, y - 16, 47);
+  // wheel axle on the bank, paddles biting deep into the wider current
+  drawMillWheel(ctx, 108, y - 18, 50);
   // frost gauge, left: glass tube, ticks, bulb
   const gx = 34, gy = y - 118;
   shadow(ctx, gx + 2, gy + 118, 17, 5, 0.22);
@@ -882,7 +932,7 @@ export function drawWeatherFx(ctx, w) {
     // splash rings where rain lands
     ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.8;
     for (let i = 0; i < 22; i++) {
-      const x = 60 + hash(i, 21) * (W - 120), y = BOT_Y - 46 + hash(i, 23) * 38;
+      const x = 60 + hash(i, 21) * (W - 120), y = STREAM_Y + 6 + hash(i, 23) * 56;
       ctx.beginPath(); ctx.ellipse(x, y, 6 + hash(i, 27) * 6, 2.2, 0, 0, 7); ctx.stroke();
     }
   }
