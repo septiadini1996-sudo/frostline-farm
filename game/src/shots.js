@@ -89,7 +89,7 @@ export function stageLedger() {
   w.ordersFilled = 17; w.goodsMade = 23;
   w.medals = Array.from({ length: 20 }, (_, i) => `medal-${i}`);
   const lines = [
-    { label: 'Orders filled · 17 of 36', amount: 1184 },
+    { label: 'Orders filled · 17 of 48', amount: 1184 },
     { label: 'Strawberry jam · 14 jars', amount: 1092 },
     { label: 'Saffron vials · 9', amount: 1053 },
     { label: 'Pumpkin soup · 18 bowls', amount: 1244 },

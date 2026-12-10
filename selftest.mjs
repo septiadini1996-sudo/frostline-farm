@@ -29,9 +29,9 @@ plotAt(f, 0, 0).tilled = true; plotAt(f, 0, 0).crop = 'berry'; plotAt(f, 0, 0).a
 sleep(f);
 ok('frost mulches tender crop', plotAt(f, 0, 0).crop === null && plotAt(f, 0, 0).mulch === 1);
 ok('frost descends', f.frostTonight === 1);
-ok('24 crops 8 families', CROPS.length === 24 && FAMILIES.length === 8 && FAMILIES.every(([, ids]) => ids.length === 3));
-ok('120 growth drawings', CROPS.length * 5 === 120);
-ok('12 recipes 36 orders 36 medals', RECIPES.length === 12 && ORDERS.length === 36 && MEDALS.length === 36);
+ok('32 crops 8 families', CROPS.length === 32 && FAMILIES.length === 8 && FAMILIES.every(([, ids]) => ids.length === 4));
+ok('160 growth drawings', CROPS.length * 5 === 160);
+ok('18 recipes 48 orders 48 medals', RECIPES.length === 18 && ORDERS.length === 48 && MEDALS.length === 48);
 const k = newWorld(3); k.basket.berry = 6;
 ok('recipe processes', processRecipe(k, 'berry-jam') && k.goods['berry-jam'] === 1 && k.basket.berry === 3);
 ok('goods sell above raw', sellGoods(k) > 3 * 30);

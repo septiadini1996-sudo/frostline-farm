@@ -189,12 +189,12 @@ export function sellGoods(w) {
   return gained;
 }
 
-// ---- Village orders: 36 standing orders across the year ----
+// ---- Village orders: 48 standing orders across the year ----
 export const ORDERS = [];
 {
   const buyers = ['Marta Vane', 'Old Tomas', 'the Berg sisters', 'Piotr Lind', 'Ana Ruiz',
     'Henrik Moss', 'the innkeeper', 'Sister Wren', 'the miller', 'the ferryman'];
-  for (let i = 0; i < 36; i++) {
+  for (let i = 0; i < 48; i++) {
     const crop = CROPS[(i * 7 + 3) % CROPS.length];
     const qty = 3 + (i % 5) * 2;
     ORDERS.push({ id: i, buyer: buyers[i % buyers.length], crop: crop.id, qty,
@@ -210,7 +210,7 @@ export function fillOrder(w, orderId) {
   return true;
 }
 
-// ---- Medals: 36 across harvest, kitchen, orders, frost craft ----
+// ---- Medals: 48 across harvest, kitchen, orders, frost craft ----
 export const MEDALS = [];
 {
   const tiers = (base, name, get, steps) =>
@@ -223,6 +223,9 @@ export const MEDALS = [];
   tiers('basket', 'Full Basket', (w) => Object.values(w.basket).reduce((a, b) => a + b, 0), [10, 20, 35, 50]);
   tiers('crowns', 'Crown Keeper', (w) => w.crowns, [800, 1600, 2800, 4500]);
   tiers('days', 'Season Hand', (w) => w.day + (w.year - 1) * 112, [7, 28, 56, 112]);
+  tiers('plough', 'Furrow Turner', (w) => w.ploughedTotal, [1, 12, 30, 48]);
+  tiers('variety', 'Full Almanac', (w) => Object.values(w.basket).filter(n => n > 0).length, [4, 8, 16, 24]);
+  tiers('walls', 'Terrace Warden', (w) => w.plots.filter(p => p.walled).length, [2, 6, 12, 24]);
   MEDALS.push(
     { id: 'high-terrace', name: 'High Terrace', test: (w) => w.plots.some(p => p.row === 0 && isRipe(p)) },
     { id: 'wall-raiser', name: 'Wall Raiser', test: (w) => w.plots.some(p => p.walled) },

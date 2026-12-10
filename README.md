@@ -17,9 +17,9 @@ frost one night, or let the frost mulch the crop into +25% yield.
 
 - Plough first: meadow plots must be ploughed into fresh furrows before
   seed goes in — plot cycle meadow, ploughed, sown, growing, ripe
-- 24 crops in 8 families, 5 growth stages each (120 growth drawings)
+- 32 crops in 8 families, 5 growth stages each (160 growth drawings)
 - 12 kitchen recipes: basket crops become shelf goods (jam, cider, soup, vials)
-- 36 village orders and 36 medals across harvest, kitchen, and frost craft
+- 48 village orders and 48 medals across harvest, kitchen, ploughing, and frost craft
 - 3 animals (goats, hens, ducks), 8 upgrades, 10 neighbour farms on the village board
 - Day/season/year calendar, weather forecast, energy, seed pouch, harvest basket
 - Season ledger with itemised sales and a village board; a full almanac

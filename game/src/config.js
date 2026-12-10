@@ -1,21 +1,21 @@
-// FROSTLINE constants (v3): canvas, terraces, 24 crops in 8 families,
-// 12 kitchen recipes, tools, palette. Every count printed on screen is
+// FROSTLINE constants (v3.2): canvas, terraces, 32 crops in 8 families,
+// 18 kitchen recipes, tools, palette. Every count printed on screen is
 // derived from these tables, so the dossier arithmetic always multiplies out.
 export const W = 1280, H = 800;
 export const TOP_H = 46, BANNER_H = 40, BOT_Y = 664, FOOT_Y = 766;
 export const ROWS = 6, COLS = 8;
 // Terrace geometry (v3: wider, taller plots than v2). Row 0 is highest.
-export const TERRACE = { x: 84, y: 276, w: 820, rowH: 50, gap: 6 };
+export const TERRACE = { x: 72, y: 268, w: 896, rowH: 54, gap: 5 };
 
 export const FAMILIES = [
-  ['Grains', ['barley', 'wheat', 'oat']],
-  ['Roots', ['potato', 'carrot', 'beet']],
-  ['Heads', ['cabbage', 'pumpkin', 'cauliflower']],
-  ['Fruit', ['berry', 'apple', 'plum']],
-  ['Flowers', ['saffron', 'sunflower', 'lavender']],
-  ['Greens', ['kale', 'spinach', 'chard']],
-  ['Herbs', ['thyme', 'sage', 'mint']],
-  ['Bulbs', ['onion', 'garlic', 'leek']],
+  ['Grains', ['barley', 'wheat', 'oat', 'rye']],
+  ['Roots', ['potato', 'carrot', 'beet', 'parsnip']],
+  ['Heads', ['cabbage', 'pumpkin', 'cauliflower', 'kohlrabi']],
+  ['Fruit', ['berry', 'apple', 'plum', 'quince']],
+  ['Flowers', ['saffron', 'sunflower', 'lavender', 'marigold']],
+  ['Greens', ['kale', 'spinach', 'chard', 'sorrel']],
+  ['Herbs', ['thyme', 'sage', 'mint', 'rosemary']],
+  ['Bulbs', ['onion', 'garlic', 'leek', 'shallot']],
 ];
 
 export const CROPS = [
@@ -43,6 +43,14 @@ export const CROPS = [
   { id:'onion',     name:'Onion',     days:4, seed:5,  price:18, hardy:3, leaf:'#7fae6a', fruit:'#e8c9a8', kind:'bulb' },
   { id:'garlic',    name:'Garlic',    days:5, seed:8,  price:31, hardy:4, leaf:'#8fbf7e', fruit:'#f7ecd2', kind:'bulb' },
   { id:'leek',      name:'Leek',      days:4, seed:6,  price:23, hardy:4, leaf:'#5d9a6a', fruit:'#d8ecc8', kind:'bulb' },
+  { id:'rye',       name:'Rye',       days:4, seed:5,  price:17, hardy:4, leaf:'#8aa86b', fruit:'#d8b96a', kind:'grain' },
+  { id:'parsnip',   name:'Parsnip',   days:5, seed:6,  price:24, hardy:4, leaf:'#6aa86a', fruit:'#f0e2c0', kind:'root' },
+  { id:'kohlrabi',  name:'Kohlrabi',  days:4, seed:6,  price:20, hardy:3, leaf:'#7fbf7a', fruit:'#c9e2a8', kind:'head' },
+  { id:'quince',    name:'Quince',    days:6, seed:10, price:39, hardy:2, leaf:'#5d8f52', fruit:'#e8c93a', kind:'fruit' },
+  { id:'marigold',  name:'Marigold',  days:4, seed:6,  price:22, hardy:2, leaf:'#5d9a4a', fruit:'#f28c1e', kind:'flower' },
+  { id:'sorrel',    name:'Sorrel',    days:3, seed:5,  price:18, hardy:3, leaf:'#7fbf5a', fruit:'#b7dc8a', kind:'leafy' },
+  { id:'rosemary',  name:'Rosemary',  days:5, seed:8,  price:29, hardy:4, leaf:'#4d7a6a', fruit:'#9ab8d8', kind:'herb' },
+  { id:'shallot',   name:'Shallot',   days:4, seed:6,  price:21, hardy:3, leaf:'#8fbf6a', fruit:'#c98a6a', kind:'bulb' },
 ];
 export const cropById = (id) => CROPS.find(c => c.id === id);
 
@@ -61,6 +69,12 @@ export const RECIPES = [
   { id:'lavender-oil',  name:'Lavender oil',     from:'lavender',need:3, mult:2.7, color:'#8a6ec9' },
   { id:'garlic-braid',  name:'Garlic braid',     from:'garlic',  need:3, mult:2.4, color:'#f0e6cc' },
   { id:'herb-salt',     name:'Herb salt',        from:'thyme',   need:3, mult:2.5, color:'#8aa86b' },
+  { id:'quince-jelly',  name:'Quince jelly',     from:'quince',  need:3, mult:2.6, color:'#e8c93a' },
+  { id:'rye-crisp',     name:'Rye crispbread',   from:'rye',     need:4, mult:2.2, color:'#b98a4a' },
+  { id:'parsnip-soup',  name:'Parsnip soup',     from:'parsnip', need:3, mult:2.3, color:'#f0e2c0' },
+  { id:'marigold-tea',  name:'Marigold tea',     from:'marigold',need:3, mult:2.5, color:'#f28c1e' },
+  { id:'rosemary-oil',  name:'Rosemary oil',     from:'rosemary',need:3, mult:2.7, color:'#4d7a6a' },
+  { id:'shallot-pickle',name:'Shallot pickle',   from:'shallot', need:3, mult:2.4, color:'#c98a6a' },
 ];
 export const recipeById = (id) => RECIPES.find(r => r.id === id);
 export const recipeValue = (r) => Math.round(cropById(r.from).price * r.need * r.mult);
@@ -87,4 +101,4 @@ export const PAL = {
   teal:'#4d9a94', tealDeep:'#357a76', skyCream:'#f3e3bc', skyStorm:'#b9b4a4',
   red:'#c63a2e', gold:'#e8a81c', frost:'#eaf4fb', frostBlue:'#bcdcf2',
 };
-export const FOOTER = '24 crops · 120 growth drawings · 12 recipes · 36 orders · 36 medals · 10 neighbour farms';
+export const FOOTER = '32 crops · 160 growth drawings · 18 recipes · 48 orders · 48 medals · 10 neighbour farms';

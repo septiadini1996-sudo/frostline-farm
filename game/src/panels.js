@@ -1,7 +1,7 @@
 // FROSTLINE chrome: brown status bar, cream stakes banner, decision panel,
 // bottom tool/seed/basket bar, footer proof strip, ledger and almanac pages.
 import { W, H, TOP_H, BANNER_H, BOT_Y, FOOT_Y, PAL, CROPS, TOOLS, FOOTER, FAMILIES, RECIPES, cropById } from './config.js';
-import { clockText, seasonText, threatText, computeDecision } from './world.js';
+import { clockText, seasonText, threatText, computeDecision, ORDERS, MEDALS } from './world.js';
 import { drawCrop, drawSky, drawFarmstead, drawTerraces, drawStream, pill } from './render.js';
 import { shade, hash, ell, circ, leaf, drawToolIconRich, drawMedal, drawWeatherRich, drawCoin } from './art.js';
 
@@ -262,9 +262,9 @@ export function drawLedger(ctx, w, ledger) {
   // medals
   const my = 572;
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SANS}`;
-  ctx.fillText(`Medals ${w.medals.length} OF 36 · Orders ${w.ordersFilled} OF 36`, 80, my);
-  for (let i = 0; i < 36; i++)
-    drawMedal(ctx, 96 + (i % 18) * 31, my + 20 + Math.floor(i / 18) * 26, i < w.medals.length, 0.66);
+  ctx.fillText(`Medals ${w.medals.length} OF ${MEDALS.length} · Orders ${w.ordersFilled} OF ${ORDERS.length}`, 80, my);
+  for (let i = 0; i < MEDALS.length; i++)
+    drawMedal(ctx, 92 + (i % 24) * 24, my + 20 + Math.floor(i / 24) * 26, i < w.medals.length, 0.56);
 
   // right: village board
   paper(ctx, 712, 162, 524, 342, 16);
@@ -302,7 +302,7 @@ export function drawAlmanac(ctx, w) {
     ell(ctx, hash(i, 31) * W, TOP_H + BANNER_H + hash(i, 37) * (BOT_Y - TOP_H - BANNER_H), 16 + hash(i, 41) * 22, 4, i % 2 ? 'rgba(201,164,92,.08)' : 'rgba(255,255,255,.12)');
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 34px ${SERIF}`;
   ctx.fillText('The Frostline Almanac', 44, 138);
-  const stats = [[24, 'crops'], [120, 'growth drawings'], [12, 'recipes'], [36, 'orders'], [10, 'neighbour farms'], [36, 'medals']];
+  const stats = [[CROPS.length, 'crops'], [CROPS.length * 5, 'growth drawings'], [RECIPES.length, 'recipes'], [ORDERS.length, 'orders'], [10, 'neighbour farms'], [MEDALS.length, 'medals']];
   stats.forEach(([n, label], i) => {
     const x = 44 + i * 202;
     paper(ctx, x, 156, 188, 96, 14);
@@ -314,16 +314,16 @@ export function drawAlmanac(ctx, w) {
   // crop catalogue
   paper(ctx, 44, 270, 700, 262, 16);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 21px ${SERIF}`;
-  ctx.fillText('The crop catalogue · 8 families x 3 kinds · 5 stages each', 68, 302);
+  ctx.fillText('The crop catalogue · 8 families x 4 kinds · 5 stages each', 68, 302);
   FAMILIES.forEach(([fam, ids], fi) => {
     const fx = 68 + (fi % 4) * 172, fy = 322 + Math.floor(fi / 4) * 104;
     ctx.fillStyle = '#7a5a38'; ctx.font = `bold 15px ${SANS}`;
     ctx.fillText(fam.toUpperCase(), fx, fy);
     ids.forEach((id, i) => {
-      const c = cropById(id), cx = fx + 24 + i * 54;
-      drawCrop(ctx, c, 4, cx, fy + 60, 0.88, fi * 13 + i * 7);
-      ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 10.5px ${SANS}`; ctx.textAlign = 'center';
-      ctx.fillText(c.name.replace('Cauliflower', 'Cauliflow.').replace('Strawberry', 'Strawb.'), cx, fy + 82); ctx.textAlign = 'left';
+      const c = cropById(id), cx = fx + 20 + i * 42;
+      drawCrop(ctx, c, 4, cx, fy + 60, 0.72, fi * 13 + i * 7);
+      ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 9px ${SANS}`; ctx.textAlign = 'center';
+      ctx.fillText(c.name.replace('Cauliflower','Caulif.').replace('Strawberry','Strawb.').replace('Sunflower','Sunfl.').replace('Lavender','Lavend.').replace('Marigold','Marig.').replace('Rosemary','Rosem.').replace('Kohlrabi','Kohlr.').replace('Parsnip','Parsn.'), cx, fy + 82); ctx.textAlign = 'left';
     });
   });
   // year chart: frost depth by season
@@ -362,9 +362,9 @@ export function drawAlmanac(ctx, w) {
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SERIF}`;
   ctx.fillText('Recipes · the sun dries it, the frost spoils it', 68, 578);
   RECIPES.forEach((r, i) => {
-    const x = 84 + i * 62, y = 624;
+    const x = 78 + i * 41, y = 624;
     circ(ctx, x, y - 12, 17, 'rgba(201,164,92,.25)');
-    drawCrop(ctx, cropById(r.from), 4, x, y + 2, 0.52, i * 11 + 5);
+    drawCrop(ctx, cropById(r.from), 4, x, y + 2, 0.44, i * 11 + 5);
     ell(ctx, x + 13, y - 24, 8.4, 6.4, r.color);
     ell(ctx, x + 10.4, y - 26.4, 3.4, 2.4, 'rgba(255,255,255,.65)', -0.5);
   });
