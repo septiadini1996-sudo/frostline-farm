@@ -1,7 +1,7 @@
 // Keyboard and mouse: move the farmer, swing tools, answer the decision
 // panel, sleep, sell at the stall, open the almanac.
 import { TOOLS, CROPS, TERRACE, ROWS, COLS } from './config.js';
-import { useTool, sleep, sellBasket, applyDecision, computeDecision } from './world.js';
+import { useTool, sleep, sellBasket, applyDecision, computeDecision, applyYardDecision } from './world.js';
 import { plotRect } from './render.js';
 
 export function bindInput(canvas, game) {
@@ -28,7 +28,11 @@ export function bindInput(canvas, game) {
     else if (k === 'q') { const i = CROPS.findIndex(c => c.id === world.selCrop); world.selCrop = CROPS[(i + 1) % CROPS.length].id; }
     else if (k === 'n') { sleep(world); world.decision = computeDecision(world); }
     else if (k === 'b') sellBasket(world);
-    else if (k === 'z' || k === 'x' || k === 'c') applyDecision(world, k.toUpperCase());
+    else if (k === 'z' || k === 'x' || k === 'c') {
+      if (game.screen === 'yard' && k !== 'c') applyYardDecision(world, k.toUpperCase());
+      else applyDecision(world, k.toUpperCase());
+    }
+    else if (k === 'y') game.screen = game.screen === 'yard' ? 'play' : 'yard';
     else if (k === 'tab') { ev.preventDefault(); game.screen = game.screen === 'almanac' ? 'play' : 'almanac'; }
     else if (k === 'l') game.screen = game.screen === 'ledger' ? 'play' : 'ledger';
     void TERRACE;

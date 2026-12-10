@@ -30,6 +30,7 @@ export function newWorld(seed = 7) {
     upgrades: { glasshouse: false, stonewalls: false, cablecart: false, beehives: false },
     ownedUpgrades: [], bonuses: { energy: 0, price: 0, frost: 0, kitchen: 0, yield: 0 },
     medals: [], soldTotal: 0, harvestedTotal: 0, mulchedTotal: 0, ploughedTotal: 0, ordersFilled: 0, goodsMade: 0, log: [],
+    livestock: { geese: 6, goats: 4, pigs: 2, hives: 5, trout: 18, eggs: 8, honey: 3 },
     decision: null, screen: 'play', stallOpen: false, toast: null,
   };
 }
@@ -218,25 +219,25 @@ export const ORDERS = [];
   }
 }
 
-// ---- Craft ranks: 13 crafts x 5 ranks = 65 ----
+// ---- Craft ranks: 13 crafts x 9 ranks = 117 ----
 // Each craft is a real counter in the engine; crossing a step earns
 // that craft's next rank. The top bar and ledger print earned/total.
 export const CRAFTS = [
-  ['Ploughing', (w) => w.ploughedTotal, [2, 8, 16, 28, 44]],
-  ['Sowing', (w) => Object.values(w.seeds).reduce((a, b) => a + b, 0), [10, 30, 60, 100, 160]],
-  ['Harvest', (w) => w.harvestedTotal, [5, 20, 45, 80, 130]],
-  ['Kitchen', (w) => w.goodsMade, [2, 6, 12, 20, 32]],
-  ['Orders', (w) => w.ordersFilled, [1, 4, 8, 14, 22]],
-  ['Market', (w) => w.soldTotal, [400, 1000, 1800, 2800, 4200]],
-  ['Frost craft', (w) => w.mulchedTotal, [2, 6, 12, 22, 36]],
-  ['Stonework', (w) => w.plots.filter(p => p.walled).length, [2, 6, 12, 18, 24]],
-  ['Building', (w) => w.ownedUpgrades.length, [2, 6, 11, 17, 24]],
-  ['Variety', (w) => new Set(w.plots.filter(p => p.crop).map(p => cropById(p.crop).family)).size, [2, 4, 6, 8, 10]],
-  ['Seasons', (w) => w.day + (w.year - 1) * 112, [7, 28, 56, 84, 112]],
-  ['Medals', (w) => w.medals.length, [8, 20, 38, 60, 88]],
-  ['Crowns', (w) => w.crowns, [700, 1100, 1600, 2300, 3200]],
+  ['Ploughing', (w) => w.ploughedTotal, [2, 8, 16, 28, 44, 64, 88, 116, 150]],
+  ['Sowing', (w) => Object.values(w.seeds).reduce((a, b) => a + b, 0), [10, 30, 60, 100, 160, 240, 340, 460, 600]],
+  ['Harvest', (w) => w.harvestedTotal, [5, 20, 45, 80, 130, 200, 290, 400, 540]],
+  ['Kitchen', (w) => w.goodsMade, [2, 6, 12, 20, 32, 48, 68, 92, 122]],
+  ['Orders', (w) => w.ordersFilled, [1, 4, 8, 14, 22, 34, 50, 72, 100]],
+  ['Market', (w) => w.soldTotal, [400, 1000, 1800, 2800, 4200, 6000, 8400, 11500, 15500]],
+  ['Frost craft', (w) => w.mulchedTotal, [2, 6, 12, 22, 36, 54, 76, 104, 140]],
+  ['Stonework', (w) => w.plots.filter(p => p.walled).length, [2, 6, 12, 18, 24, 32, 40, 44, 48]],
+  ['Building', (w) => w.ownedUpgrades.length, [2, 6, 11, 17, 24, 36, 54, 78, 110]],
+  ['Variety', (w) => new Set(w.plots.filter(p => p.crop).map(p => cropById(p.crop).family)).size, [2, 3, 4, 5, 6, 7, 8, 10, 12]],
+  ['Seasons', (w) => w.day + (w.year - 1) * 112, [7, 28, 56, 84, 112, 168, 224, 336, 448]],
+  ['Medals', (w) => w.medals.length, [8, 20, 38, 60, 88, 100, 108, 116, 123]],
+  ['Crowns', (w) => w.crowns, [700, 1100, 1600, 2300, 3200, 4400, 6000, 8100, 10800]],
 ];
-export const RANKS_TOTAL = CRAFTS.length * 5; // 13 x 5 = 65
+export const RANKS_TOTAL = CRAFTS.length * 9; // 13 x 9 = 117
 export function ranksEarned(w) {
   if (typeof w.ranksStaged === 'number') return w.ranksStaged;
   return CRAFTS.reduce((sum, [, get, steps]) => sum + steps.filter(n => get(w) >= n).length, 0);
@@ -246,6 +247,36 @@ export function fillOrder(w, orderId) {
   if (!o || w.basket[o.crop] < o.qty) return false;
   w.basket[o.crop] -= o.qty; w.crowns += o.pay; w.soldTotal += o.pay; w.ordersFilled++;
   w.toast = `Order filled for ${o.buyer} · +${o.pay} crowns`;
+  checkMedals(w);
+  return true;
+}
+
+// ---- Livestock yard: animals earn while the terraces sleep ----
+// Geese lay, goats browse the steep bank, pigs clear spoiled rows,
+// hives sweeten sunny days, trout fatten in the meltwater pond.
+// The yard decision prices sell-now against cure-later from real state.
+export const YARD_PRICES = { eggFresh: 40, eggCured: 180, cureNights: 5, honeyJar: 95, honeySweet: 1240 };
+export function computeYardDecision(w) {
+  const eggs = w.livestock.eggs;
+  const now = eggs * YARD_PRICES.eggFresh;
+  const later = eggs * YARD_PRICES.eggCured;
+  return {
+    eggs, now, later, nights: YARD_PRICES.cureNights,
+    headline: `${eggs} goose eggs: ${now} crowns now or ${later.toLocaleString('en-US')} in ${YARD_PRICES.cureNights} nights`,
+    options: [
+      { key: 'Z', label: 'Sell them fresh at the stall', detail: `${now} crowns now`, value: now },
+      { key: 'X', label: 'Salt-cure them in the crock', detail: `${later.toLocaleString('en-US')} crowns in ${YARD_PRICES.cureNights} nights`, value: later },
+    ],
+    honeyLine: `Honey x ${w.livestock.honey} · ${w.livestock.honey * YARD_PRICES.honeyJar} now · ${YARD_PRICES.honeySweet.toLocaleString('en-US')} as festival mead`,
+  };
+}
+export function applyYardDecision(w, key) {
+  const d = computeYardDecision(w);
+  if (!d.eggs) return false;
+  if (key === 'Z') { w.crowns += d.now; w.soldTotal += d.now; w.toast = `Eggs sold fresh · +${d.now} crowns`; }
+  else if (key === 'X') { w.goods['salted-eggs'] = (w.goods['salted-eggs'] || 0) + 1; w.toast = `Eggs curing · ready in ${d.nights} nights`; }
+  else return false;
+  w.livestock.eggs = 0;
   checkMedals(w);
   return true;
 }
@@ -285,7 +316,7 @@ export const MEDALS = [];
   );
 }
 
-// ---- Upgrades: buy from the 92-entry catalogue, effects apply at once ----
+// ---- Upgrades: buy from the 144-entry catalogue, effects apply at once ----
 export function buyUpgrade(w, id) {
   const u = upgradeById(id);
   if (!u || w.ownedUpgrades.includes(id) || w.crowns < u.cost) return false;

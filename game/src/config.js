@@ -1,7 +1,7 @@
-// FROSTLINE constants (v3.6): canvas, raised wide terraces above a broad
-// meltwater river, 80 crops x 6 growth stages (480 drawings), 48 recipes
-// on 6 shelves, tools, palette. Every count printed on screen derives
-// from these tables, so the dossier arithmetic multiplies out: 80 x 6 = 480.
+// FROSTLINE constants (v3.7): canvas, raised wide terraces above a broad
+// meltwater river, 96 crops x 6 growth stages (576 drawings), 84 recipes
+// on 7 shelves, tools, palette. Every count printed on screen derives
+// from these tables, so the dossier arithmetic multiplies out: 96 x 6 = 576.
 export const W = 1280, H = 800;
 export const TOP_H = 46, BANNER_H = 40, BOT_Y = 664, FOOT_Y = 766;
 export const ROWS = 6, COLS = 8;
@@ -77,6 +77,18 @@ const FAMILY_TABLE = [
     ['tayberry', 'Tayberry', '#578a4c', '#a81c4a', 'berry', 2], ['loganberry', 'Loganberry', '#4e8f4a', '#8a2a4a', 'berry', 2],
     ['boysenberry', 'Boysenberry', '#5d8f52', '#5a2a5a', 'berry', 2], ['wineberry', 'Wineberry', '#6aa84f', '#e03a3a', 'berry', 2],
   ]],
+  ['Nightshades', [
+    ['tomato', 'Tomato', '#4a8f4a', '#d93a2e', 'fruit', 1], ['pepper', 'Sweet pepper', '#5d9a52', '#e8a81c', 'fruit', 1],
+    ['aubergine', 'Aubergine', '#578a4c', '#5a3a7a', 'fruit', 1], ['chilli', 'Chilli', '#4e8f4a', '#c63a2e', 'fruit', 1],
+    ['physalis', 'Physalis', '#7fae6a', '#f28c1e', 'berry', 2], ['tomatillo', 'Tomatillo', '#6aa84f', '#b7dc7e', 'fruit', 2],
+    ['ground-cherry', 'Ground cherry', '#8aa86b', '#e8c93a', 'berry', 3], ['cape-gooseberry', 'Cape gooseberry', '#7fbf7a', '#f2b01e', 'berry', 2],
+  ]],
+  ['Forest floor', [
+    ['chanterelle', 'Chanterelle', '#8aa86b', '#f2b01e', 'head', 3], ['porcini', 'Porcini', '#7a6e5e', '#c98a5b', 'head', 3],
+    ['morel', 'Morel', '#9a8d7d', '#8a6a44', 'head', 3], ['oyster-mushroom', 'Oyster mushroom', '#a8b8a0', '#e8e0d0', 'head', 4],
+    ['shiitake', 'Shiitake', '#6a5a44', '#a87a52', 'head', 3], ['enoki', 'Enoki', '#c9d8b8', '#f7f0dc', 'head', 4],
+    ['truffle', 'Truffle', '#5a4a3a', '#3a2c20', 'root', 2], ['bilberry', 'Bilberry', '#4a7a5a', '#3a4a8a', 'berry', 4],
+  ]],
 ];
 export const FAMILIES = FAMILY_TABLE.map(([fam, crops]) => [fam, crops.map(c => c[0])]);
 export const CROPS = [];
@@ -88,7 +100,7 @@ FAMILY_TABLE.forEach(([fam, crops], fi) => crops.forEach(([id, name, leaf, fruit
 }));
 export const cropById = (id) => CROPS.find(c => c.id === id);
 
-// Kitchen recipes: 6 shelves x 8. Basket crops in, shelf goods out; the
+// Kitchen recipes: 7 shelves x 12. Basket crops in, shelf goods out; the
 // sun dries it, the frost spoils it — processed goods sell for a multiple.
 const SHELF_TABLE = [
   ['Dried', [
@@ -96,36 +108,56 @@ const SHELF_TABLE = [
     ['dried-plum', 'Dried plums', 'plum', '#5a3a6e'], ['hops-pouch', 'Hops pouch', 'hops', '#b7dc7e'],
     ['dried-chamomile', 'Dried chamomile', 'chamomile', '#f2e2b8'], ['berry-leather', 'Berry leather', 'raspberry', '#c63a5a'],
     ['dried-mint', 'Dried mint', 'mint', '#7fbf9a'], ['herb-mix', 'Herb drying mix', 'oregano', '#8aa86b'],
+    ['dried-tomato', 'Dried tomatoes', 'tomato', '#c63a2e'], ['dried-chanterelle', 'Dried chanterelles', 'chanterelle', '#f2b01e'],
+    ['dried-porcini', 'Dried porcini', 'porcini', '#c98a5b'], ['apple-chips', 'Apple chips', 'apple', '#e8c98a'],
   ]],
   ['Flours & spices', [
     ['barley-flour', 'Barley flour', 'barley', '#e8dcc0'], ['wheat-loaf', 'Wheat loaf', 'wheat', '#c98a4a'],
     ['rye-crisp', 'Rye crispbread', 'rye', '#b98a4a'], ['buckwheat-flour', 'Buckwheat flour', 'buckwheat', '#d8c9b8'],
     ['herb-salt', 'Herb salt', 'thyme', '#8aa86b'], ['saffron-vial', 'Saffron vial', 'saffron', '#9a5fb0'],
     ['ginger-powder', 'Ginger powder', 'ginger', '#e0c98a'], ['fennel-seed', 'Fennel seed jar', 'fennel', '#c9d86a'],
+    ['oat-flour', 'Oat flour', 'oat', '#f0dc9a'], ['chilli-flakes', 'Chilli flakes', 'chilli', '#c63a2e'],
+    ['mushroom-powder', 'Mushroom powder', 'porcini', '#a87a52'], ['spelt-loaf', 'Spelt loaf', 'spelt', '#d9a94e'],
   ]],
   ['Teas & wines', [
     ['apple-cider', 'Apple cider', 'apple', '#e8a81c'], ['marigold-tea', 'Marigold tea', 'marigold', '#f28c1e'],
     ['mint-tea', 'Mint tea', 'mint', '#7fbf9a'], ['currant-wine', 'Currant wine', 'currant', '#a81c3a'],
     ['grape-wine', 'Terrace wine', 'grape', '#6e2a4a'], ['chamomile-tea', 'Chamomile tea', 'chamomile', '#f2d06b'],
     ['nettle-tea', 'Nettle tea', 'nettle', '#4a8f5a'], ['quince-liqueur', 'Quince liqueur', 'quince', '#e8c93a'],
+    ['bilberry-wine', 'Bilberry wine', 'bilberry', '#3a4a8a'], ['sage-tea', 'Sage tea', 'sage', '#9ab8a0'],
+    ['elderflower-fizz', 'Physalis fizz', 'physalis', '#f28c1e'], ['pear-cider', 'Pear cider', 'pear', '#c9d86a'],
   ]],
   ['Pickles & sauces', [
     ['beet-pickle', 'Beet pickle', 'beet', '#a02c4a'], ['shallot-pickle', 'Shallot pickle', 'shallot', '#c98a6a'],
     ['cabbage-kraut', 'Cabbage kraut', 'cabbage', '#c9e2a8'], ['radish-pickle', 'Radish pickle', 'radish', '#e88bb0'],
     ['garlic-braid', 'Garlic braid', 'garlic', '#f0e6cc'], ['berry-sauce', 'Blackberry sauce', 'blackberry', '#5a2a4a'],
     ['herb-mustard', 'Herb mustard', 'dill', '#e8c93a'], ['leek-relish', 'Leek relish', 'leek', '#a8d88a'],
+    ['tomato-relish', 'Tomato relish', 'tomato', '#d93a2e'], ['pickled-peppers', 'Pickled peppers', 'pepper', '#e8a81c'],
+    ['pickled-mushrooms', 'Pickled mushrooms', 'oyster-mushroom', '#e8e0d0'], ['chilli-sauce', 'Chilli sauce', 'chilli', '#c63a2e'],
   ]],
   ['Sweets', [
     ['berry-jam', 'Strawberry jam', 'berry', '#c63a4a'], ['plum-preserve', 'Plum preserve', 'plum', '#6e4a8a'],
     ['quince-jelly', 'Quince jelly', 'quince', '#e8c93a'], ['cherry-jam', 'Cherry jam', 'cherry', '#a81c3a'],
     ['gooseberry-jam', 'Gooseberry jam', 'gooseberry', '#b7dc7e'], ['pear-butter', 'Pear butter', 'pear', '#c9d86a'],
     ['raspberry-jam', 'Raspberry jam', 'raspberry', '#d93a5a'], ['poppy-cake', 'Poppy seed cake', 'poppy', '#8a6a8a'],
+    ['bilberry-jam', 'Bilberry jam', 'bilberry', '#3a4a8a'], ['physalis-jam', 'Physalis jam', 'physalis', '#f28c1e'],
+    ['currant-jelly', 'Currant jelly', 'currant', '#e03a4a'], ['honey-cake', 'Honey cake', 'wheat', '#e8a81c'],
   ]],
   ['Crafts', [
     ['lavender-oil', 'Lavender oil', 'lavender', '#8a6ec9'], ['rosemary-oil', 'Rosemary oil', 'rosemary', '#4d7a6a'],
     ['sage-bundle', 'Sage bundle', 'sage', '#9ab8a0'], ['cornflower-wreath', 'Cornflower wreath', 'cornflower', '#4a6ec9'],
     ['edelweiss-pin', 'Edelweiss pin', 'edelweiss', '#ffffff'], ['lupin-dye', 'Lupin dye cake', 'lupin', '#8a6ec9'],
     ['sunflower-oil', 'Sunflower oil', 'sunflower', '#f2b01e'], ['potato-cakes', 'Potato cakes', 'potato', '#e0b96a'],
+    ['truffle-butter', 'Truffle butter', 'truffle', '#3a2c20'], ['marigold-dye', 'Marigold dye cake', 'marigold', '#f28c1e'],
+    ['beet-dye', 'Beet dye cake', 'beet', '#a02c4a'], ['herb-wreath', 'Herb wreath', 'rosemary', '#4d7a6a'],
+  ]],
+  ['Cellar & cure', [
+    ['salted-eggs', 'Salt-cured goose eggs', 'kale', '#f7ecd2'], ['goat-cheese', 'Goat cheese wheel', 'kale', '#f2e2b8'],
+    ['smoked-trout', 'Smoked trout', 'sorrel', '#c98a6a'], ['honeycomb', 'Honeycomb frame', 'sunflower', '#f2b01e'],
+    ['cured-ham', 'Cured ham', 'potato', '#c96a6a'], ['pickled-eggs', 'Pickled eggs', 'beet', '#e88bb0'],
+    ['whey-cheese', 'Whey cheese', 'oat', '#e8c98a'], ['beeswax-candles', 'Beeswax candles', 'lavender', '#e8c93a'],
+    ['goose-fat', 'Rendered goose fat', 'barley', '#f7ecd2'], ['wool-skein', 'Dyed wool skein', 'lupin', '#8a6ec9'],
+    ['feather-quilt', 'Goose feather quilt', 'edelweiss', '#ffffff'], ['bone-broth', 'Bone broth jars', 'carrot', '#c98a4a'],
   ]],
 ];
 export const SHELVES = SHELF_TABLE.map(([shelf]) => shelf);
@@ -154,4 +186,4 @@ export const PAL = {
   teal: '#4d9a94', tealDeep: '#357a76', skyCream: '#f3e3bc', skyStorm: '#b9b4a4',
   red: '#c63a2e', gold: '#e8a81c', frost: '#eaf4fb', frostBlue: '#bcdcf2',
 };
-export const FOOTER = '80 crops · 480 drawings · 48 recipes · 92 upgrades · 123 medals · 13 crafts x 5 ranks = 65 · 144 orders';
+export const FOOTER = '96 crops · 576 drawings · 84 recipes · 144 upgrades · 123 medals · 13 crafts x 9 ranks = 117 · 144 orders';

@@ -1,5 +1,5 @@
 // FROSTLINE engine selftest: frost descent, growth, decision pricing, sales.
-import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, isRipe, processRecipe, sellGoods, fillOrder, buyUpgrade, stageOf, ORDERS, MEDALS, UPGRADES, plotState, CRAFTS, RANKS_TOTAL, ranksEarned } from './game/src/world.js';
+import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, computeYardDecision, applyYardDecision, isRipe, processRecipe, sellGoods, fillOrder, buyUpgrade, stageOf, ORDERS, MEDALS, UPGRADES, plotState, CRAFTS, RANKS_TOTAL, ranksEarned } from './game/src/world.js';
 import { CROPS, FAMILIES, RECIPES, SHELVES, STAGES } from './game/src/config.js';
 import { stageCover, stageLedger } from './game/src/shots.js';
 let pass = 0, fail = 0;
@@ -29,12 +29,16 @@ plotAt(f, 0, 0).tilled = true; plotAt(f, 0, 0).crop = 'berry'; plotAt(f, 0, 0).a
 sleep(f);
 ok('frost mulches tender crop', plotAt(f, 0, 0).crop === null && plotAt(f, 0, 0).mulch === 1);
 ok('frost descends', f.frostTonight === 1);
-ok('80 crops 10 families x 8', CROPS.length === 80 && FAMILIES.length === 10 && FAMILIES.every(([, ids]) => ids.length === 8));
-ok('480 growth drawings', CROPS.length * STAGES.length === 480 && STAGES.length === 6);
-ok('48 recipes 6 shelves x 8', RECIPES.length === 48 && SHELVES.length === 6 && SHELVES.every(sh => RECIPES.filter(r => r.shelf === sh).length === 8));
-ok('92 upgrades 144 orders 123 medals', UPGRADES.length === 92 && ORDERS.length === 144 && MEDALS.length === 123);
-ok('13 crafts x 5 ranks = 65', CRAFTS.length === 13 && RANKS_TOTAL === 65 && CRAFTS.every(([, , steps]) => steps.length === 5));
-ok('ranks earned counts steps', ranksEarned(stageLedger().world) === 25);
+ok('96 crops 12 families x 8', CROPS.length === 96 && FAMILIES.length === 12 && FAMILIES.every(([, ids]) => ids.length === 8));
+ok('576 growth drawings', CROPS.length * STAGES.length === 576 && STAGES.length === 6);
+ok('84 recipes 7 shelves x 12', RECIPES.length === 84 && SHELVES.length === 7 && SHELVES.every(sh => RECIPES.filter(r => r.shelf === sh).length === 12));
+ok('144 upgrades 144 orders 123 medals', UPGRADES.length === 144 && ORDERS.length === 144 && MEDALS.length === 123);
+ok('13 crafts x 9 ranks = 117', CRAFTS.length === 13 && RANKS_TOTAL === 117 && CRAFTS.every(([, , steps]) => steps.length === 9));
+ok('ranks earned counts steps', ranksEarned(stageLedger().world) === 41);
+const yd = computeYardDecision(stageCover());
+ok('yard decision priced', yd.eggs === 8 && yd.now === 320 && yd.later === 1440 && yd.options.length === 2);
+const yw = newWorld(8); const yc = yw.crowns;
+ok('yard sell fresh pays', applyYardDecision(yw, 'Z') && yw.crowns === yc + 320 && yw.livestock.eggs === 0);
 const st = newWorld(4); plotAt(st, 1, 1).crop = 'pumpkin';
 plotAt(st, 1, 1).age = 0; ok('stage seed', stageOf(plotAt(st, 1, 1)) === 0);
 plotAt(st, 1, 1).age = 99; ok('stage gone to seed', stageOf(plotAt(st, 1, 1)) === 5);

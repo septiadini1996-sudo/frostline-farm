@@ -1,7 +1,7 @@
-// Deterministic screenshot scenes (?shot=cover|storm|ledger|almanac).
+// Deterministic screenshot scenes (?shot=cover|yard|ledger|almanac).
 // Each stages a real world state through the rules engine's own fields, so
 // every number on screen is engine state, then flags __shotReady.
-import { newWorld, plotAt, computeDecision } from './world.js';
+import { newWorld, plotAt, computeDecision, UPGRADES } from './world.js';
 import { CROPS } from './config.js';
 
 function plant(w, row, col, crop, age, opts = {}) {
@@ -23,7 +23,8 @@ function fillFarm(w, plan) {
 export function stageCover() {
   const w = newWorld(11);
   w.day = 9; w.season = 0; w.clock = 15 * 60 + 40; w.crowns = 766; w.energy = 59;
-  w.ordersFilled = 9; w.ranksStaged = 25;
+  w.ordersFilled = 9; w.ranksStaged = 41;
+  w.ownedUpgrades = UPGRADES.slice(0, 52).map(u => u.id);
   w.weather = { id: 'sun', name: 'Sun' };
   w.forecast = [0, 1, 2, 0, 0, 3, 0];
   w.frostRow = 0; w.frostTonight = 1;
@@ -58,38 +59,20 @@ export function stageCover() {
   return w;
 }
 
-export function stageStorm() {
-  const w = newWorld(23);
-  w.day = 12; w.season = 0; w.clock = 17 * 60 + 18; w.crowns = 1860; w.energy = 99;
-  w.weather = { id: 'storm', name: 'Storm' };
-  w.forecast = [3, 2, 0, 1, 0, 0, 2];
-  w.frostRow = 2; w.frostTonight = 3;
-  fillFarm(w, {
-    0: [[null], ['kale', 3], [null], ['thyme', 2], [null], ['kale', 1], [null], [null]],
-    1: [['kale', 2], [null], ['thyme', 4], [null], ['kale', 3], [null], ['beet', 2], [null]],
-    2: [[null], ['beet', 3], [null], ['kale', 2], [null], [null], ['thyme', 3], [null]],
-    3: [['pumpkin', 6], ['cabbage', 4], ['sunflower', 5], ['pumpkin', 4], ['berry', 5], ['cabbage', 3], ['saffron', 5], ['pumpkin', 6]],
-    4: [['barley', 3], ['wheat', 4], ['potato', 3], ['carrot', 3], ['barley', 2], ['wheat', 2], ['potato', 4], ['beet', 3]],
-    5: [[null], [null], ['barley', 1], ['kale', 3], [null], ['wheat', 3], ['carrot', 1], ['thyme', 2]],
-  });
-  ploughStrip(w, 5, [0, 1]);
-  w.farmer = { row: 3, col: 5, swing: 0.7, facing: 1 };
-  w.tool = 'scythe'; w.selCrop = 'pumpkin';
-  Object.assign(w.seeds, { barley: 4, carrot: 6, cabbage: 6, potato: 8, kale: 5, wheat: 3 });
-  Object.assign(w.basket, { barley: 11, wheat: 8, carrot: 7, cabbage: 5, potato: 5, pumpkin: 3 });
-  w.decision = null;
-  w.callouts = [
-    { x: 505, y: 426, text: 'Tonight the frost reaches Terrace 4' },
-    { x: 505, y: 534, text: 'Saffron pays double at Lantern Fair' },
-    { x: 1164, y: 502, text: 'Marta · market cart' },
-  ];
+export function stageYard() {
+  const w = stageCover();
+  w.day = 9; w.clock = 15 * 60 + 40; w.crowns = 4795; w.energy = 98;
+  w.weather = { id: 'sun', name: 'Sun' };
+  w.decision = null; w.callouts = [];
+  w.livestock = { geese: 6, goats: 4, pigs: 2, hives: 5, trout: 18, eggs: 8, honey: 3 };
+  w.tool = 'basket'; w.selCrop = 'berry';
   return w;
 }
 
 export function stageLedger() {
   const w = stageCover();
   w.day = 28; w.crowns = 2412; w.energy = 84; w.clock = 16 * 60 + 5;
-  w.ordersFilled = 17; w.goodsMade = 23; w.ranksStaged = 25;
+  w.ordersFilled = 17; w.goodsMade = 23; w.ranksStaged = 41;
   w.medals = Array.from({ length: 51 }, (_, i) => `medal-${i}`);
   const lines = [
     { label: 'Orders filled · 17 of 144', amount: 1184 },
@@ -129,5 +112,5 @@ export function stageAlmanac() {
   return w;
 }
 
-export const SHOTS = { cover: stageCover, storm: stageStorm, ledger: stageLedger, almanac: stageAlmanac };
+export const SHOTS = { cover: stageCover, yard: stageYard, ledger: stageLedger, almanac: stageAlmanac };
 export { CROPS };
