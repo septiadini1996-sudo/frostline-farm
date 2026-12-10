@@ -101,7 +101,7 @@ export function stageLedger() {
     world: w,
     ledger: {
       lines, total, rank: 1, board,
-      loss: ['The frost took 9 strawberry beds on Terrace 2 — 270 crowns of fruit.',
+      loss: ['The frost took 9 strawberry beds on Terrace 2 — 270 crowns lost.',
              'A stone wall would have cost 48. Next season, wall the high rows first.'],
     },
   };

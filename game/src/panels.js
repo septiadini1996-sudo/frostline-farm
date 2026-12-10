@@ -3,6 +3,34 @@
 import { W, H, TOP_H, BANNER_H, BOT_Y, FOOT_Y, PAL, CROPS, TOOLS, FOOTER, cropById } from './config.js';
 import { clockText, seasonText, threatText, computeDecision } from './world.js';
 import { drawCrop, drawSky, drawFarmstead, drawTerraces, drawStream, pill } from './render.js';
+import { shade, hash, ell, circ, leaf, drawToolIconRich, drawMedal, drawWeatherRich, drawCoin } from './art.js';
+
+// wood grain + paper fibre: texture so no chrome surface reads flat
+function woodBar(ctx, x, y, w, h) {
+  const g = ctx.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, '#5f3d20'); g.addColorStop(0.5, PAL.barBrown); g.addColorStop(1, '#3c2513');
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(30,18,8,.35)'; ctx.lineWidth = 1.6;
+  for (let i = 0; i < 7; i++) {
+    const gy = y + 6 + i * (h - 12) / 6;
+    ctx.beginPath(); ctx.moveTo(x, gy);
+    for (let px = 0; px <= w; px += 90) ctx.lineTo(x + px, gy + Math.sin(px / 130 + i * 2.2) * 2.2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,230,190,.16)'; ctx.fillRect(x, y, w, 2.4);
+}
+function paper(ctx, x, y, w, h, r = 16) {
+  ctx.fillStyle = 'rgba(43,26,16,.26)'; rr(ctx, x + 5, y + 7, w, h, r); ctx.fill();
+  const g = ctx.createLinearGradient(x, y, x + w * 0.4, y + h);
+  g.addColorStop(0, '#fffaf0'); g.addColorStop(0.55, PAL.cream); g.addColorStop(1, '#efe0c0');
+  ctx.fillStyle = g; rr(ctx, x, y, w, h, r); ctx.fill();
+  ctx.save(); rr(ctx, x, y, w, h, r); ctx.clip();
+  for (let i = 0; i < w * h / 2600; i++)
+    ell(ctx, x + hash(i, x) * w, y + hash(i, y + 9) * h, 7 + hash(i, 4) * 9, 2.2, i % 2 ? 'rgba(201,164,92,.10)' : 'rgba(255,255,255,.16)');
+  ctx.restore();
+  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.4; rr(ctx, x, y, w, h, r); ctx.stroke();
+  ctx.strokeStyle = 'rgba(201,164,92,.45)'; ctx.lineWidth = 1.4; rr(ctx, x + 5, y + 5, w - 10, h - 10, r - 4); ctx.stroke();
+}
 
 const SERIF = 'Georgia,"Times New Roman",serif';
 const SANS = '"Trebuchet MS",Verdana,sans-serif';
@@ -18,30 +46,10 @@ function heart(ctx, x, y, s, fill) {
   ctx.bezierCurveTo(x + 7 * s, y - 13 * s, x + 13 * s, y - 4 * s, x, y + 8 * s);
   ctx.fill();
 }
-export function weatherIcon(ctx, id, x, y, s = 1) {
-  if (id === 'sun') {
-    ctx.fillStyle = '#f6c453'; ctx.beginPath(); ctx.arc(x, y, 9 * s, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#e8a81c'; ctx.lineWidth = 2.6 * s;
-    for (let i = 0; i < 8; i++) {
-      const a = i / 8 * Math.PI * 2;
-      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 12 * s, y + Math.sin(a) * 12 * s);
-      ctx.lineTo(x + Math.cos(a) * 16 * s, y + Math.sin(a) * 16 * s); ctx.stroke();
-    }
-  } else {
-    ctx.fillStyle = id === 'storm' ? '#7d7a6e' : '#cfd8dc';
-    ctx.beginPath(); ctx.ellipse(x, y, 15 * s, 9 * s, 0, 0, 7);
-    ctx.ellipse(x + 10 * s, y + 3 * s, 11 * s, 7 * s, 0, 0, 7); ctx.fill();
-    if (id === 'rain' || id === 'storm') {
-      ctx.strokeStyle = '#5a9ac6'; ctx.lineWidth = 2.4 * s;
-      for (const dx of [-8, 0, 8]) { ctx.beginPath(); ctx.moveTo(x + dx * s, y + 10 * s); ctx.lineTo(x + dx * s - 3 * s, y + 18 * s); ctx.stroke(); }
-    }
-    if (id === 'storm') { ctx.fillStyle = '#f2b01e'; ctx.beginPath(); ctx.moveTo(x + 2, y + 8); ctx.lineTo(x - 5, y + 20); ctx.lineTo(x + 3, y + 20); ctx.lineTo(x - 2, y + 30); ctx.lineTo(x + 9, y + 16); ctx.lineTo(x + 1, y + 16); ctx.closePath(); ctx.fill(); }
-    if (id === 'snow') { ctx.fillStyle = '#fff'; for (const dx of [-8, 0, 8]) { ctx.beginPath(); ctx.arc(x + dx * s, y + 15 * s, 2.6 * s, 0, 7); ctx.fill(); } }
-  }
-}
+export const weatherIcon = (ctx, id, x, y, s = 1) => drawWeatherRich(ctx, id, x, y, s);
 
 export function drawTopBar(ctx, w) {
-  ctx.fillStyle = PAL.barBrown; ctx.fillRect(0, 0, W, TOP_H);
+  woodBar(ctx, 0, 0, W, TOP_H);
   heart(ctx, 26, 24, 1.15, '#e88bb0');
   ctx.fillStyle = PAL.cream; ctx.font = `bold 27px ${SERIF}`; ctx.textAlign = 'left';
   ctx.fillText('FROSTLINE', 46, 33);
@@ -55,15 +63,20 @@ export function drawTopBar(ctx, w) {
   let x = 216 + cw + 22;
   ctx.font = `bold 20px ${SANS}`; ctx.fillText(clockText(w), x, 31); x += 74;
   // coin
-  ctx.fillStyle = PAL.gold; ctx.beginPath(); ctx.arc(x + 9, 23, 10, 0, 7); ctx.fill();
-  ctx.fillStyle = '#8a5a10'; ctx.font = `bold 13px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillText('C', x + 9, 28);
+  drawCoin(ctx, x + 10, 23, 11);
   ctx.textAlign = 'left'; ctx.fillStyle = PAL.cream; ctx.font = `bold 20px ${SANS}`;
-  ctx.fillText(`${w.crowns.toLocaleString('en-US')} crowns`, x + 26, 31);
-  x += 26 + ctx.measureText(`${w.crowns.toLocaleString('en-US')} crowns`).width + 20;
+  ctx.fillText(`${w.crowns.toLocaleString('en-US')} crowns`, x + 28, 31);
+  x += 28 + ctx.measureText(`${w.crowns.toLocaleString('en-US')} crowns`).width + 20;
   // energy bar
+  leaf(ctx, x - 4, 30, 15, 6.4, -2.2, '#7fae4c');
   ctx.fillStyle = '#3a2412'; rr(ctx, x, 15, 74, 15, 7); ctx.fill();
-  ctx.fillStyle = w.energy > 30 ? '#8fbf4d' : '#e8842c';
+  ctx.strokeStyle = 'rgba(255,230,190,.35)'; ctx.lineWidth = 1.4; rr(ctx, x, 15, 74, 15, 7); ctx.stroke();
+  const eg = ctx.createLinearGradient(x, 17, x, 28);
+  eg.addColorStop(0, w.energy > 30 ? '#b7dc7e' : '#f2a65e'); eg.addColorStop(1, w.energy > 30 ? '#6aa84f' : '#d96f1e');
+  ctx.fillStyle = eg;
   rr(ctx, x + 2, 17, Math.max(8, 70 * w.energy / 120), 11, 5); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.45)';
+  rr(ctx, x + 3, 18.4, Math.max(6, 68 * w.energy / 120), 3.6, 2); ctx.fill();
   ctx.fillStyle = PAL.cream; ctx.fillText(String(w.energy), x + 84, 31); x += 128;
   weatherIcon(ctx, w.weather.id, x + 12, 20, 0.95);
   ctx.fillStyle = PAL.cream; ctx.fillText(w.weather.name, x + 34, 31);
@@ -75,7 +88,10 @@ export function drawTopBar(ctx, w) {
 
 export function drawStakesBanner(ctx, w) {
   const y = TOP_H;
-  ctx.fillStyle = PAL.cream; ctx.fillRect(0, y, W, BANNER_H);
+  const bg = ctx.createLinearGradient(0, y, 0, y + BANNER_H);
+  bg.addColorStop(0, '#fffaf0'); bg.addColorStop(1, '#f2e2c0');
+  ctx.fillStyle = bg; ctx.fillRect(0, y, W, BANNER_H);
+  ctx.fillStyle = 'rgba(201,164,92,.5)'; ctx.fillRect(0, y + BANNER_H - 2.4, W, 2.4);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `italic bold 24px ${SERIF}`; ctx.textAlign = 'center';
   const text = 'The frost takes one terrace every night. Plant high for the sun, harvest before the white line.';
   ctx.fillText(text, W / 2, y + 29);
@@ -95,74 +111,57 @@ export function drawStakesBanner(ctx, w) {
 export function drawDecisionPanel(ctx, w) {
   const d = w.decision || computeDecision(w);
   if (!d) return;
-  const x = 916, y = 104, pw = 348, ph = 238;
-  ctx.fillStyle = 'rgba(43,26,16,.28)'; rr(ctx, x + 5, y + 7, pw, ph, 14); ctx.fill();
-  ctx.fillStyle = PAL.cream; rr(ctx, x, y, pw, ph, 14); ctx.fill();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.4; rr(ctx, x, y, pw, ph, 14); ctx.stroke();
+  const x = 916, y = 100, pw = 348, ph = 268;
+  paper(ctx, x, y, pw, ph, 14);
   ctx.textAlign = 'left'; ctx.fillStyle = PAL.red; ctx.font = `bold 22px ${SERIF}`;
   ctx.fillText(`Terrace ${d.row + 1} freezes tonight`, x + 20, y + 34);
   // 7-night forecast icons
   const names = ['sun', 'cloud', 'rain', 'storm', 'snow'];
   for (let i = 0; i < 7; i++) {
     const fx = x + 34 + i * 44;
-    weatherIcon(ctx, names[w.forecast[i] % 5], fx, y + 62, 0.9);
-    ctx.fillStyle = i === 0 ? PAL.frostBlue : '#d8e4da';
-    ctx.fillRect(fx - 17, y + 84, 34, 26);
-    ctx.fillStyle = i === 0 ? '#fff' : '#b9cdb9';
-    ctx.fillRect(fx - 17, y + 84, 34, 7 + i * 2.4);
-    if (i === 0) { ctx.fillStyle = PAL.red; ctx.fillRect(fx - 17, y + 104, 34, 6); }
+    weatherIcon(ctx, names[w.forecast[i] % 5], fx, y + 60, 0.92);
+    const fg2 = ctx.createLinearGradient(fx, y + 82, fx, y + 108);
+    fg2.addColorStop(0, i === 0 ? '#d8eefb' : '#e4ecdd'); fg2.addColorStop(1, i === 0 ? '#a8cfe8' : '#c4d6bc');
+    ctx.fillStyle = fg2; rr(ctx, fx - 17, y + 82, 34, 26, 4); ctx.fill();
+    ctx.fillStyle = i === 0 ? '#ffffff' : '#eef4e6';
+    rr(ctx, fx - 17, y + 82, 34, 7 + i * 2.4, 4); ctx.fill();
+    if (i === 0) { ctx.fillStyle = PAL.red; rr(ctx, fx - 17, y + 102, 34, 6, 3); ctx.fill(); }
   }
-  let oy = y + 146;
+  let oy = y + 140;
   for (const opt of d.options) {
-    ctx.fillStyle = PAL.barBrown; rr(ctx, x + 18, oy - 22, 30, 30, 7); ctx.fill();
+    const kg = ctx.createLinearGradient(x + 18, oy - 22, x + 18, oy + 8);
+    kg.addColorStop(0, '#6b4426'); kg.addColorStop(1, '#3c2513');
+    ctx.fillStyle = kg; rr(ctx, x + 18, oy - 22, 30, 30, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,230,190,.4)'; ctx.lineWidth = 1.4; rr(ctx, x + 18, oy - 22, 30, 30, 7); ctx.stroke();
     ctx.fillStyle = PAL.cream; ctx.font = `bold 18px ${SANS}`; ctx.textAlign = 'center';
     ctx.fillText(opt.key, x + 33, oy);
     ctx.textAlign = 'left'; ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SANS}`;
     ctx.fillText(opt.label, x + 60, oy - 2);
     ctx.fillStyle = opt.key === 'C' ? PAL.red : '#4a7a3a'; ctx.font = `bold 16px ${SANS}`;
     ctx.fillText(opt.detail, x + 60, oy + 19);
-    oy += 52;
+    oy += 48;
   }
 }
 
 function slot(ctx, x, y, s, selected) {
-  ctx.fillStyle = selected ? '#f2d8a8' : '#5b3a1f'; rr(ctx, x, y, s, s, 9); ctx.fill();
-  ctx.strokeStyle = selected ? PAL.gold : '#8a6a44'; ctx.lineWidth = selected ? 3 : 1.8;
-  rr(ctx, x, y, s, s, 9); ctx.stroke();
-}
-function drawToolIcon(ctx, id, x, y) {
-  ctx.strokeStyle = '#8a5a33'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  if (id === 'hoe') {
-    ctx.beginPath(); ctx.moveTo(x + 14, y - 16); ctx.lineTo(x - 8, y + 12); ctx.stroke();
-    ctx.strokeStyle = '#c8ccd2'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(x - 8, y + 12); ctx.lineTo(x - 20, y + 6); ctx.stroke();
-  } else if (id === 'seed') {
-    ctx.fillStyle = '#c9a45c'; ctx.beginPath(); ctx.ellipse(x, y + 4, 15, 13, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#8a6a33'; ctx.fillRect(x - 9, y - 14, 18, 7);
-    ctx.fillStyle = '#5d9247'; ctx.beginPath(); ctx.ellipse(x, y - 16, 8, 5, -0.5, 0, 7); ctx.fill();
-  } else if (id === 'water') {
-    ctx.fillStyle = '#4d9a94'; rr(ctx, x - 13, y - 8, 24, 20, 5); ctx.fill();
-    ctx.strokeStyle = '#357a76'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(x + 10, y - 4); ctx.lineTo(x + 22, y - 14); ctx.stroke();
-    ctx.fillStyle = '#7fc4e8';
-    for (const dx of [18, 24]) { ctx.beginPath(); ctx.arc(x + dx, y - 4, 2.6, 0, 7); ctx.fill(); }
-  } else if (id === 'scythe') {
-    ctx.beginPath(); ctx.moveTo(x - 14, y + 16); ctx.lineTo(x + 8, y - 14); ctx.stroke();
-    ctx.strokeStyle = '#c8ccd2'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(x + 2, y - 8, 17, -0.4, 1.9); ctx.stroke();
-  } else {
-    ctx.fillStyle = '#b5854a'; ctx.beginPath();
-    ctx.moveTo(x - 17, y - 6); ctx.lineTo(x + 17, y - 6); ctx.lineTo(x + 12, y + 15); ctx.lineTo(x - 12, y + 15); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#8a5a33'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(x, y - 6, 13, Math.PI, 0); ctx.stroke();
-    ctx.fillStyle = '#d93a3a'; ctx.beginPath(); ctx.arc(x - 6, y - 9, 5, 0, 7); ctx.fill();
-    ctx.fillStyle = '#e8c766'; ctx.beginPath(); ctx.arc(x + 6, y - 10, 5, 0, 7); ctx.fill();
+  const g = ctx.createLinearGradient(x, y, x, y + s);
+  if (selected) { g.addColorStop(0, '#fbeec8'); g.addColorStop(1, '#e8c98e'); }
+  else { g.addColorStop(0, '#6e4a2c'); g.addColorStop(1, '#4a2e18'); }
+  ctx.fillStyle = g; rr(ctx, x, y, s, s, 9); ctx.fill();
+  ctx.strokeStyle = selected ? 'rgba(160,110,40,.35)' : 'rgba(30,18,8,.4)'; ctx.lineWidth = 1.4;
+  for (let i = 1; i <= 3; i++) {
+    ctx.beginPath(); ctx.moveTo(x + 5, y + i * s / 4);
+    ctx.quadraticCurveTo(x + s / 2, y + i * s / 4 + 2.4, x + s - 5, y + i * s / 4); ctx.stroke();
   }
-  ctx.lineCap = 'butt';
+  ctx.strokeStyle = selected ? PAL.gold : '#8a6a44'; ctx.lineWidth = selected ? 3.2 : 1.8;
+  rr(ctx, x, y, s, s, 9); ctx.stroke();
+  ctx.strokeStyle = selected ? 'rgba(255,255,255,.65)' : 'rgba(255,230,190,.28)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(x + 8, y + 2.2); ctx.lineTo(x + s - 8, y + 2.2); ctx.stroke();
 }
+const drawToolIcon = (ctx, id, x, y) => drawToolIconRich(ctx, id, x, y, 1.12);
 
 export function drawBottomBar(ctx, w) {
-  ctx.fillStyle = PAL.barBrown; ctx.fillRect(0, BOT_Y, W, FOOT_Y - BOT_Y);
+  woodBar(ctx, 0, BOT_Y, W, FOOT_Y - BOT_Y);
   const y = BOT_Y + 34, s = 56;
   ctx.fillStyle = PAL.creamDim; ctx.font = `bold 15px ${SANS}`;
   ctx.fillText('Tools', 22, BOT_Y + 24);
@@ -210,7 +209,7 @@ export function drawBottomBar(ctx, w) {
 }
 
 export function drawFooter(ctx) {
-  ctx.fillStyle = '#3a2412'; ctx.fillRect(0, FOOT_Y, W, H - FOOT_Y);
+  woodBar(ctx, 0, FOOT_Y, W, H - FOOT_Y);
   ctx.fillStyle = PAL.creamDim; ctx.font = `bold 17px ${SANS}`; ctx.textAlign = 'center';
   ctx.fillText(FOOTER, W / 2, FOOT_Y + 23);
   ctx.textAlign = 'left';
@@ -218,12 +217,15 @@ export function drawFooter(ctx) {
 
 // ---------- Frame 3: season ledger ----------
 export function drawLedger(ctx, w, ledger) {
-  ctx.fillStyle = '#efe3c8'; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
+  const pg = ctx.createLinearGradient(0, TOP_H + BANNER_H, 0, BOT_Y);
+  pg.addColorStop(0, '#f4e8cc'); pg.addColorStop(1, '#e9d9b4');
+  ctx.fillStyle = pg; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
+  for (let i = 0; i < 90; i++)
+    ell(ctx, hash(i, 31) * W, TOP_H + BANNER_H + hash(i, 37) * (BOT_Y - TOP_H - BANNER_H), 16 + hash(i, 41) * 22, 4, i % 2 ? 'rgba(201,164,92,.08)' : 'rgba(255,255,255,.12)');
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 34px ${SERIF}`; ctx.textAlign = 'left';
   ctx.fillText(`${seasonText(w)} ledger · Year ${w.year}`, 44, 140);
   // left panel
-  ctx.fillStyle = PAL.cream; rr(ctx, 44, 162, 640, 470, 16); ctx.fill();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.4; rr(ctx, 44, 162, 640, 470, 16); ctx.stroke();
+  paper(ctx, 44, 162, 640, 470, 16);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 84px ${SERIF}`;
   ctx.fillText(ledger.total.toLocaleString('en-US'), 76, 262);
   ctx.font = `italic 21px ${SERIF}`; ctx.fillStyle = '#7a5a38';
@@ -247,20 +249,11 @@ export function drawLedger(ctx, w, ledger) {
   const my = 596;
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SANS}`;
   ctx.fillText(`Medals ${w.medals.length} OF 9`, 80, my);
-  for (let i = 0; i < 9; i++) {
-    const x = 252 + i * 42;
-    ctx.fillStyle = i < w.medals.length ? PAL.gold : '#d8cdb2';
-    ctx.beginPath(); ctx.arc(x, my - 7, 15, 0, 7); ctx.fill();
-    ctx.strokeStyle = i < w.medals.length ? '#b57f10' : '#b8ab8c'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, my - 7, 15, 0, 7); ctx.stroke();
-    ctx.fillStyle = i < w.medals.length ? '#7a5205' : '#a99a7c';
-    ctx.font = `bold 15px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillText('★', x, my - 2); ctx.textAlign = 'left';
-  }
+  for (let i = 0; i < 9; i++) drawMedal(ctx, 252 + i * 42, my - 4, i < w.medals.length, 1.02);
   ctx.fillStyle = '#7a5a38'; ctx.font = `italic 17px ${SERIF}`;
   ctx.fillText('“Plant high, pick before the white line, mulch what you lose.”', 80, my + 28);
   // right: village board
-  ctx.fillStyle = PAL.cream; rr(ctx, 712, 162, 524, 330, 16); ctx.fill();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.4; rr(ctx, 712, 162, 524, 330, 16); ctx.stroke();
+  paper(ctx, 712, 162, 524, 330, 16);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 23px ${SERIF}`;
   ctx.fillText('VILLAGE BOARD', 740, 198);
   ctx.font = `italic 18px ${SERIF}`; ctx.fillStyle = '#7a5a38';
@@ -293,22 +286,24 @@ const FAMILIES = [
   ['Flowers', ['saffron', 'sunflower']], ['Greens', ['kale', 'thyme']],
 ];
 export function drawAlmanac(ctx, w) {
-  ctx.fillStyle = '#efe3c8'; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
+  const pg = ctx.createLinearGradient(0, TOP_H + BANNER_H, 0, BOT_Y);
+  pg.addColorStop(0, '#f4e8cc'); pg.addColorStop(1, '#e9d9b4');
+  ctx.fillStyle = pg; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
+  for (let i = 0; i < 90; i++)
+    ell(ctx, hash(i, 31) * W, TOP_H + BANNER_H + hash(i, 37) * (BOT_Y - TOP_H - BANNER_H), 16 + hash(i, 41) * 22, 4, i % 2 ? 'rgba(201,164,92,.08)' : 'rgba(255,255,255,.12)');
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 34px ${SERIF}`;
   ctx.fillText('The Frostline Almanac', 44, 138);
   const stats = [[12, 'crops'], [60, 'growth drawings'], [3, 'animals'], [8, 'upgrades'], [6, 'neighbour farms'], [9, 'medals']];
   stats.forEach(([n, label], i) => {
     const x = 44 + i * 202;
-    ctx.fillStyle = PAL.cream; rr(ctx, x, 156, 188, 96, 14); ctx.fill();
-    ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.2; rr(ctx, x, 156, 188, 96, 14); ctx.stroke();
+    paper(ctx, x, 156, 188, 96, 14);
     ctx.fillStyle = i === 0 ? PAL.red : PAL.inkBrown; ctx.font = `bold 52px ${SERIF}`; ctx.textAlign = 'center';
     ctx.fillText(String(n), x + 94, 212);
     ctx.fillStyle = '#7a5a38'; ctx.font = `bold 16px ${SANS}`;
     ctx.fillText(label, x + 94, 238); ctx.textAlign = 'left';
   });
   // crop catalogue
-  ctx.fillStyle = PAL.cream; rr(ctx, 44, 270, 700, 262, 16); ctx.fill();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.4; rr(ctx, 44, 270, 700, 262, 16); ctx.stroke();
+  paper(ctx, 44, 270, 700, 262, 16);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 21px ${SERIF}`;
   ctx.fillText('The crop catalogue · 6 families, 12 crops, 5 stages each', 68, 302);
   FAMILIES.forEach(([fam, ids], fi) => {
@@ -317,14 +312,13 @@ export function drawAlmanac(ctx, w) {
     ctx.fillText(fam.toUpperCase(), fx, fy);
     ids.forEach((id, i) => {
       const c = cropById(id), cx = fx + 26 + i * 72;
-      drawCrop(ctx, c, 4, cx, fy + 58, 0.8);
+      drawCrop(ctx, c, 4, cx, fy + 60, 1.04, fi * 13 + i * 7);
       ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 13.5px ${SANS}`; ctx.textAlign = 'center';
-      ctx.fillText(c.name, cx, fy + 78); ctx.textAlign = 'left';
+      ctx.fillText(c.name, cx, fy + 82); ctx.textAlign = 'left';
     });
   });
   // year chart: frost depth by season
-  ctx.fillStyle = PAL.cream; rr(ctx, 768, 270, 468, 262, 16); ctx.fill();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.4; rr(ctx, 768, 270, 468, 262, 16); ctx.stroke();
+  paper(ctx, 768, 270, 468, 262, 16);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 21px ${SERIF}`;
   ctx.fillText('The frost year', 792, 302);
   const depth = [2, 5, 3, 0, 1, 4, 6, 3, 1, 0, 2, 4]; // terraces frozen, by month
@@ -355,7 +349,8 @@ export function drawAlmanac(ctx, w) {
   ctx.fillStyle = '#7a5a38'; ctx.font = `italic 15px ${SERIF}`;
   ctx.fillText('Terraces under frost, month by month. Plant against the line.', 792, 522);
   // threats and counters
-  ctx.fillStyle = PAL.barBrown; rr(ctx, 44, 548, 1192, 100, 16); ctx.fill();
+  ctx.save(); rr(ctx, 44, 548, 1192, 100, 16); ctx.clip(); woodBar(ctx, 44, 548, 1192, 100); ctx.restore();
+  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.2; rr(ctx, 44, 548, 1192, 100, 16); ctx.stroke();
   ctx.fillStyle = PAL.cream; ctx.font = `bold 20px ${SERIF}`;
   ctx.fillText('Threats and their counters', 68, 580);
   const rows = [
