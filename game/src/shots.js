@@ -87,9 +87,9 @@ export function stageLedger() {
   const w = stageCover();
   w.day = 28; w.crowns = 2412; w.energy = 84; w.clock = 16 * 60 + 5;
   w.ordersFilled = 17; w.goodsMade = 23;
-  w.medals = Array.from({ length: 20 }, (_, i) => `medal-${i}`);
+  w.medals = Array.from({ length: 51 }, (_, i) => `medal-${i}`);
   const lines = [
-    { label: 'Orders filled · 17 of 48', amount: 1184 },
+    { label: 'Orders filled · 17 of 108', amount: 1184 },
     { label: 'Strawberry jam · 14 jars', amount: 1092 },
     { label: 'Saffron vials · 9', amount: 1053 },
     { label: 'Pumpkin soup · 18 bowls', amount: 1244 },
@@ -112,7 +112,7 @@ export function stageLedger() {
   return {
     world: w,
     ledger: {
-      lines, total, rank: 2, board, grade: 'A', goal: 6400,
+      lines, total, rank: 2, board, grade: 'A', goal: 6400, lossAmount: 270,
       goalNote: 'Grade A · 881 more for S',
       loss: ['The frost took 9 strawberry beds on Terrace 2 — 270 crowns lost.',
              'A stone wall would have cost 48. Next season, wall the high rows first.'],

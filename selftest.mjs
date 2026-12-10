@@ -1,6 +1,6 @@
 // FROSTLINE engine selftest: frost descent, growth, decision pricing, sales.
-import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, isRipe, processRecipe, sellGoods, fillOrder, ORDERS, MEDALS, plotState } from './game/src/world.js';
-import { CROPS, FAMILIES, RECIPES } from './game/src/config.js';
+import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, isRipe, processRecipe, sellGoods, fillOrder, buyUpgrade, stageOf, ORDERS, MEDALS, UPGRADES, plotState } from './game/src/world.js';
+import { CROPS, FAMILIES, RECIPES, SHELVES, STAGES } from './game/src/config.js';
 import { stageCover, stageLedger } from './game/src/shots.js';
 let pass = 0, fail = 0;
 const ok = (name, cond) => { cond ? pass++ : (fail++, console.log('FAIL', name)); };
@@ -29,9 +29,16 @@ plotAt(f, 0, 0).tilled = true; plotAt(f, 0, 0).crop = 'berry'; plotAt(f, 0, 0).a
 sleep(f);
 ok('frost mulches tender crop', plotAt(f, 0, 0).crop === null && plotAt(f, 0, 0).mulch === 1);
 ok('frost descends', f.frostTonight === 1);
-ok('32 crops 8 families', CROPS.length === 32 && FAMILIES.length === 8 && FAMILIES.every(([, ids]) => ids.length === 4));
-ok('160 growth drawings', CROPS.length * 5 === 160);
-ok('18 recipes 48 orders 48 medals', RECIPES.length === 18 && ORDERS.length === 48 && MEDALS.length === 48);
+ok('80 crops 10 families x 8', CROPS.length === 80 && FAMILIES.length === 10 && FAMILIES.every(([, ids]) => ids.length === 8));
+ok('480 growth drawings', CROPS.length * STAGES.length === 480 && STAGES.length === 6);
+ok('48 recipes 6 shelves x 8', RECIPES.length === 48 && SHELVES.length === 6 && SHELVES.every(sh => RECIPES.filter(r => r.shelf === sh).length === 8));
+ok('92 upgrades 108 orders 123 medals', UPGRADES.length === 92 && ORDERS.length === 108 && MEDALS.length === 123);
+const st = newWorld(4); plotAt(st, 1, 1).crop = 'pumpkin';
+plotAt(st, 1, 1).age = 0; ok('stage seed', stageOf(plotAt(st, 1, 1)) === 0);
+plotAt(st, 1, 1).age = 99; ok('stage gone to seed', stageOf(plotAt(st, 1, 1)) === 5);
+const up = newWorld(6); up.crowns = 5000;
+ok('upgrade buys and applies', buyUpgrade(up, UPGRADES[0].id) && up.ownedUpgrades.length === 1 && up.bonuses[UPGRADES[0].stat] > 0);
+ok('upgrade not twice', !buyUpgrade(up, UPGRADES[0].id));
 const k = newWorld(3); k.basket.berry = 6;
 ok('recipe processes', processRecipe(k, 'berry-jam') && k.goods['berry-jam'] === 1 && k.basket.berry === 3);
 ok('goods sell above raw', sellGoods(k) > 3 * 30);

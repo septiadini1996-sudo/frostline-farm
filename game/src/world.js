@@ -3,6 +3,8 @@
 // sun-sweet prices; harvest before the white line reaches your row, or let
 // the frost mulch the crop into next season's yield.
 import { ROWS, COLS, CROPS, cropById, SEASONS, WEATHERS, RECIPES, recipeById, recipeValue } from './config.js';
+import { UPGRADES, upgradeById } from './catalog.js';
+export { UPGRADES };
 
 export function makeRng(seed) {
   let s = seed >>> 0 || 1;
@@ -26,13 +28,21 @@ export function newWorld(seed = 7) {
     plots, seeds, basket, goods, tool: 'plough', selCrop: 'barley',
     farmer: { row: 3, col: 3, swing: 0, facing: 1 },
     upgrades: { glasshouse: false, stonewalls: false, cablecart: false, beehives: false },
+    ownedUpgrades: [], bonuses: { energy: 0, price: 0, frost: 0, kitchen: 0, yield: 0 },
     medals: [], soldTotal: 0, harvestedTotal: 0, mulchedTotal: 0, ploughedTotal: 0, ordersFilled: 0, goodsMade: 0, log: [],
     decision: null, screen: 'play', stallOpen: false, toast: null,
   };
 }
 
 export const plotAt = (w, r, c) => w.plots[r * COLS + c];
-export const stageOf = (p) => !p.crop ? -1 : Math.min(4, Math.floor(p.age / cropById(p.crop).days * 5));
+// Six growth stages: Seed, Sprout, Leafy, Flowering, Ripe, Gone to seed.
+export function stageOf(p) {
+  if (!p.crop) return -1;
+  const d = cropById(p.crop).days, r = p.age / d;
+  if (p.age >= d + 2) return 5;
+  if (p.age >= d) return 4;
+  return r < 0.18 ? 0 : r < 0.42 ? 1 : r < 0.68 ? 2 : 3;
+}
 // Plot state machine: meadow -> ploughed -> sown -> growing -> ripe.
 // Ploughing is a real engine state: seed only goes into ploughed soil,
 // and a harvested plot stays ploughed, ready to sow again.
@@ -127,6 +137,7 @@ export function sellBasket(w) {
     if (n > 0) { gained += n * c.price; count += n; w.basket[c.id] = 0; }
   }
   if (w.upgrades.beehives) gained += 18;
+  gained = Math.round(gained * (1 + w.bonuses.price / 100));
   w.crowns += gained; w.soldTotal += gained;
   w.toast = count ? `Stall sold ${count} crops · +${gained} crowns` : 'Basket is empty';
   return gained;
@@ -161,7 +172,7 @@ export function sleep(w) {
   w.forecast = w.forecast.slice(1).concat([Math.floor(w.rng() * WEATHERS.length)]);
   w.weather = WEATHERS[w.forecast[0]] || WEATHERS[0];
   w.clock = 7 * 60;
-  w.energy = w.upgrades.cablecart ? 120 : 100;
+  w.energy = (w.upgrades.cablecart ? 120 : 100) + w.bonuses.energy;
   w.decision = computeDecision(w);
   w.toast = mulched ? `Frost took Terrace ${frostRow + 1} · ${mulched} mulched` : `Day ${w.day} on the terraces`;
   checkMedals(w);
@@ -182,19 +193,20 @@ export function sellGoods(w) {
   let gained = 0, count = 0;
   for (const r of RECIPES) {
     const n = w.goods[r.id];
-    if (n > 0) { gained += n * recipeValue(r); count += n; w.goods[r.id] = 0; }
+    if (n > 0) { gained += Math.round(n * recipeValue(r) * (1 + w.bonuses.kitchen / 100)); count += n; w.goods[r.id] = 0; }
   }
   w.crowns += gained; w.soldTotal += gained;
   if (count) w.toast = `Shelf sold ${count} goods · +${gained} crowns`;
   return gained;
 }
 
-// ---- Village orders: 48 standing orders across the year ----
+// ---- Village orders: 108 standing orders across the year ----
 export const ORDERS = [];
 {
   const buyers = ['Marta Vane', 'Old Tomas', 'the Berg sisters', 'Piotr Lind', 'Ana Ruiz',
-    'Henrik Moss', 'the innkeeper', 'Sister Wren', 'the miller', 'the ferryman'];
-  for (let i = 0; i < 48; i++) {
+    'Henrik Moss', 'the innkeeper', 'Sister Wren', 'the miller', 'the ferryman',
+    'Greta Falk', 'the goatherd', 'Ute Brandt', 'the beekeeper', 'Caspar Rhee', 'the schoolmistress'];
+  for (let i = 0; i < 108; i++) {
     const crop = CROPS[(i * 7 + 3) % CROPS.length];
     const qty = 3 + (i % 5) * 2;
     ORDERS.push({ id: i, buyer: buyers[i % buyers.length], crop: crop.id, qty,
@@ -210,28 +222,53 @@ export function fillOrder(w, orderId) {
   return true;
 }
 
-// ---- Medals: 48 across harvest, kitchen, orders, frost craft ----
+// ---- Medals: 123 across harvest, kitchen, orders, frost craft ----
 export const MEDALS = [];
 {
-  const tiers = (base, name, get, steps) =>
-    steps.forEach((n, i) => MEDALS.push({ id: `${base}-${i + 1}`, name: `${name} ${['I', 'II', 'III', 'IV'][i]}`, test: (w) => get(w) >= n }));
-  tiers('harvest', 'Harvester', (w) => w.harvestedTotal, [1, 25, 75, 150]);
-  tiers('seller', 'Sun-Sweet Seller', (w) => w.soldTotal, [300, 1200, 3000, 6000]);
-  tiers('mulch', 'Frost Friend', (w) => w.mulchedTotal, [4, 12, 30, 60]);
-  tiers('kitchen', 'Kitchen Keeper', (w) => w.goodsMade, [1, 6, 15, 30]);
-  tiers('orders', 'Order Runner', (w) => w.ordersFilled, [1, 5, 12, 24]);
-  tiers('basket', 'Full Basket', (w) => Object.values(w.basket).reduce((a, b) => a + b, 0), [10, 20, 35, 50]);
-  tiers('crowns', 'Crown Keeper', (w) => w.crowns, [800, 1600, 2800, 4500]);
-  tiers('days', 'Season Hand', (w) => w.day + (w.year - 1) * 112, [7, 28, 56, 112]);
-  tiers('plough', 'Furrow Turner', (w) => w.ploughedTotal, [1, 12, 30, 48]);
-  tiers('variety', 'Full Almanac', (w) => Object.values(w.basket).filter(n => n > 0).length, [4, 8, 16, 24]);
-  tiers('walls', 'Terrace Warden', (w) => w.plots.filter(p => p.walled).length, [2, 6, 12, 24]);
+  const counters = [
+    ['harvest', 'Harvester', (w) => w.harvestedTotal, [1, 10, 25, 50, 75, 150]],
+    ['seller', 'Sun-Sweet Seller', (w) => w.soldTotal, [300, 800, 1200, 2000, 3000, 6000]],
+    ['mulch', 'Frost Friend', (w) => w.mulchedTotal, [1, 4, 8, 12, 30, 60]],
+    ['kitchen', 'Kitchen Keeper', (w) => w.goodsMade, [1, 3, 6, 10, 15, 30]],
+    ['orders', 'Order Runner', (w) => w.ordersFilled, [1, 3, 5, 8, 12, 24]],
+    ['basket', 'Full Basket', (w) => Object.values(w.basket).reduce((a, b) => a + b, 0), [5, 10, 15, 20, 35, 50]],
+    ['crowns', 'Crown Keeper', (w) => w.crowns, [600, 800, 1200, 1600, 2800, 4500]],
+    ['days', 'Season Hand', (w) => w.day + (w.year - 1) * 112, [3, 7, 14, 28, 56, 112]],
+    ['plough', 'Furrow Turner', (w) => w.ploughedTotal, [1, 6, 12, 20, 30, 48]],
+    ['variety', 'Full Almanac', (w) => Object.values(w.basket).filter(n => n > 0).length, [2, 4, 6, 8, 16, 24]],
+    ['walls', 'Terrace Warden', (w) => w.plots.filter(p => p.walled).length, [1, 2, 4, 6, 12, 24]],
+    ['upgrades', 'Builder', (w) => w.ownedUpgrades.length, [1, 3, 6, 10, 16, 24]],
+    ['seeds', 'Seed Keeper', (w) => Object.values(w.seeds).reduce((a, b) => a + b, 0), [10, 25, 50, 80, 120, 200]],
+    ['goods', 'Shelf Stocker', (w) => Object.values(w.goods).reduce((a, b) => a + b, 0), [1, 4, 8, 14, 22, 36]],
+    ['ripe', 'Ripe Rows', (w) => w.plots.filter(p => isRipe(p)).length, [1, 4, 8, 12, 20, 32]],
+    ['mulchplots', 'Mulched Beds', (w) => w.plots.filter(p => p.mulch > 0).length, [1, 3, 6, 10, 16, 24]],
+    ['families', 'Family Farmer', (w) => new Set(w.plots.filter(p => p.crop).map(p => cropById(p.crop).family)).size, [1, 2, 4, 6, 8, 10]],
+    ['energy', 'Early Riser', (w) => w.energy, [60, 80, 100, 110, 120, 140]],
+    ['frostrow', 'Frost Walker', (w) => w.frostRow + 1, [1, 2, 3, 4, 5, 6]],
+    ['medals', 'Medal Collector', (w) => w.medals.length, [5, 10, 20, 35, 55, 80]],
+  ];
+  const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+  for (const [base, name, get, steps] of counters)
+    steps.forEach((n, i) => MEDALS.push({ id: `${base}-${i + 1}`, name: `${name} ${roman[i]}`, test: (w) => get(w) >= n }));
   MEDALS.push(
     { id: 'high-terrace', name: 'High Terrace', test: (w) => w.plots.some(p => p.row === 0 && isRipe(p)) },
-    { id: 'wall-raiser', name: 'Wall Raiser', test: (w) => w.plots.some(p => p.walled) },
     { id: 'glasshouse', name: 'Glasshouse Keeper', test: (w) => w.upgrades.glasshouse },
     { id: 'lantern', name: 'Lantern Fair', test: (w) => w.season === 3 && w.soldTotal >= 500 },
   );
+}
+
+// ---- Upgrades: buy from the 92-entry catalogue, effects apply at once ----
+export function buyUpgrade(w, id) {
+  const u = upgradeById(id);
+  if (!u || w.ownedUpgrades.includes(id) || w.crowns < u.cost) return false;
+  w.crowns -= u.cost; w.ownedUpgrades.push(id);
+  w.bonuses[u.stat] = (w.bonuses[u.stat] || 0) + u.amount;
+  if (u.name === 'Glasshouse') w.upgrades.glasshouse = true;
+  if (u.name === 'Beehives') w.upgrades.beehives = true;
+  if (u.name === 'Cable cart') w.upgrades.cablecart = true;
+  w.toast = `Built: ${u.name} (${u.effect})`;
+  checkMedals(w);
+  return true;
 }
 
 export function checkMedals(w) {

@@ -61,12 +61,28 @@ function stem(ctx, x, y, tx, ty, bend, color, wdt) {
   ctx.lineCap = 'butt';
 }
 
-// ---- crops: 12 species × 5 stages, organic and distinct ----
-// stage 0 sprout · 1 young · 2 bushy · 3 flowering · 4 ripe
+// ---- crops: 80 species x 6 stages, organic and distinct ----
+// stage 0 seed · 1 sprout · 2 leafy · 3 flowering · 4 ripe · 5 gone to seed
 export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
   const L = crop.leaf, F = crop.fruit, j = (k) => (hash(seed, k) - 0.5);
   shadow(ctx, x, y + 2 * s, 15 * s, 4 * s, 0.2);
-  if (stage === 0) { // sprout: seed husk + two cotyledons + first true leaf
+  if (stage === 5) { // gone to seed: ripe plant + dry seed head + fallen seed
+    drawCropRich(ctx, crop, 4, x, y, s, seed);
+    stem(ctx, x, y - 18 * s, x + 6 * s, y - 52 * s, 4 * s, '#a87c4c', 2.6 * s);
+    for (let i = 0; i < 7; i++) ell(ctx, x + 6 * s + (i % 2 ? 4 : -4) * s, y - (52 - i * 3.4) * s, 3.6 * s, 2.4 * s, i % 2 ? '#c9a45c' : '#e8c766', i % 2 ? 0.5 : -0.5);
+    for (const dx of [-14, -5, 9, 17]) ell(ctx, x + dx * s, y + 1 * s, 3.2 * s, 2 * s, '#a87c4c');
+    return;
+  }
+  if (stage === 0) { // seed: husk in a furrow mound, first crack of green
+    ell(ctx, x, y - 1 * s, 13 * s, 4.6 * s, '#5f3820');
+    ell(ctx, x, y - 3 * s, 9 * s, 3.6 * s, '#7a4a2a');
+    ell(ctx, x, y - 5 * s, 5.2 * s, 3.6 * s, '#c9a45c', -0.3);
+    ell(ctx, x - 1.6 * s, y - 6.4 * s, 2.2 * s, 1.4 * s, '#f2e2b8', -0.4);
+    stem(ctx, x + 2 * s, y - 6 * s, x + 5 * s, y - 13 * s, 2 * s, shade(L, 1.1), 2.2 * s);
+    leaf(ctx, x + 5 * s, y - 13 * s, 8 * s, 3.4 * s, -0.5, shade(L, 1.2));
+    return;
+  }
+  if (stage === 1) { // sprout: seed husk + two cotyledons + first true leaf
     ell(ctx, x, y - 1 * s, 4.4 * s, 3 * s, '#a87c4c');
     stem(ctx, x, y - 2 * s, x, y - 11 * s, j(1) * 3 * s, shade(L, 0.85), 2.4 * s);
     leaf(ctx, x, y - 10 * s, 11 * s, 4.6 * s, -2.75 + j(2) * 0.3, L);
@@ -74,7 +90,7 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
     leaf(ctx, x, y - 12 * s, 8 * s, 3.4 * s, -1.55, shade(L, 1.22));
     return;
   }
-  const grow = [0, 0.52, 0.74, 0.9, 1][stage];
+  const grow = [0, 0.4, 0.62, 0.82, 1, 1][stage];
   const H = 42 * s * grow;
   const leafFan = (n, len, baseY, spread = 1) => {
     for (let i = 0; i < n; i++) {
@@ -89,7 +105,7 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
       stem(ctx, x + dx * 0.4, y, x + dx, top, dx * 0.35, shade(L, 0.9), 2.2 * s);
       if (stage >= 2) leaf(ctx, x + dx * 0.7, y - H * 0.42, 15 * s * grow, 3.6 * s, dx < 0 ? -2.5 : -0.65, L);
       if (stage >= 3) { // ear: stacked grains + awns
-        const ripe = stage === 4, ec = ripe ? F : shade(L, 1.25);
+        const ripe = stage >= 4, ec = ripe ? F : shade(L, 1.25);
         for (let g = 0; g < 6; g++) {
           const gy = top + g * 3.4 * s, gw = (4.6 - Math.abs(g - 2.5) * 0.7) * s * (ripe ? 1 : 0.72);
           ell(ctx, x + dx - gw * 0.55, gy, gw * 0.62, 2.6 * s, shade(ec, 0.88), -0.5);
@@ -110,7 +126,7 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
     leaf(ctx, x, y - H * 0.58, 18 * s * grow, 7.4 * s, -0.3, shade(L, 1.12));
     leaf(ctx, x, y - H * 0.22, 15 * s * grow, 6 * s, -0.55, shade(L, 0.92));
     if (stage >= 3) {
-      const cy = y - H - 6 * s, R = (stage === 4 ? 15 : 10.5) * s;
+      const cy = y - H - 6 * s, R = (stage >= 4 ? 15 : 10.5) * s;
       for (let i = 0; i < 14; i++) {
         const a = i / 14 * Math.PI * 2;
         leaf(ctx, x + Math.cos(a) * R * 0.55, cy + Math.sin(a) * R * 0.55, R * 0.95, R * 0.3, a, i % 2 ? F : shade(F, 1.14));
@@ -146,7 +162,7 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
   if (crop.kind === 'head' && crop.id !== 'pumpkin') { // cabbage / cauliflower head
     leafFan(6, 21 * s * grow, y - 4 * s);
     if (stage >= 2) {
-      const R = (stage === 4 ? 15.5 : 11) * s;
+      const R = (stage >= 4 ? 15.5 : 11) * s;
       circ(ctx, x, y - R * 0.72, R, shade(F, 0.8));
       circ(ctx, x - R * 0.12, y - R * 0.86, R * 0.9, F);
       ctx.strokeStyle = shade(L, 0.95); ctx.lineWidth = 2 * s;
@@ -167,7 +183,7 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
       for (let p = 0; p < 5; p++) leaf(ctx, x - 18 * s, y - 12 * s, 9 * s, 4.4 * s, -1.57 + (p - 2) * 0.55, '#f2b01e');
     }
     if (stage >= 3) {
-      const R = (stage === 4 ? 14.5 : 9.5) * s, px = x + 8 * s, py = y - R * 0.66;
+      const R = (stage >= 4 ? 14.5 : 9.5) * s, px = x + 8 * s, py = y - R * 0.66;
       for (const [dx, f] of [[-0.62, 0.78], [-0.3, 0.92], [0, 1.05], [0.3, 0.92], [0.62, 0.78]])
         ell(ctx, px + dx * R, py, R * 0.52, R * 0.8, shade(F, f));
       ell(ctx, px - R * 0.34, py - R * 0.42, R * 0.3, R * 0.18, 'rgba(255,236,200,.6)', -0.5);
@@ -185,19 +201,19 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
       }
     } else leafFan(crop.id === 'beet' ? 6 : 7, 19 * s * grow, y - 5 * s);
     if (stage >= 3) {
-      const R = (stage === 4 ? 1 : 0.66);
+      const R = (stage >= 4 ? 1 : 0.66);
       if (crop.id === 'carrot') {
         ell(ctx, x, y - 3 * s, 8 * s * R + 2, 5 * s * R + 1.6, F);
         ell(ctx, x - 2.6 * s, y - 5 * s, 4.4 * s * R, 2.4 * s * R, shade(F, 1.22));
-        if (stage === 4) ell(ctx, x + 13 * s, y - 2.4 * s, 5.4 * s, 3.6 * s, shade(F, 0.92));
+        if (stage >= 4) ell(ctx, x + 13 * s, y - 2.4 * s, 5.4 * s, 3.6 * s, shade(F, 0.92));
       } else if (crop.id === 'beet') {
         orb(ctx, x, y - 5 * s, 9.5 * s * R + 2, F);
-        if (stage === 4) orb(ctx, x + 14 * s, y - 3.4 * s, 6 * s, shade(F, 0.9));
+        if (stage >= 4) orb(ctx, x + 14 * s, y - 3.4 * s, 6 * s, shade(F, 0.9));
       } else { // potato: tubers peeking
         ell(ctx, x - 7 * s, y - 3 * s, 8.4 * s * R + 2, 6 * s * R + 1.6, F);
         ell(ctx, x + 7 * s, y - 2.6 * s, 7.4 * s * R + 2, 5.4 * s * R + 1.6, shade(F, 1.1));
         for (const [dx, dy] of [[-10, -5], [-4, -3], [5, -5], [10, -3]]) circ(ctx, x + dx * s, y + dy * s, 1.5 * s, shade(F, 0.7));
-        if (stage === 4) for (const dx of [-6, 6]) orb(ctx, x + dx * s, y - H * 0.82, 3.6 * s, '#f2e6f5'); // potato blossom
+        if (stage >= 4) for (const dx of [-6, 6]) orb(ctx, x + dx * s, y - H * 0.82, 3.6 * s, '#f2e6f5'); // potato blossom
       }
     }
     return;
@@ -214,7 +230,7 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
       }
       circ(ctx, x + dx * s, y + dy * s, 2.2 * s, '#f2b01e');
     }
-    if (stage === 4) for (const [dx, dy] of [[-16, -10], [-5, -15], [7, -11], [17, -16], [1, -6]]) {
+    if (stage >= 4) for (const [dx, dy] of [[-16, -10], [-5, -15], [7, -11], [17, -16], [1, -6]]) {
       ctx.fillStyle = shade(F, 0.8);
       ctx.beginPath(); ctx.moveTo(x + (dx - 6.2) * s, y + dy * s);
       ctx.quadraticCurveTo(x + dx * s, y + (dy + 12.4) * s, x + (dx + 6.2) * s, y + dy * s);
@@ -251,13 +267,13 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
       stem(ctx, x, y - 5 * s, x + Math.cos(a) * H * 0.92, y - 5 * s + Math.sin(a) * H * 0.92, (i - 3) * 2.4 * s, i % 2 ? shade(L, 1.1) : L, 3.6 * s);
     }
     if (stage >= 3) {
-      const R = (stage === 4 ? 1 : 0.64);
+      const R = (stage >= 4 ? 1 : 0.64);
       ell(ctx, x, y - 5 * s, 10.5 * s * R + 2, 8 * s * R + 1.6, shade(F, 0.9));
       ell(ctx, x - 2.4 * s, y - 7.4 * s, 8 * s * R, 6 * s * R, F);
       ctx.strokeStyle = shade(F, 0.72); ctx.lineWidth = 1.7 * s;
       for (const dx of [-5.4, -1.8, 1.8, 5.4]) { ctx.beginPath(); ctx.arc(x + dx * s * R, y - 5 * s, 6.4 * s * R, -1.9, -1.2); ctx.stroke(); }
       ell(ctx, x - 4.4 * s, y - 10.4 * s, 3.6 * s, 2 * s, 'rgba(255,255,246,.8)', -0.5);
-      if (stage === 4) { ell(ctx, x + 15 * s, y - 3.4 * s, 6.4 * s, 4.8 * s, shade(F, 0.94)); ell(ctx, x - 15 * s, y - 3 * s, 5.6 * s, 4.2 * s, F); }
+      if (stage >= 4) { ell(ctx, x + 15 * s, y - 3.4 * s, 6.4 * s, 4.8 * s, shade(F, 0.94)); ell(ctx, x - 15 * s, y - 3 * s, 5.6 * s, 4.2 * s, F); }
     }
     return;
   }
@@ -268,7 +284,7 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
       leaf(ctx, x + Math.cos(a) * 5 * s, y - 6 * s, 20 * s * grow, 8.6 * s, a, i % 2 ? shade(L, 1.14) : L);
       leaf(ctx, x + Math.cos(a) * 5 * s, y - 6 * s, 15 * s * grow, 6.4 * s, a + 0.34, shade(F, 1.05));
     }
-    if (stage === 4) leafFan(4, 13 * s, y - H * 0.55, 0.8);
+    if (stage >= 4) leafFan(4, 13 * s, y - H * 0.55, 0.8);
     return;
   }
   for (let i = 0; i < 9; i++) { // thyme

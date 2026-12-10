@@ -45,7 +45,7 @@ function frame() {
     drawPlay(w);
   }
   drawTopBar(ctx, w);
-  drawStakesBanner(ctx, w);
+  if (game.screen === 'play') drawStakesBanner(ctx, w);
   drawBottomBar(ctx, w);
   drawFooter(ctx);
   if (w.farmer.swing > 0) w.farmer.swing = Math.max(0, w.farmer.swing - 0.04);

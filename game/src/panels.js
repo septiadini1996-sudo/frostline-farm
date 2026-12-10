@@ -1,6 +1,7 @@
 // FROSTLINE chrome: brown status bar, cream stakes banner, decision panel,
 // bottom tool/seed/basket bar, footer proof strip, ledger and almanac pages.
-import { W, H, TOP_H, BANNER_H, BOT_Y, FOOT_Y, PAL, CROPS, TOOLS, FOOTER, FAMILIES, RECIPES, cropById } from './config.js';
+import { W, H, TOP_H, BANNER_H, BOT_Y, FOOT_Y, PAL, CROPS, TOOLS, FOOTER, FAMILIES, RECIPES, SHELVES, STAGES, cropById } from './config.js';
+import { UPGRADES } from './catalog.js';
 import { clockText, seasonText, threatText, computeDecision, ORDERS, MEDALS } from './world.js';
 import { drawCrop, drawSky, drawFarmstead, drawTerraces, drawStream, pill } from './render.js';
 import { shade, hash, ell, circ, leaf, drawToolIconRich, drawMedal, drawWeatherRich, drawCoin } from './art.js';
@@ -162,7 +163,7 @@ const drawToolIcon = (ctx, id, x, y) => drawToolIconRich(ctx, id, x, y, 1.12);
 
 export function drawBottomBar(ctx, w) {
   woodBar(ctx, 0, BOT_Y, W, FOOT_Y - BOT_Y);
-  const y = BOT_Y + 34, s = 56;
+  const y = BOT_Y + 32, s = 60;
   ctx.fillStyle = PAL.creamDim; ctx.font = `bold 15px ${SANS}`;
   ctx.fillText('Tools', 22, BOT_Y + 24);
   TOOLS.forEach((t, i) => {
@@ -179,7 +180,7 @@ export function drawBottomBar(ctx, w) {
   seedList.forEach((c, i) => {
     const x = 370 + i * (s + 8);
     slot(ctx, x, y, s, w.selCrop === c.id);
-    drawCrop(ctx, c, 4, x + s / 2, y + s - 8, 0.62);
+    drawCrop(ctx, c, 4, x + s / 2, y + s - 8, 0.72);
     ctx.fillStyle = PAL.cream; ctx.font = `bold 15px ${SANS}`;
     ctx.fillText(String(w.seeds[c.id]), x + s - 16, y + s - 7);
   });
@@ -190,7 +191,7 @@ export function drawBottomBar(ctx, w) {
     const x = 760 + i * (s + 8);
     slot(ctx, x, y, s, false);
     if (w.basket[c.id] > 0) {
-      drawCrop(ctx, c, 4, x + s / 2, y + s - 8, 0.62);
+      drawCrop(ctx, c, 4, x + s / 2, y + s - 8, 0.72);
       ctx.fillStyle = PAL.cream; ctx.font = `bold 15px ${SANS}`;
       ctx.fillText(String(w.basket[c.id]), x + s - 16, y + s - 7);
     }
@@ -216,170 +217,220 @@ export function drawFooter(ctx) {
 }
 
 // ---------- Frame 3: season ledger ----------
-export function drawLedger(ctx, w, ledger) {
+// ---------- shared page chrome (v3.3) ----------
+// Red headline banner in the rival's anatomy class, our words: the page
+// title carries the arithmetic, a grade seal rides the right end.
+function headlineBanner(ctx, text, seal) {
+  const y = TOP_H;
+  const g = ctx.createLinearGradient(0, y, 0, y + BANNER_H);
+  g.addColorStop(0, '#d94a38'); g.addColorStop(1, '#b53324');
+  ctx.fillStyle = g; ctx.fillRect(0, y, W, BANNER_H);
+  ctx.fillStyle = 'rgba(255,230,190,.35)'; ctx.fillRect(0, y, W, 2);
+  ctx.fillStyle = '#fff6e0'; ctx.font = `bold 30px ${SERIF}`; ctx.textAlign = 'center';
+  ctx.fillText(text, W / 2, y + 30); ctx.textAlign = 'left';
+  if (seal) {
+    circ(ctx, W - 44, y + 20, 17, '#fdf3e3');
+    ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(W - 44, y + 20, 17, 0, 7); ctx.stroke();
+    ctx.fillStyle = PAL.red; ctx.font = `bold 22px ${SERIF}`; ctx.textAlign = 'center';
+    ctx.fillText(seal, W - 44, y + 28); ctx.textAlign = 'left';
+  }
+}
+function pageBg(ctx) {
   const pg = ctx.createLinearGradient(0, TOP_H + BANNER_H, 0, BOT_Y);
   pg.addColorStop(0, '#f4e8cc'); pg.addColorStop(1, '#e9d9b4');
   ctx.fillStyle = pg; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
-  for (let i = 0; i < 90; i++)
+  for (let i = 0; i < 70; i++)
     ell(ctx, hash(i, 31) * W, TOP_H + BANNER_H + hash(i, 37) * (BOT_Y - TOP_H - BANNER_H), 16 + hash(i, 41) * 22, 4, i % 2 ? 'rgba(201,164,92,.08)' : 'rgba(255,255,255,.12)');
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 34px ${SERIF}`; ctx.textAlign = 'left';
-  ctx.fillText(`${seasonText(w)} ledger · Year ${w.year}`, 44, 140);
-  // left panel
-  paper(ctx, 44, 162, 640, 470, 16);
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 84px ${SERIF}`;
-  ctx.fillText(ledger.total.toLocaleString('en-US'), 76, 252);
-  ctx.font = `italic 21px ${SERIF}`; ctx.fillStyle = '#7a5a38';
-  ctx.fillText('crowns earned this season', 80, 282);
-  // grade seal + season goal bar (goal and grade from ledger state)
-  circ(ctx, 618, 218, 33, '#fdf3e3');
-  ctx.strokeStyle = PAL.red; ctx.lineWidth = 3.4;
-  ctx.beginPath(); ctx.arc(618, 218, 33, 0, 7); ctx.stroke();
-  ctx.beginPath(); ctx.arc(618, 218, 27, 0, 7); ctx.lineWidth = 1.6; ctx.stroke();
-  ctx.fillStyle = PAL.red; ctx.font = `bold 40px ${SERIF}`; ctx.textAlign = 'center';
-  ctx.fillText(ledger.grade || 'A', 618, 233); ctx.textAlign = 'left';
-  const goal = ledger.goal || 3200, frac = Math.min(1, ledger.total / goal);
-  ctx.fillStyle = '#e2d2ae'; rr(ctx, 80, 294, 480, 13, 6); ctx.fill();
-  const gg2 = ctx.createLinearGradient(80, 0, 560, 0);
-  gg2.addColorStop(0, '#7fae4c'); gg2.addColorStop(1, '#4a7a3a');
-  ctx.fillStyle = gg2; rr(ctx, 80, 294, Math.max(14, 480 * frac), 13, 6); ctx.fill();
-  ctx.fillStyle = '#7a5a38'; ctx.font = `bold 15px ${SANS}`;
-  ctx.fillText(`Season goal ${goal.toLocaleString('en-US')} · ${ledger.goalNote || ''}`, 80, 326);
-  let y = 352;
-  ctx.font = `19px ${SANS}`;
-  for (const line of ledger.lines) {
-    ctx.fillStyle = PAL.inkBrown; ctx.fillText(line.label, 80, y);
-    ctx.fillStyle = '#4a7a3a'; ctx.font = `bold 19px ${SANS}`; ctx.textAlign = 'right';
-    ctx.fillText(`+${line.amount.toLocaleString('en-US')}`, 648, y); ctx.textAlign = 'left';
-    ctx.font = `19px ${SANS}`; y += 24;
-  }
-  // loss box
-  ctx.fillStyle = '#fdf3e3'; rr(ctx, 76, y + 2, 576, 56, 10); ctx.fill();
-  ctx.strokeStyle = PAL.red; ctx.lineWidth = 2.2; rr(ctx, 76, y + 2, 576, 56, 10); ctx.stroke();
-  ctx.fillStyle = PAL.red; ctx.font = `bold 18px ${SANS}`;
-  ctx.fillText(ledger.loss[0], 94, y + 27);
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `17px ${SANS}`;
-  ctx.fillText(ledger.loss[1], 94, y + 49);
-  // medals
-  const my = 572;
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SANS}`;
-  ctx.fillText(`Medals ${w.medals.length} OF ${MEDALS.length} · Orders ${w.ordersFilled} OF ${ORDERS.length}`, 80, my);
-  for (let i = 0; i < MEDALS.length; i++)
-    drawMedal(ctx, 92 + (i % 24) * 24, my + 20 + Math.floor(i / 24) * 26, i < w.medals.length, 0.56);
+}
+// Clip helper: no icon ever crosses its panel border (Cio defect 02:06).
+function clipped(ctx, x, y, w, h, r, fn) {
+  ctx.save(); rr(ctx, x + 3, y + 3, w - 6, h - 6, Math.max(4, r - 3)); ctx.clip();
+  fn(); ctx.restore();
+}
 
-  // right: village board
-  paper(ctx, 712, 162, 524, 342, 16);
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 23px ${SERIF}`;
-  ctx.fillText('VILLAGE BOARD', 740, 198);
-  ctx.font = `italic 18px ${SERIF}`; ctx.fillStyle = '#7a5a38';
-  ctx.fillText(`You are ${ledger.rank}${ledger.rank === 1 ? 'st' : ledger.rank === 2 ? 'nd' : ledger.rank === 3 ? 'rd' : 'th'} of ${ledger.board.length} farms`, 740, 224);
-  let by = 250;
-  ledger.board.forEach((row, i) => {
-    if (row.you) { ctx.fillStyle = '#f2d8a8'; rr(ctx, 728, by - 21, 492, 30, 8); ctx.fill(); }
-    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 17px ${SANS}`;
-    ctx.fillText(`${i + 1}. ${row.name}`, 740, by);
-    ctx.font = `15px ${SANS}`; ctx.fillStyle = '#7a5a38';
-    ctx.fillText(row.role, 952, by);
-    ctx.font = `bold 17px ${SANS}`; ctx.fillStyle = PAL.inkBrown; ctx.textAlign = 'right';
-    ctx.fillText(row.score.toLocaleString('en-US'), 1204, by); ctx.textAlign = 'left';
-    by += 25.4;
+// ---------- Frame 3: season ledger ----------
+export function drawLedger(ctx, w, ledger) {
+  pageBg(ctx);
+  headlineBanner(ctx, `${seasonText(w)} ledger, Year ${w.year} · the frost took ${ledger.lossAmount || 270} crowns`, ledger.grade || 'A');
+  // left panel: giant total, goal bar, income lines, loss, medals
+  paper(ctx, 44, 100, 640, 552, 16);
+  clipped(ctx, 44, 100, 640, 552, 16, () => {
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 84px ${SERIF}`; ctx.textAlign = 'left';
+    ctx.fillText(`${ledger.total.toLocaleString('en-US')} cr`, 72, 190);
+    const goal = ledger.goal || 6400, frac = Math.min(1, ledger.total / goal);
+    ctx.fillStyle = '#e2d2ae'; rr(ctx, 76, 206, 520, 14, 7); ctx.fill();
+    const gg = ctx.createLinearGradient(76, 0, 596, 0);
+    gg.addColorStop(0, '#7fae4c'); gg.addColorStop(1, '#4a7a3a');
+    ctx.fillStyle = gg; rr(ctx, 76, 206, Math.max(16, 520 * frac), 14, 7); ctx.fill();
+    ctx.fillStyle = '#7a5a38'; ctx.font = `bold 17px ${SANS}`;
+    ctx.fillText(`Season goal ${goal.toLocaleString('en-US')} · ${ledger.goalNote || ''}`, 76, 242);
+    let y = 276; ctx.font = `20px ${SANS}`;
+    for (const line of ledger.lines) {
+      ctx.fillStyle = PAL.inkBrown; ctx.fillText(line.label, 76, y);
+      ctx.fillStyle = '#4a7a3a'; ctx.font = `bold 20px ${SANS}`; ctx.textAlign = 'right';
+      ctx.fillText(`+${line.amount.toLocaleString('en-US')}`, 648, y); ctx.textAlign = 'left';
+      ctx.font = `20px ${SANS}`; y += 28;
+    }
+    ctx.fillStyle = '#fdf3e3'; rr(ctx, 72, y + 4, 584, 62, 10); ctx.fill();
+    ctx.strokeStyle = PAL.red; ctx.lineWidth = 2.2; rr(ctx, 72, y + 4, 584, 62, 10); ctx.stroke();
+    ctx.fillStyle = PAL.red; ctx.font = `bold 17px ${SANS}`;
+    ctx.fillText(ledger.loss[0], 90, y + 31);
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `17px ${SANS}`;
+    ctx.fillText(ledger.loss[1], 90, y + 55);
+    const my = y + 96;
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 21px ${SANS}`;
+    ctx.fillText(`Medals ${w.medals.length} OF ${MEDALS.length} · Orders ${w.ordersFilled} OF ${ORDERS.length}`, 76, my);
+    for (let i = 0; i < MEDALS.length; i++)
+      drawMedal(ctx, 86 + (i % 28) * 20.5, my + 22 + Math.floor(i / 28) * 21, i < w.medals.length, 0.5);
   });
-  // farm thumbnail: mini scene
+  // right: village board with roles
+  paper(ctx, 712, 100, 524, 336, 16);
+  clipped(ctx, 712, 100, 524, 336, 16, () => {
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 24px ${SERIF}`;
+    ctx.fillText(`Village board · you are ${ledger.rank}${ledger.rank === 2 ? 'nd' : 'th'} of ${ledger.board.length}`, 740, 138);
+    let by = 172;
+    ledger.board.forEach((row, i) => {
+      if (row.you) { ctx.fillStyle = '#f2d8a8'; rr(ctx, 728, by - 21, 492, 30, 8); ctx.fill(); }
+      ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 18px ${SANS}`;
+      ctx.fillText(`${i + 1}. ${row.name}`, 740, by);
+      ctx.font = `16px ${SANS}`; ctx.fillStyle = '#7a5a38';
+      ctx.fillText(row.role, 952, by);
+      ctx.font = `bold 18px ${SANS}`; ctx.fillStyle = row.you ? PAL.red : PAL.inkBrown; ctx.textAlign = 'right';
+      ctx.fillText(row.score.toLocaleString('en-US'), 1204, by); ctx.textAlign = 'left';
+      by += 26.4;
+    });
+  });
+  // season-closed farm thumbnail + next season, inside its own paper
+  paper(ctx, 712, 448, 524, 204, 16);
   ctx.save();
-  rr(ctx, 712, 516, 524, 116, 14); ctx.clip();
-  ctx.translate(712, 516 - 150); ctx.scale(524 / W, 0.34);
+  rr(ctx, 728, 464, 340, 140, 12); ctx.clip();
+  ctx.translate(728, 464); ctx.scale(340 / W, 140 / BOT_Y);
   drawSky(ctx, w); drawFarmstead(ctx, w); drawTerraces(ctx, w); drawStream(ctx, w);
   ctx.restore();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.4; rr(ctx, 712, 516, 524, 116, 14); ctx.stroke();
-  pill(ctx, 974, 646, 'The farm as the season closed · Enter: next season');
+  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.2; rr(ctx, 728, 464, 340, 140, 12); ctx.stroke();
+  ctx.fillStyle = PAL.inkBrown; ctx.font = `italic 19px ${SERIF}`;
+  ctx.fillText('The farm as the', 1084, 500);
+  ctx.fillText('season closed', 1084, 526);
+  ctx.font = `bold 18px ${SANS}`;
+  ctx.fillText('Enter:', 1084, 592);
+  ctx.fillText('next season', 1084, 616);
 }
 
 // ---------- Frame 4: almanac ----------
 export function drawAlmanac(ctx, w) {
-  const pg = ctx.createLinearGradient(0, TOP_H + BANNER_H, 0, BOT_Y);
-  pg.addColorStop(0, '#f4e8cc'); pg.addColorStop(1, '#e9d9b4');
-  ctx.fillStyle = pg; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
-  for (let i = 0; i < 90; i++)
-    ell(ctx, hash(i, 31) * W, TOP_H + BANNER_H + hash(i, 37) * (BOT_Y - TOP_H - BANNER_H), 16 + hash(i, 41) * 22, 4, i % 2 ? 'rgba(201,164,92,.08)' : 'rgba(255,255,255,.12)');
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 34px ${SERIF}`;
-  ctx.fillText('The Frostline Almanac', 44, 138);
-  const stats = [[CROPS.length, 'crops'], [CROPS.length * 5, 'growth drawings'], [RECIPES.length, 'recipes'], [ORDERS.length, 'orders'], [10, 'neighbour farms'], [MEDALS.length, 'medals']];
+  pageBg(ctx);
+  headlineBanner(ctx, `${CROPS.length} crops x ${STAGES.length} stages = ${CROPS.length * STAGES.length} growth drawings`);
+  const stats = [[CROPS.length, 'crops'], [CROPS.length * STAGES.length, 'growth drawings'], [RECIPES.length, 'recipes'],
+    [UPGRADES.length, 'upgrades'], [MEDALS.length, 'medals'], [ORDERS.length, 'orders']];
   stats.forEach(([n, label], i) => {
     const x = 44 + i * 202;
-    paper(ctx, x, 156, 188, 96, 14);
-    ctx.fillStyle = i === 0 ? PAL.red : PAL.inkBrown; ctx.font = `bold 52px ${SERIF}`; ctx.textAlign = 'center';
-    ctx.fillText(String(n), x + 94, 212);
+    paper(ctx, x, 96, 188, 82, 14);
+    ctx.fillStyle = i === 0 ? PAL.red : PAL.inkBrown; ctx.font = `bold 50px ${SERIF}`; ctx.textAlign = 'center';
+    ctx.fillText(String(n), x + 94, 148);
     ctx.fillStyle = '#7a5a38'; ctx.font = `bold 16px ${SANS}`;
-    ctx.fillText(label, x + 94, 238); ctx.textAlign = 'left';
+    ctx.fillText(label, x + 94, 170); ctx.textAlign = 'left';
   });
-  // crop catalogue
-  paper(ctx, 44, 270, 700, 262, 16);
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 21px ${SERIF}`;
-  ctx.fillText('The crop catalogue · 8 families x 4 kinds · 5 stages each', 68, 302);
-  FAMILIES.forEach(([fam, ids], fi) => {
-    const fx = 68 + (fi % 4) * 172, fy = 322 + Math.floor(fi / 4) * 104;
-    ctx.fillStyle = '#7a5a38'; ctx.font = `bold 15px ${SANS}`;
-    ctx.fillText(fam.toUpperCase(), fx, fy);
-    ids.forEach((id, i) => {
-      const c = cropById(id), cx = fx + 20 + i * 42;
-      drawCrop(ctx, c, 4, cx, fy + 60, 0.72, fi * 13 + i * 7);
-      ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 9px ${SANS}`; ctx.textAlign = 'center';
-      ctx.fillText(c.name.replace('Cauliflower','Caulif.').replace('Strawberry','Strawb.').replace('Sunflower','Sunfl.').replace('Lavender','Lavend.').replace('Marigold','Marig.').replace('Rosemary','Rosem.').replace('Kohlrabi','Kohlr.').replace('Parsnip','Parsn.'), cx, fy + 82); ctx.textAlign = 'left';
+  // crop catalogue: 10 families x 8 kinds, icons clipped inside the paper
+  paper(ctx, 44, 190, 700, 302, 16);
+  clipped(ctx, 44, 190, 700, 302, 16, () => {
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 22px ${SERIF}`;
+    ctx.fillText(`${CROPS.length} crops = ${FAMILIES.length} families x 8 kinds`, 68, 224);
+    FAMILIES.forEach(([fam, ids], fi) => {
+      const fx = 68 + (fi % 2) * 348, fy = 248 + Math.floor(fi / 2) * 48;
+      ctx.fillStyle = '#7a5a38'; ctx.font = `bold 15px ${SANS}`;
+      ctx.fillText(fam, fx, fy);
+      ids.forEach((id, i) => {
+        drawCrop(ctx, cropById(id), 4, fx + 96 + i * 31, fy + 8, 0.58, fi * 13 + i * 7);
+      });
     });
   });
-  // year chart: frost depth by season
-  paper(ctx, 768, 270, 468, 262, 16);
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 21px ${SERIF}`;
-  ctx.fillText('The frost year', 792, 302);
-  const depth = [2, 5, 3, 0, 1, 4, 6, 3, 1, 0, 2, 4]; // terraces frozen, by month
-  const cx0 = 800, cy0 = 478, cw = 404, ch = 128;
-  ctx.strokeStyle = '#c9b896'; ctx.lineWidth = 1.6;
-  for (let i = 0; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(cx0, cy0 - i * ch / 3); ctx.lineTo(cx0 + cw, cy0 - i * ch / 3); ctx.stroke(); }
-  ctx.fillStyle = 'rgba(120,180,225,.45)';
-  ctx.beginPath(); ctx.moveTo(cx0, cy0);
-  depth.forEach((d, i) => ctx.lineTo(cx0 + i * cw / 11, cy0 - d / 6 * ch));
-  ctx.lineTo(cx0 + cw, cy0); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#4a86b8'; ctx.lineWidth = 3.4; ctx.beginPath();
-  depth.forEach((d, i) => { const x = cx0 + i * cw / 11, y = cy0 - d / 6 * ch; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
-  ctx.stroke();
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  ctx.fillStyle = '#7a5a38'; ctx.font = `bold 12.5px ${SANS}`; ctx.textAlign = 'center';
-  months.forEach((m, i) => ctx.fillText(m, cx0 + i * cw / 11, cy0 + 20));
-  ctx.textAlign = 'left';
-  // festival flags
-  for (const [i, label] of [[1, 'Lantern Fair'], [6, 'High Sun Feast'], [10, 'First Frost Market']]) {
-    const x = cx0 + i * cw / 11, y = cy0 - depth[i] / 6 * ch;
-    ctx.strokeStyle = PAL.inkBrown; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 30); ctx.stroke();
-    ctx.fillStyle = PAL.red; ctx.beginPath();
-    ctx.moveTo(x, y - 30); ctx.lineTo(x + 20, y - 24); ctx.lineTo(x, y - 18); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 12.5px ${SANS}`;
-    ctx.fillText(label, x - 6, y - 36);
-  }
-  ctx.fillStyle = '#7a5a38'; ctx.font = `italic 15px ${SERIF}`;
-  ctx.fillText('Terraces under frost, month by month. Plant against the line.', 792, 522);
-  // recipes strip + threats and counters
-  paper(ctx, 44, 548, 764, 100, 16);
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SERIF}`;
-  ctx.fillText('Recipes · the sun dries it, the frost spoils it', 68, 578);
-  RECIPES.forEach((r, i) => {
-    const x = 78 + i * 41, y = 624;
-    circ(ctx, x, y - 12, 17, 'rgba(201,164,92,.25)');
-    drawCrop(ctx, cropById(r.from), 4, x, y + 2, 0.44, i * 11 + 5);
-    ell(ctx, x + 13, y - 24, 8.4, 6.4, r.color);
-    ell(ctx, x + 10.4, y - 26.4, 3.4, 2.4, 'rgba(255,255,255,.65)', -0.5);
+  // frost year chart with festival flags
+  paper(ctx, 768, 190, 468, 168, 16);
+  clipped(ctx, 768, 190, 468, 168, 16, () => {
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 22px ${SERIF}`;
+    ctx.fillText('The frost year', 792, 222);
+    ctx.fillStyle = '#7a5a38'; ctx.font = `15px ${SANS}`;
+    ctx.fillText('Festival flags · white: terraces under frost', 792, 244);
+    const depth = [2, 5, 3, 0, 1, 4, 6, 3, 1, 0, 2, 4];
+    const cx0 = 812, cy0 = 330, cw = 392, ch = 62;
+    ctx.strokeStyle = '#c9b896'; ctx.lineWidth = 1.4;
+    for (let i = 0; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(cx0, cy0 - i * ch / 3); ctx.lineTo(cx0 + cw, cy0 - i * ch / 3); ctx.stroke(); }
+    ctx.fillStyle = '#7a5a38'; ctx.font = `bold 12px ${SANS}`; ctx.textAlign = 'right';
+    for (const [d, lab] of [[5, 'Row 5'], [3, 'Row 3'], [1, 'Row 1']]) ctx.fillText(lab, cx0 - 6, cy0 - d / 6 * ch + 4);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(74,134,184,.5)';
+    ctx.beginPath(); ctx.moveTo(cx0, cy0);
+    depth.forEach((d, i) => ctx.lineTo(cx0 + i * cw / 11, cy0 - d / 6 * ch));
+    ctx.lineTo(cx0 + cw, cy0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#4a86b8'; ctx.lineWidth = 3; ctx.beginPath();
+    depth.forEach((d, i) => { const x = cx0 + i * cw / 11, y = cy0 - d / 6 * ch; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+    ctx.stroke();
+    for (const i of [1, 4, 6, 9, 10]) {
+      const x = cx0 + i * cw / 11, y = cy0 - depth[i] / 6 * ch;
+      ctx.strokeStyle = PAL.inkBrown; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 24); ctx.stroke();
+      ctx.fillStyle = PAL.red; ctx.beginPath();
+      ctx.moveTo(x, y - 24); ctx.lineTo(x + 16, y - 19); ctx.lineTo(x, y - 14); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 15px ${SANS}`; ctx.textAlign = 'center';
+    for (const [i, lab] of [[1, 'Deep Winter'], [4, 'Thaw'], [7, 'High Sun'], [10, 'First Frost']])
+      ctx.fillText(lab, cx0 + i * cw / 11, cy0 + 20);
+    ctx.textAlign = 'left';
   });
-  ctx.save(); rr(ctx, 824, 548, 412, 100, 16); ctx.clip(); woodBar(ctx, 824, 548, 412, 100); ctx.restore();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.2; rr(ctx, 824, 548, 412, 100, 16); ctx.stroke();
-  ctx.fillStyle = PAL.cream; ctx.font = `bold 19px ${SERIF}`;
-  ctx.fillText('Threats and counters', 848, 578);
-  const rows = [
-    ['Frost line', 'stone wall · glasshouse · hardy kale'],
-    ['Storm night', 'pick green · cable cart · lanterns'],
-    ['Thin soil', 'frost mulch · thyme rotation · beehives'],
-  ];
-  rows.forEach(([threat, counter], i) => {
-    const y = 604 + i * 17;
-    ctx.fillStyle = '#f2b8a0'; ctx.font = `bold 14.5px ${SANS}`; ctx.fillText(threat, 848, y);
-    ctx.fillStyle = PAL.cream; ctx.font = `14px ${SANS}`; ctx.fillText(`→ ${counter}`, 946, y);
+  // six stages strip: one crop through every stage
+  paper(ctx, 768, 370, 468, 122, 16);
+  clipped(ctx, 768, 370, 468, 122, 16, () => {
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 22px ${SERIF}`;
+    ctx.fillText('Six stages', 792, 402);
+    const pumpkin = cropById('pumpkin');
+    STAGES.forEach((label, i) => {
+      const x = 812 + i * 72;
+      drawCrop(ctx, pumpkin, i, x, 462, 0.78, 17);
+      ctx.fillStyle = i === 5 ? PAL.red : PAL.inkBrown; ctx.font = `bold 13.5px ${SANS}`; ctx.textAlign = 'center';
+      ctx.fillText(label, x, 484); ctx.textAlign = 'left';
+    });
+  });
+  // recipes: 6 shelves x 8, shelf columns clipped inside the paper
+  paper(ctx, 44, 504, 764, 148, 16);
+  clipped(ctx, 44, 504, 764, 148, 16, () => {
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 21px ${SERIF}`;
+    ctx.fillText(`${RECIPES.length} recipes = ${SHELVES.length} shelves x 8`, 68, 534);
+    SHELVES.forEach((shelf, si) => {
+      const gx = 68 + si * 124;
+      RECIPES.filter(r => r.shelf === shelf).forEach((r, i) => {
+        const x = gx + 16 + (i % 4) * 30, y = 566 + Math.floor(i / 4) * 40;
+        circ(ctx, x, y - 10, 14.5, 'rgba(201,164,92,.28)');
+        drawCrop(ctx, cropById(r.from), 4, x, y + 3, 0.42, si * 8 + i * 11 + 5);
+        ell(ctx, x + 11, y - 20, 7.4, 5.6, r.color);
+        ell(ctx, x + 8.8, y - 22, 3, 2, 'rgba(255,255,255,.65)', -0.5);
+      });
+      ctx.fillStyle = '#7a5a38'; ctx.font = `bold 13.5px ${SANS}`; ctx.textAlign = 'center';
+      ctx.fillText(shelf, gx + 56, 644); ctx.textAlign = 'left';
+    });
+  });
+  // threats and counters: icon -> counter icon rows, clipped
+  ctx.save(); rr(ctx, 824, 504, 412, 148, 16); ctx.clip(); woodBar(ctx, 824, 504, 412, 148); ctx.restore();
+  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.2; rr(ctx, 824, 504, 412, 148, 16); ctx.stroke();
+  clipped(ctx, 824, 504, 412, 148, 16, () => {
+    ctx.fillStyle = PAL.cream; ctx.font = `bold 21px ${SERIF}`;
+    ctx.fillText('Threats and counters', 848, 534);
+    const rows = [
+      ['snow', 'Frost line', 'plough', 'stone wall · glasshouse'],
+      ['storm', 'Storm night', 'basket', 'pick green · cable cart'],
+      ['sun', 'Thin soil', 'seed', 'frost mulch · beehives'],
+      ['cloud', 'Pests', 'water', 'nettle spray · hens'],
+    ];
+    rows.forEach(([icon, threat, tool, counter], i) => {
+      const y = 562 + i * 24;
+      weatherIcon(ctx, icon, 862, y - 6, 0.72);
+      ctx.fillStyle = '#f2b8a0'; ctx.font = `bold 15.5px ${SANS}`;
+      ctx.fillText(threat, 886, y);
+      ctx.fillStyle = PAL.cream; ctx.font = `bold 16px ${SANS}`;
+      ctx.fillText('→', 982, y);
+      drawToolIconRich(ctx, tool, 1018, y - 5, 0.72);
+      ctx.font = `15px ${SANS}`;
+      ctx.fillText(counter, 1042, y);
+    });
   });
 }
