@@ -1,15 +1,19 @@
 // FROSTLINE engine selftest: frost descent, growth, decision pricing, sales.
-import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, isRipe, processRecipe, sellGoods, fillOrder, ORDERS, MEDALS } from './game/src/world.js';
+import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, isRipe, processRecipe, sellGoods, fillOrder, ORDERS, MEDALS, plotState } from './game/src/world.js';
 import { CROPS, FAMILIES, RECIPES } from './game/src/config.js';
 import { stageCover, stageLedger } from './game/src/shots.js';
 let pass = 0, fail = 0;
 const ok = (name, cond) => { cond ? pass++ : (fail++, console.log('FAIL', name)); };
 const w = newWorld(5);
-w.tool = 'hoe'; ok('hoe tills', useTool(w, 2, 2) && plotAt(w, 2, 2).tilled);
+ok('meadow before plough', plotState(plotAt(w, 2, 2)) === 'meadow');
+w.tool = 'seed'; w.selCrop = 'barley';
+ok('seed refused on unploughed meadow', !useTool(w, 2, 2) && !plotAt(w, 2, 2).crop);
+w.tool = 'plough'; ok('plough turns furrows', useTool(w, 2, 2) && plotAt(w, 2, 2).ploughed && plotState(plotAt(w, 2, 2)) === 'ploughed' && w.ploughedTotal === 1);
 w.tool = 'seed'; w.selCrop = 'barley'; ok('seed plants', useTool(w, 2, 2) && plotAt(w, 2, 2).crop === 'barley');
 sleep(w); sleep(w); sleep(w);
 ok('crop ripens', isRipe(plotAt(w, 2, 2)));
 w.tool = 'scythe'; ok('harvest', useTool(w, 2, 2) && w.basket.barley === 1);
+ok('harvested plot stays ploughed', plotState(plotAt(w, 2, 2)) === 'ploughed');
 ok('sell pays', sellBasket(w) > 0);
 const c = stageCover();
 const d = computeDecision(c);

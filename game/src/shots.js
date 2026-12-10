@@ -6,12 +6,13 @@ import { CROPS } from './config.js';
 
 function plant(w, row, col, crop, age, opts = {}) {
   const p = plotAt(w, row, col);
-  p.tilled = true; p.crop = crop; p.age = age;
+  p.tilled = true; p.ploughed = true; p.crop = crop; p.age = age;
   if (opts.watered) p.watered = true;
   if (opts.mulch) p.mulch = opts.mulch;
   return p;
 }
-function tillRow(w, row, cols) { for (const c of cols) plotAt(w, row, c).tilled = true; }
+function tillRow(w, row, cols) { for (const c of cols) { plotAt(w, row, c).tilled = true; plotAt(w, row, c).ploughed = true; } }
+function ploughStrip(w, row, cols) { tillRow(w, row, cols); w.ploughedTotal += cols.length; }
 
 function fillFarm(w, plan) {
   for (const [row, items] of Object.entries(plan)) {
@@ -31,20 +32,25 @@ export function stageCover() {
     2: [['cabbage', 4], ['apple', 6], ['pumpkin', 5], ['beet', 3], ['cauliflower', 5], ['plum', 6], ['kale', 3], ['pumpkin', 3]],
     3: [['barley', 3], ['wheat', 2], ['potato', 4], ['oat', 3], [null], ['wheat', 4], ['onion', 4], ['carrot', 1]],
     4: [['wheat', 3], ['spinach', 3], [null], ['cabbage', 3], ['garlic', 5], ['barley', 3], [null], ['chard', 4]],
-    5: [['potato', 3], ['leek', 4], ['wheat', 1], [null], ['lavender', 5], ['potato', 1], ['thyme', 2], [null]],
+    5: [[null], [null], [null], [null], ['carrot', 1], ['cabbage', 3], ['pumpkin', 6], ['sunflower', 5]],
   });
-  plotAt(w, 3, 4).tilled = false; // the hoe target
-  w.farmer = { row: 3, col: 3, swing: 0.55, facing: 1 };
-  w.tool = 'hoe'; w.selCrop = 'berry';
+  // Terrace 6 tells the whole cycle in one row: freshly ploughed bare
+  // furrows, the plough turning the next strip, then sown, growing, ripe.
+  ploughStrip(w, 5, [0, 1, 2]);
+  plotAt(w, 5, 3).tilled = false; plotAt(w, 5, 3).ploughed = false; // meadow ahead of the share
+  w.farmer = { row: 5, col: 3, swing: 0.6, facing: 1 };
+  w.tool = 'plough'; w.selCrop = 'berry';
   Object.assign(w.seeds, { barley: 4, carrot: 6, cabbage: 6, potato: 8, kale: 5, wheat: 3 });
   Object.assign(w.basket, { barley: 8, wheat: 4, carrot: 3, cabbage: 1, potato: 1 });
   Object.assign(w.goods, { 'berry-jam': 2, 'wheat-loaf': 1 });
   w.decision = computeDecision(w);
   w.callouts = [
     { x: 300, y: 398, text: 'Ripe' },
-    { x: 512, y: 492, text: 'Hoe lands here' },
     { x: 712, y: 398, text: 'Tonight the frost reaches Terrace 2' },
     { x: 128, y: 446, text: '+1 Strawberry' },
+    { x: 238, y: 642, text: 'Freshly ploughed' },
+    { x: 520, y: 642, text: 'Plough turns the next furrow' },
+    { x: 756, y: 642, text: 'Sown · growing · ripe' },
   ];
   return w;
 }
@@ -61,8 +67,9 @@ export function stageStorm() {
     2: [[null], ['beet', 3], [null], ['kale', 2], [null], [null], ['thyme', 3], [null]],
     3: [['pumpkin', 6], ['cabbage', 4], ['sunflower', 5], ['pumpkin', 4], ['berry', 5], ['cabbage', 3], ['saffron', 5], ['pumpkin', 6]],
     4: [['barley', 3], ['wheat', 4], ['potato', 3], ['carrot', 3], ['barley', 2], ['wheat', 2], ['potato', 4], ['beet', 3]],
-    5: [['carrot', 2], ['potato', 2], ['barley', 1], ['kale', 3], [null], ['wheat', 3], ['carrot', 1], ['thyme', 2]],
+    5: [[null], [null], ['barley', 1], ['kale', 3], [null], ['wheat', 3], ['carrot', 1], ['thyme', 2]],
   });
+  ploughStrip(w, 5, [0, 1]);
   w.farmer = { row: 3, col: 5, swing: 0.7, facing: 1 };
   w.tool = 'scythe'; w.selCrop = 'pumpkin';
   Object.assign(w.seeds, { barley: 4, carrot: 6, cabbage: 6, potato: 8, kale: 5, wheat: 3 });

@@ -13,7 +13,7 @@ export function newWorld(seed = 7) {
   const rng = makeRng(seed);
   const plots = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
-    plots.push({ row: r, col: c, tilled: false, crop: null, age: 0, watered: false, mulch: 0, walled: false });
+    plots.push({ row: r, col: c, tilled: false, ploughed: false, crop: null, age: 0, watered: false, mulch: 0, walled: false });
   const seeds = {}, basket = {}, goods = {};
   for (const c of CROPS) { seeds[c.id] = 0; basket[c.id] = 0; }
   for (const r of RECIPES) goods[r.id] = 0;
@@ -23,16 +23,25 @@ export function newWorld(seed = 7) {
     weather: WEATHERS[0], forecast: [0, 0, 2, 0, 1, 3, 0], // weather ids, index 0 = tonight
     frostRow: -1,          // highest terrace the frost has taken (-1 = none yet)
     frostTonight: 0,       // terrace the frost reaches tonight
-    plots, seeds, basket, goods, tool: 'hoe', selCrop: 'barley',
+    plots, seeds, basket, goods, tool: 'plough', selCrop: 'barley',
     farmer: { row: 3, col: 3, swing: 0, facing: 1 },
     upgrades: { glasshouse: false, stonewalls: false, cablecart: false, beehives: false },
-    medals: [], soldTotal: 0, harvestedTotal: 0, mulchedTotal: 0, ordersFilled: 0, goodsMade: 0, log: [],
+    medals: [], soldTotal: 0, harvestedTotal: 0, mulchedTotal: 0, ploughedTotal: 0, ordersFilled: 0, goodsMade: 0, log: [],
     decision: null, screen: 'play', stallOpen: false, toast: null,
   };
 }
 
 export const plotAt = (w, r, c) => w.plots[r * COLS + c];
 export const stageOf = (p) => !p.crop ? -1 : Math.min(4, Math.floor(p.age / cropById(p.crop).days * 5));
+// Plot state machine: meadow -> ploughed -> sown -> growing -> ripe.
+// Ploughing is a real engine state: seed only goes into ploughed soil,
+// and a harvested plot stays ploughed, ready to sow again.
+export function plotState(p) {
+  if (!p.ploughed && !p.tilled) return 'meadow';
+  if (!p.crop) return 'ploughed';
+  if (isRipe(p)) return 'ripe';
+  return stageOf(p) <= 1 ? 'sown' : 'growing';
+}
 export const isRipe = (p) => p.crop && p.age >= cropById(p.crop).days;
 export const sunBonus = (row) => 1 + (ROWS - 1 - row) * 0.12; // higher terrace, sweeter price
 export const priceOf = (w, p) => Math.round(cropById(p.crop).price * sunBonus(p.row) * (1 + p.mulch * 0.25));
@@ -99,8 +108,8 @@ export function useTool(w, row, col) {
   const p = plotAt(w, row, col);
   if (!p || w.energy <= 0) return false;
   w.farmer.row = row; w.farmer.col = col; w.farmer.swing = 1;
-  if (w.tool === 'hoe' && !p.tilled && !p.crop) { p.tilled = true; spend(w, 3, 12); return true; }
-  if (w.tool === 'seed' && p.tilled && !p.crop && w.seeds[w.selCrop] > 0) {
+  if (w.tool === 'plough' && !p.ploughed && !p.crop) { p.ploughed = true; p.tilled = true; w.ploughedTotal++; spend(w, 4, 14); w.toast = 'Fresh furrows turned'; return true; }
+  if (w.tool === 'seed' && p.ploughed && !p.crop && w.seeds[w.selCrop] > 0) {
     w.seeds[w.selCrop]--; p.crop = w.selCrop; p.age = 0; spend(w, 2, 8); return true;
   }
   if (w.tool === 'water' && p.crop && !p.watered) { p.watered = true; spend(w, 2, 8); return true; }

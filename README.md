@@ -15,6 +15,8 @@ Each evening the decision panel prices your choices from the real state of
 your fields: pick the threatened row green, raise a stone wall to hold the
 frost one night, or let the frost mulch the crop into +25% yield.
 
+- Plough first: meadow plots must be ploughed into fresh furrows before
+  seed goes in — plot cycle meadow, ploughed, sown, growing, ripe
 - 24 crops in 8 families, 5 growth stages each (120 growth drawings)
 - 12 kitchen recipes: basket crops become shelf goods (jam, cider, soup, vials)
 - 36 village orders and 36 medals across harvest, kitchen, and frost craft

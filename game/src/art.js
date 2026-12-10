@@ -384,22 +384,36 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
     }
   } else if (tool === 'basket') {
     drawBasketIcon(ctx, hx + 8, hy - 2, 1.5);
-  } else { // hoe
-    ctx.strokeStyle = '#8a5a33'; ctx.lineWidth = 5.6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(hx + 32, hy - 40); ctx.lineTo(hx, hy + 12); ctx.stroke();
+  } else { // hand plough: twin handles, steel share, soil ribbon turning
+    const px = hx - 6, py = hy + 16; // share point in the furrow
+    // turned-earth ribbon curling off the mouldboard
+    ctx.fillStyle = '#4a2c17';
+    ctx.beginPath(); ctx.moveTo(px + 4, py);
+    ctx.quadraticCurveTo(px - 30, py - 16 - sw * 8, px - 52, py + 2);
+    ctx.quadraticCurveTo(px - 28, py + 6, px + 2, py + 5);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,214,150,.8)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(px + 2, py - 2);
+    ctx.quadraticCurveTo(px - 28, py - 15 - sw * 8, px - 50, py); ctx.stroke();
+    // wooden frame: beam + two handles up to the hands
+    ctx.strokeStyle = '#7a4a2a'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(px + 26, py - 4); ctx.lineTo(px - 2, py); ctx.stroke();
+    ctx.lineWidth = 5.6;
+    ctx.beginPath(); ctx.moveTo(px + 8, py - 2); ctx.lineTo(hx + 26, hy - 34); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px + 16, py - 3); ctx.lineTo(hx + 34, hy - 26); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,230,190,.5)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(hx + 30, hy - 40); ctx.lineTo(hx - 1, hy + 10); ctx.stroke();
-    const steel = ctx.createLinearGradient(hx - 20, hy, hx + 4, hy + 14);
-    steel.addColorStop(0, '#dfe6ec'); steel.addColorStop(1, '#8d99a6');
+    ctx.beginPath(); ctx.moveTo(px + 7, py - 4); ctx.lineTo(hx + 25, hy - 35); ctx.stroke();
+    // steel share + mouldboard
+    const steel = ctx.createLinearGradient(px - 26, py - 14, px + 14, py + 6);
+    steel.addColorStop(0, '#eef2f6'); steel.addColorStop(0.55, '#b9c4d0'); steel.addColorStop(1, '#7e8b99');
     ctx.fillStyle = steel;
-    ctx.beginPath(); ctx.moveTo(hx + 4, hy + 7); ctx.lineTo(hx - 26, hy - 2);
-    ctx.lineTo(hx - 28, hy + 9); ctx.lineTo(hx - 2, hy + 17); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(70,84,98,.65)'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px - 30, py + 3); ctx.lineTo(px + 6, py - 12);
+    ctx.lineTo(px + 16, py - 2); ctx.lineTo(px - 8, py + 6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,84,98,.7)'; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.lineCap = 'butt';
-    if (sw > 0.25) { // soil clods + motion arcs
-      for (let i = 0; i < 6; i++) circ(ctx, hx - 14 - i * 5, hy + 12 - Math.sin(i) * 7 * sw, 2.6 - i * 0.24, '#6e4525');
-      ctx.strokeStyle = 'rgba(255,246,224,.65)'; ctx.lineWidth = 2.6;
-      for (const r of [34, 44]) { ctx.beginPath(); ctx.arc(-8, -70, r, 2.2, 2.9); ctx.stroke(); }
+    if (sw > 0.2) { // clods flying off the share
+      for (let i = 0; i < 7; i++)
+        circ(ctx, px - 18 - i * 6, py - 6 - Math.sin(i * 1.3) * 9 * sw, 3 - i * 0.26, i % 2 ? '#5d3a20' : '#38200f');
     }
   }
   ctx.restore();
@@ -429,13 +443,17 @@ export function drawToolIconRich(ctx, id, x, y, s = 1) {
   const steel = ctx.createLinearGradient(-18, 0, 18, 0);
   steel.addColorStop(0, '#eef2f6'); steel.addColorStop(0.55, '#c3ccd6'); steel.addColorStop(1, '#8d99a6');
   ctx.lineCap = 'round';
-  if (id === 'hoe') {
-    ctx.strokeStyle = wood; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(15, -17); ctx.lineTo(-7, 13); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,230,190,.55)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(13, -17); ctx.lineTo(-8, 11); ctx.stroke();
+  if (id === 'plough' || id === 'hoe') {
+    // hand plough icon: twin handles, beam, steel share in dark furrow
+    ctx.strokeStyle = '#4a2c17'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-20, 17); ctx.quadraticCurveTo(0, 12, 20, 17); ctx.stroke();
+    ctx.strokeStyle = wood; ctx.lineWidth = 5.4;
+    ctx.beginPath(); ctx.moveTo(-4, 12); ctx.lineTo(16, -16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(3, 13); ctx.lineTo(21, -9); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,230,190,.55)'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(-5, 10); ctx.lineTo(15, -16); ctx.stroke();
     ctx.fillStyle = steel;
-    ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(-21, 1); ctx.lineTo(-22, 10); ctx.lineTo(-8, 16); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-20, 14); ctx.lineTo(2, 2); ctx.lineTo(8, 10); ctx.lineTo(-8, 17); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = 'rgba(70,84,98,.6)'; ctx.lineWidth = 1.6; ctx.stroke();
   } else if (id === 'seed') {
     const sack = ctx.createLinearGradient(-15, 0, 15, 0);

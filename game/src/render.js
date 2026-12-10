@@ -483,25 +483,35 @@ function meadowPlot(ctx, rect, seed, frozen) {
       orb(ctx, gx + 1, gy2 - 12, 2.9, ['#f2a7c3', '#f7ecd2', '#f2b01e', '#c9b8e8'][i % 4]);
   }
 }
-function soilPlot(ctx, rect, seed, frozen, mulch) {
+function soilPlot(ctx, rect, seed, frozen, mulch, fresh = false) {
+  // Freshly ploughed bare soil is the darkest thing on the farm: turned
+  // earth, deep furrow troughs, bright ridge crests — readable as
+  // PLOUGHED at contact-sheet size, against grass and crops alike.
   const g = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
   if (frozen) { g.addColorStop(0, '#97826c'); g.addColorStop(1, '#7d6c5a'); }
+  else if (fresh) { g.addColorStop(0, '#5d3a20'); g.addColorStop(0.5, '#4a2c17'); g.addColorStop(1, '#38200f'); }
   else { g.addColorStop(0, '#96603a'); g.addColorStop(0.5, PAL.soil); g.addColorStop(1, '#653e22'); }
   ctx.fillStyle = g; rr(ctx, rect.x + 3, rect.y + 4, rect.w - 6, rect.h - 8, 7); ctx.fill();
   // furrow ridges: dark trough, lit crest, speckle stones
-  for (let i = 0; i < 3; i++) {
-    const fy = rect.y + 14 + i * 12.6;
-    ctx.strokeStyle = frozen ? 'rgba(90,76,62,.7)' : 'rgba(70,42,20,.65)'; ctx.lineWidth = 4.6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(rect.x + 9, fy + 3.4);
-    ctx.quadraticCurveTo(rect.x + rect.w / 2, fy + 1, rect.x + rect.w - 9, fy + 3.4); ctx.stroke();
-    ctx.strokeStyle = frozen ? 'rgba(220,228,220,.5)' : 'rgba(255,220,170,.4)'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(rect.x + 9, fy - 1.6);
-    ctx.quadraticCurveTo(rect.x + rect.w / 2, fy - 4, rect.x + rect.w - 9, fy - 1.6); ctx.stroke();
+  const rows = fresh ? 4 : 3;
+  for (let i = 0; i < rows; i++) {
+    const fy = rect.y + (fresh ? 11 + i * 10.4 : 14 + i * 12.6);
+    ctx.strokeStyle = frozen ? 'rgba(90,76,62,.7)' : fresh ? 'rgba(24,12,4,.9)' : 'rgba(70,42,20,.65)';
+    ctx.lineWidth = fresh ? 6.4 : 4.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(rect.x + 8, fy + 3.6);
+    ctx.quadraticCurveTo(rect.x + rect.w / 2, fy + 0.6, rect.x + rect.w - 8, fy + 3.6); ctx.stroke();
+    ctx.strokeStyle = frozen ? 'rgba(220,228,220,.5)' : fresh ? 'rgba(255,214,150,.75)' : 'rgba(255,220,170,.4)';
+    ctx.lineWidth = fresh ? 3 : 2.2;
+    ctx.beginPath(); ctx.moveTo(rect.x + 8, fy - 2);
+    ctx.quadraticCurveTo(rect.x + rect.w / 2, fy - 4.6, rect.x + rect.w - 8, fy - 2); ctx.stroke();
     ctx.lineCap = 'butt';
   }
-  for (let i = 0; i < 9; i++)
+  // turned clods scattered on fresh furrows
+  const clods = fresh ? 16 : 9;
+  for (let i = 0; i < clods; i++)
     ell(ctx, rect.x + 10 + hash(seed, i + 300) * (rect.w - 20), rect.y + 9 + hash(seed, i + 340) * (rect.h - 16),
-      2.6 + hash(seed, i + 380) * 2.4, 1.8, i % 3 ? 'rgba(60,38,20,.4)' : 'rgba(230,205,170,.5)');
+      (fresh ? 3.6 : 2.6) + hash(seed, i + 380) * 2.6, fresh ? 2.6 : 1.8,
+      i % 3 ? 'rgba(30,16,6,.55)' : 'rgba(238,214,175,.6)');
   if (mulch > 0) { // straw mulch strands
     ctx.strokeStyle = '#dcbc7e'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
     for (let i = 0; i < 12; i++) {
@@ -549,7 +559,7 @@ export function drawTerraces(ctx, w) {
     }
     for (let c = 0; c < COLS; c++) {
       const p = plotAt(w, r, c), rect = plotRect(r, c), seed = r * 31 + c * 7 + 3;
-      if (p.tilled) soilPlot(ctx, rect, seed, frozen, p.mulch);
+      if (p.ploughed || p.tilled) soilPlot(ctx, rect, seed, frozen, p.mulch, !p.crop);
       else meadowPlot(ctx, rect, seed, frozen);
       if (p.crop) {
         const st = stageOf(p);

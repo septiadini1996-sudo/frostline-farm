@@ -66,7 +66,7 @@ export const recipeById = (id) => RECIPES.find(r => r.id === id);
 export const recipeValue = (r) => Math.round(cropById(r.from).price * r.need * r.mult);
 
 export const TOOLS = [
-  { id:'hoe',    name:'Hoe',    key:'1' },
+  { id:'plough', name:'Plough', key:'1' },
   { id:'seed',   name:'Seed',   key:'2' },
   { id:'water',  name:'Water',  key:'3' },
   { id:'scythe', name:'Scythe', key:'4' },
