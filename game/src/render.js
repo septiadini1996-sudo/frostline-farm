@@ -1,5 +1,6 @@
-// FROSTLINE scene renderer (v2): shaded storybook terraces — layered sky
-// and peaks, textured soil and meadow, organic crops, living banks, stream.
+// FROSTLINE scene renderer (v3.5): shaded storybook terraces stretched
+// edge to edge — layered sky and peaks, textured soil and meadow, organic
+// crops, a frost mill wheel turning in the meltwater, geese, living banks.
 // Flat fields are banned: every surface carries gradient, texture or shade.
 import { W, TOP_H, BANNER_H, BOT_Y, ROWS, COLS, TERRACE, PAL, cropById } from './config.js';
 import { plotAt, stageOf } from './world.js';
@@ -104,7 +105,7 @@ export function drawSky(ctx, w) {
   mountainLayer(ctx, 306, [[-80, 300, 196], [240, 580, 168], [520, 860, 204], [800, 1120, 176], [1060, 1380, 208]],
     storm ? '#6f8578' : '#7fa383', '#f4f8f7', storm ? 'rgba(190,186,168,.2)' : 'rgba(247,231,194,.22)');
   // forested ridge: two rows of pines, far row hazier
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < Math.ceil(TERRACE.w / 27); i++) {
     const x = 8 + i * 44 + hash(i, 3) * 22, y = 300 - hash(i, 5) * 20;
     drawPine(ctx, x, y, 0.62 + hash(i, 7) * 0.3, i % 3);
   }
@@ -345,7 +346,7 @@ export function drawFarmstead(ctx, w) {
 export function drawRightProps(ctx, w) {
   const gy = TERRACE.y + 2;
   // market cart: canopy, crates of produce, lantern, wheels (Marta's)
-  const cx = 1076, cy = gy + 168;
+  const cx = 1164, cy = gy + 168;
   shadow(ctx, cx, cy + 62, 96, 11, 0.26);
   ctx.fillStyle = '#7a4a2a'; rr(ctx, cx - 78, cy + 22, 156, 34, 6); ctx.fill();
   ctx.strokeStyle = 'rgba(50,30,14,.55)'; ctx.lineWidth = 2.4;
@@ -385,7 +386,7 @@ export function drawRightProps(ctx, w) {
   circ(ctx, cx - 84, cy - 40, 15, 'rgba(255,196,90,.32)');
   ell(ctx, cx - 84, cy - 40, 6.4, 8, PAL.red); ell(ctx, cx - 86, cy - 43, 2.6, 3.6, '#ff9a7a');
   // stone well with bucket and rope
-  const wx = 972, wy = gy + 292;
+  const wx = 1108, wy = gy + 292;
   shadow(ctx, wx, wy + 26, 44, 8, 0.24);
   ctx.fillStyle = '#8d7f6e'; rr(ctx, wx - 34, wy - 8, 68, 34, 8); ctx.fill();
   for (let r2 = 0; r2 < 3; r2++) for (let i = 0; i < 4; i++) {
@@ -405,7 +406,7 @@ export function drawRightProps(ctx, w) {
   ctx.strokeStyle = 'rgba(50,30,14,.5)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(wx - 10, wy - 26); ctx.lineTo(wx + 10, wy - 26); ctx.stroke();
   // haystack with pitchfork
-  const hx = 1168, hy = gy + 300;
+  const hx = 1214, hy = gy + 300;
   shadow(ctx, hx, hy + 4, 58, 9, 0.24);
   const hayG = ctx.createLinearGradient(hx - 54, 0, hx + 54, 0);
   hayG.addColorStop(0, '#f0d078'); hayG.addColorStop(0.55, '#e8c766'); hayG.addColorStop(1, '#c9a45c');
@@ -425,7 +426,7 @@ export function drawRightProps(ctx, w) {
   ctx.lineCap = 'butt';
   // beehives with bees
   for (let i = 0; i < 3; i++) {
-    const bx = 1006 + i * 46, by = gy + 330;
+    const bx = 1062 + i * 46, by = gy + 330;
     shadow(ctx, bx + 16, by + 2, 24, 5, 0.2);
     for (let tier = 0; tier < 3; tier++) {
       const tw = 34 - tier * 5;
@@ -445,17 +446,17 @@ export function drawRightProps(ctx, w) {
   // fence with gate along the bank, goats and hens living on it
   ctx.strokeStyle = '#8a5a33'; ctx.lineWidth = 5; ctx.lineCap = 'round';
   for (let i = 0; i < 8; i++) {
-    const fx = 916 + i * 46;
+    const fx = 1064 + i * 27;
     ctx.beginPath(); ctx.moveTo(fx, gy + 96); ctx.lineTo(fx, gy + 130); ctx.stroke();
     circ(ctx, fx, gy + 94, 3.6, '#6e4525');
   }
   ctx.lineWidth = 4.4;
-  for (const ry of [106, 120]) { ctx.beginPath(); ctx.moveTo(908, gy + ry); ctx.lineTo(1244, gy + ry); ctx.stroke(); }
+  for (const ry of [106, 120]) { ctx.beginPath(); ctx.moveTo(1058, gy + ry); ctx.lineTo(1258, gy + ry); ctx.stroke(); }
   ctx.lineCap = 'butt';
-  drawGoat(ctx, 1186, gy + 150, 0.86, '#e8dcc4');
-  drawHen(ctx, 946, gy + 142, 0.9); drawHen(ctx, 982, gy + 148, 0.78, '#f2d8a8');
-  drawPine(ctx, 1232, gy + 96, 1.5, 1); drawPine(ctx, 934, gy + 84, 1.05, 2);
-  grassTexture(ctx, 900, gy + 60, 372, 300, 77, 0.4);
+  drawGoat(ctx, 1212, gy + 150, 0.8, '#e8dcc4');
+  drawHen(ctx, 1082, gy + 142, 0.9); drawHen(ctx, 1114, gy + 148, 0.78, '#f2d8a8');
+  drawPine(ctx, 1252, gy + 96, 1.35, 1); drawPine(ctx, 1066, gy + 84, 0.95, 2);
+  grassTexture(ctx, 1052, gy + 60, 224, 300, 77, 0.4);
 }
 function meadowPlot(ctx, rect, seed, frozen) {
   const g = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
@@ -551,7 +552,7 @@ export function drawTerraces(ctx, w) {
     // atmospheric depth: higher terraces hazier
     // stone retaining wall: individual shaded stones
     ctx.fillStyle = '#6e6050'; ctx.fillRect(TERRACE.x - 7, y + TERRACE.rowH - 5, TERRACE.w + 14, 12);
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < Math.ceil(TERRACE.w / 27); i++) {
       const sx = TERRACE.x - 4 + i * 27 + (r % 2) * 12;
       ctx.fillStyle = ['#a3967f', '#9a8d7d', '#8d7f6e', '#b0a28a'][(i + r) % 4];
       rr(ctx, sx, y + TERRACE.rowH - 4, 24.6, 9.4, 3.6); ctx.fill();
@@ -600,13 +601,13 @@ export function drawTerraces(ctx, w) {
       rr(ctx, TERRACE.x - 4, y + 1, TERRACE.w + 8, TERRACE.rowH + 2, 9); ctx.stroke(); ctx.setLineDash([]);
     }
     // terrace number stone, clear of the terrace border
-    shadow(ctx, TERRACE.x - 19, y + 38, 14, 4, 0.25);
-    circ(ctx, TERRACE.x - 20, y + 26, 13.6, '#c9bda2');
-    circ(ctx, TERRACE.x - 21.4, y + 24.6, 12.4, PAL.cream);
+    shadow(ctx, TERRACE.x + 18, y + 38, 14, 4, 0.25);
+    circ(ctx, TERRACE.x + 17, y + 26, 13.6, '#c9bda2');
+    circ(ctx, TERRACE.x + 15.6, y + 24.6, 12.4, PAL.cream);
     ctx.strokeStyle = '#a8936e'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(TERRACE.x - 20, y + 26, 13.2, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(TERRACE.x + 17, y + 26, 13.2, 0, 7); ctx.stroke();
     ctx.fillStyle = PAL.inkBrown; ctx.font = 'bold 15px Georgia,serif'; ctx.textAlign = 'center';
-    ctx.fillText(String(r + 1), TERRACE.x - 20, y + 31.4);
+    ctx.fillText(String(r + 1), TERRACE.x + 17, y + 31.4);
   }
 }
 export function drawFarmer(ctx, w) {
@@ -626,6 +627,141 @@ function drawDuck(ctx, x, y, s, duckling = false) {
   tri(ctx, x + 18 * s, y - 10 * s, x + 27 * s, y - 7.4 * s, x + 18 * s, y - 5.4 * s, PAL.gold);
   circ(ctx, x + 14.6 * s, y - 10.4 * s, 1.6 * s, '#33241a');
   ell(ctx, x + 8 * s, y - 5 * s, 3.4 * s, 2.2 * s, 'rgba(242,167,195,.6)');
+}
+
+// Snow goose: white body, long S-neck, black wingtips — the valley's
+// winter visitor, swimming the meltwater or standing watch on the dock.
+function drawSnowGoose(ctx, x, y, s, standing = false) {
+  ell(ctx, x, y + 7 * s, 20 * s, 4.4 * s, 'rgba(30,80,80,.32)');
+  if (standing) {
+    ctx.strokeStyle = '#e8842c'; ctx.lineWidth = 2.6 * s; ctx.lineCap = 'round';
+    for (const dx of [-4, 5]) {
+      ctx.beginPath(); ctx.moveTo(x + dx * s, y - 6 * s); ctx.lineTo(x + dx * s, y + 6 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + dx * s, y + 6 * s); ctx.lineTo(x + (dx + 7) * s, y + 7.4 * s); ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+  } else {
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2 * s;
+    ctx.beginPath(); ctx.ellipse(x, y + 8 * s, 24 * s, 5.6 * s, 0, 0.2, Math.PI - 0.2); ctx.stroke();
+  }
+  ell(ctx, x, y - 4 * s, 18 * s, 10.6 * s, '#eef2f4', -0.08);
+  ell(ctx, x - 3 * s, y - 7 * s, 14 * s, 8 * s, '#ffffff', -0.18);
+  ell(ctx, x - 6 * s, y - 5 * s, 10 * s, 5.6 * s, '#dfe7ec', -0.42); // folded wing
+  for (let i = 0; i < 3; i++) // black primary tips at the tail
+    leaf(ctx, x - 15 * s, y - 8 * s, 12 * s, 3.8 * s, -2.75 + i * 0.3, i ? '#3a4148' : '#59636c');
+  // long curved neck rising to a small head
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7.6 * s; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x + 13 * s, y - 8 * s);
+  ctx.quadraticCurveTo(x + 21 * s, y - 18 * s, x + 19 * s, y - 30 * s); ctx.stroke();
+  ctx.strokeStyle = 'rgba(190,205,215,.8)'; ctx.lineWidth = 2.4 * s;
+  ctx.beginPath(); ctx.moveTo(x + 16.4 * s, y - 10 * s);
+  ctx.quadraticCurveTo(x + 23 * s, y - 19 * s, x + 21.4 * s, y - 29 * s); ctx.stroke();
+  ctx.lineCap = 'butt';
+  ell(ctx, x + 20 * s, y - 32 * s, 7 * s, 5.4 * s, '#ffffff', 0.24);
+  tri(ctx, x + 25.6 * s, y - 34 * s, x + 35 * s, y - 30.6 * s, x + 25.4 * s, y - 28.6 * s, '#e8842c');
+  circ(ctx, x + 21.6 * s, y - 33.4 * s, 1.6 * s, '#33241a');
+  ell(ctx, x + 12 * s, y - 9 * s, 3.6 * s, 2.4 * s, 'rgba(242,167,195,.45)');
+}
+// Frost mill wheel: an undershot wheel turning in the meltwater stream at
+// the valley's left edge, paddles lifting silver sheets, icicles on the
+// rim, snow on the spokes — beside it the frost gauge reads the night.
+function drawMillWheel(ctx, cx, cy, r) {
+  ell(ctx, cx, cy + r + 8, r * 0.92, 7, 'rgba(30,80,80,.4)');
+  // A-frame supports planted in the bank, cross brace between them
+  ctx.strokeStyle = '#5b3a1f'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx - r * 0.72, cy + r + 4); ctx.lineTo(cx, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + r * 0.72, cy + r + 4); ctx.lineTo(cx, cy); ctx.stroke();
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(cx - r * 0.42, cy + r * 0.56); ctx.lineTo(cx + r * 0.42, cy + r * 0.56); ctx.stroke();
+  ctx.lineCap = 'butt';
+  // paddles first, behind the rims: eight boards catching the current
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2 + 0.32;
+    const px = cx + Math.cos(a) * r * 0.86, py = cy + Math.sin(a) * r * 0.86;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(a + Math.PI / 2);
+    const pg = ctx.createLinearGradient(-r * 0.34, 0, r * 0.34, 0);
+    pg.addColorStop(0, '#96603a'); pg.addColorStop(0.55, '#a87c4c'); pg.addColorStop(1, '#7a4a2a');
+    ctx.fillStyle = pg; rr(ctx, -r * 0.34, -r * 0.13, r * 0.68, r * 0.26, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,230,190,.4)'; ctx.fillRect(-r * 0.34, -r * 0.13, r * 0.68, 2.6);
+    ctx.strokeStyle = 'rgba(50,30,14,.5)'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(0, -r * 0.13); ctx.lineTo(0, r * 0.13); ctx.stroke();
+    ctx.restore();
+  }
+  // twin rims with shaded wood and a snow-dusted crown
+  for (const [rad, lw, col] of [[r, 7, '#7a4a2a'], [r * 0.72, 5, '#8a5a33']]) {
+    ctx.strokeStyle = col; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,230,190,.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, rad - lw * 0.32, Math.PI * 1.08, Math.PI * 1.72); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(240,248,252,.95)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy, r + 2.4, Math.PI * 1.14, Math.PI * 1.86); ctx.stroke();
+  ctx.lineCap = 'butt';
+  // spokes, hub, axle bolt
+  ctx.strokeStyle = '#6e4525'; ctx.lineWidth = 5;
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2 + 0.32;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a) * r * 0.98, cy + Math.sin(a) * r * 0.98); ctx.stroke();
+  }
+  circ(ctx, cx, cy, 10, '#5b3a1f'); circ(ctx, cx - 2.4, cy - 2.4, 6.6, '#8a5a33');
+  circ(ctx, cx, cy, 3.6, '#e8a81c');
+  // icicles hanging from the lower rim
+  for (const t of [0.18, 0.34, 0.5, 0.66, 0.82]) {
+    const a = Math.PI * (0.12 + t * 0.76);
+    const ix = cx + Math.cos(a) * r, iy = cy + Math.sin(a) * r;
+    tri(ctx, ix - 3, iy, ix + 3, iy, ix, iy + 11 + (t * 37 % 7), 'rgba(205,235,250,.92)');
+  }
+  // meltwater sheeting off the rising paddles + foam at the bite
+  ctx.strokeStyle = 'rgba(225,246,252,.8)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  for (const t of [0.1, 0.24, 0.4]) {
+    const a = Math.PI * (1.55 + t);
+    const sx = cx + Math.cos(a) * r * 0.9, sy = cy + Math.sin(a) * r * 0.9;
+    ctx.beginPath(); ctx.moveTo(sx, sy);
+    ctx.quadraticCurveTo(sx - 6, sy + 16, sx - 3, sy + 30); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+  for (let i = 0; i < 9; i++)
+    ell(ctx, cx - r * 0.7 + i * r * 0.17, cy + r + 3 + hash(i, 31) * 5, 8 + hash(i, 33) * 7, 3, 'rgba(255,255,255,.65)');
+}
+// Wooden dock reaching into the stream from the right bank: planks on
+// posts, a crate and barrel waiting, rope coil, goose standing watch.
+function drawDock(ctx, y) {
+  const x0 = 1118, x1 = 1272, dy = y + 16;
+  shadow(ctx, (x0 + x1) / 2, dy + 22, 82, 7, 0.25);
+  for (const px of [x0 + 14, x0 + 66, x0 + 118]) {
+    ctx.fillStyle = '#5b3a1f'; ctx.fillRect(px, dy + 2, 8, 26);
+    ell(ctx, px + 4, dy + 29, 13, 3.4, 'rgba(255,255,255,.4)');
+  }
+  for (let i = 0; i < 8; i++) {
+    const px = x0 + i * 19.4;
+    ctx.fillStyle = i % 2 ? '#96603a' : '#a87c4c';
+    rr(ctx, px, dy - 6, 18, 13, 2.6); ctx.fill();
+    ctx.fillStyle = 'rgba(255,230,190,.38)'; ctx.fillRect(px, dy - 6, 18, 2.6);
+    ctx.strokeStyle = 'rgba(50,30,14,.45)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(px + 3, dy + 1); ctx.lineTo(px + 15, dy + 1); ctx.stroke();
+  }
+  ctx.fillStyle = '#7a4a2a'; ctx.fillRect(x0 - 3, dy + 6, x1 - x0 + 6, 5);
+  // crate of pumpkins + barrel at the dock root
+  ctx.fillStyle = '#a87c4c'; rr(ctx, x0 + 6, dy - 30, 42, 25, 4); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,58,28,.65)'; ctx.lineWidth = 2.2;
+  ctx.strokeRect(x0 + 6, dy - 30, 42, 25);
+  ctx.beginPath(); ctx.moveTo(x0 + 6, dy - 18); ctx.lineTo(x0 + 48, dy - 18); ctx.stroke();
+  orb(ctx, x0 + 17, dy - 33, 8.4, '#e06a1c'); orb(ctx, x0 + 31, dy - 36, 9, '#e8842c'); orb(ctx, x0 + 43, dy - 32, 7.4, '#d93a3a');
+  const bx = x0 + 66;
+  const bg = ctx.createLinearGradient(bx - 15, 0, bx + 15, 0);
+  bg.addColorStop(0, '#96603a'); bg.addColorStop(0.5, '#a87c4c'); bg.addColorStop(1, '#7a4a2a');
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.moveTo(bx - 13, dy - 6);
+  ctx.quadraticCurveTo(bx - 17, dy - 24, bx - 12, dy - 40);
+  ctx.lineTo(bx + 12, dy - 40); ctx.quadraticCurveTo(bx + 17, dy - 24, bx + 13, dy - 6);
+  ctx.closePath(); ctx.fill();
+  ell(ctx, bx, dy - 40, 12.4, 4, '#c99a5b');
+  ctx.strokeStyle = '#4a3826'; ctx.lineWidth = 3;
+  for (const hy of [-34, -14]) { ctx.beginPath(); ctx.moveTo(bx - 15, dy + hy); ctx.lineTo(bx + 15, dy + hy); ctx.stroke(); }
+  // coiled rope
+  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 3.4;
+  for (const rad of [11, 7.6, 4.4]) { ctx.beginPath(); ctx.ellipse(x0 + 104, dy - 2, rad, rad * 0.42, 0, 0, 7); ctx.stroke(); }
 }
 export function drawStream(ctx, w) {
   const y = BOT_Y - 50;
@@ -708,6 +844,13 @@ export function drawStream(ctx, w) {
     for (const dx of [-4.4, 0, 4.4]) { ctx.beginPath(); ctx.moveTo(x + 3 + dx, y - 53); ctx.lineTo(x + 3 + dx, y - 35); ctx.stroke(); }
     ctx.fillStyle = '#5b3a1f'; ctx.fillRect(x - 3, y - 56, 12.4, 3.4); ctx.fillRect(x - 3, y - 34.6, 12.4, 3.4);
   }
+  // valley life: dock on the right bank, snow geese on the water,
+  // frost mill wheel turning at the left edge beside the gauge post
+  drawDock(ctx, y);
+  drawSnowGoose(ctx, 1072, y + 38, 0.86);
+  drawSnowGoose(ctx, 1024, y + 46, 0.58);
+  drawSnowGoose(ctx, 1226, y + 2, 0.82, true);
+  drawMillWheel(ctx, 108, y - 16, 47);
   // frost gauge, left: glass tube, ticks, bulb
   const gx = 34, gy = y - 118;
   shadow(ctx, gx + 2, gy + 118, 17, 5, 0.22);

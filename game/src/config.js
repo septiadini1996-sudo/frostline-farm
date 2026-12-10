@@ -1,11 +1,13 @@
-// FROSTLINE constants (v3.3): canvas, terraces, 80 crops in 10 families,
+// FROSTLINE constants (v3.5): canvas, wide edge-to-edge terraces, 80 crops
 // 6 growth stages (480 drawings), 48 recipes on 6 shelves, tools, palette.
 // Every count printed on screen is derived from these tables, so the
 // dossier arithmetic always multiplies out: 80 x 6 = 480.
 export const W = 1280, H = 800;
 export const TOP_H = 46, BANNER_H = 40, BOT_Y = 664, FOOT_Y = 766;
 export const ROWS = 6, COLS = 8;
-export const TERRACE = { x: 56, y: 268, w: 848, rowH: 56, gap: 5 };
+// The field runs nearly edge to edge: six terraces stretch 1008px wide,
+// leaving a slim valley bank for the cart, well, haystack and hives.
+export const TERRACE = { x: 40, y: 268, w: 1008, rowH: 56, gap: 5 };
 export const STAGES = ['Seed', 'Sprout', 'Leafy', 'Flowering', 'Ripe', 'Gone to seed'];
 
 // [id, name, leaf, fruit, kind, hardiness] — stats derive from position

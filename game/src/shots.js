@@ -46,12 +46,12 @@ export function stageCover() {
   Object.assign(w.goods, { 'berry-jam': 2, 'wheat-loaf': 1 });
   w.decision = computeDecision(w);
   w.callouts = [
-    { x: 300, y: 398, text: 'Ripe' },
-    { x: 712, y: 398, text: 'Tonight the frost reaches Terrace 2' },
-    { x: 128, y: 446, text: '+1 Strawberry' },
-    { x: 238, y: 642, text: 'Freshly ploughed' },
-    { x: 520, y: 642, text: 'Plough turns the next furrow' },
-    { x: 756, y: 642, text: 'Sown · growing · ripe' },
+    { x: 352, y: 398, text: 'Ripe' },
+    { x: 760, y: 398, text: 'Tonight the frost reaches Terrace 2' },
+    { x: 142, y: 446, text: '+1 Strawberry' },
+    { x: 310, y: 642, text: 'Freshly ploughed' },
+    { x: 642, y: 642, text: 'Plough turns the next furrow' },
+    { x: 922, y: 642, text: 'Sown · growing · ripe' },
   ];
   return w;
 }
@@ -77,9 +77,9 @@ export function stageStorm() {
   Object.assign(w.basket, { barley: 11, wheat: 8, carrot: 7, cabbage: 5, potato: 5, pumpkin: 3 });
   w.decision = null;
   w.callouts = [
-    { x: 430, y: 452, text: 'Tonight the frost reaches Terrace 4' },
-    { x: 430, y: 560, text: 'Saffron pays double at Lantern Fair' },
-    { x: 640, y: 640, text: 'Marta · market cart' },
+    { x: 505, y: 452, text: 'Tonight the frost reaches Terrace 4' },
+    { x: 505, y: 560, text: 'Saffron pays double at Lantern Fair' },
+    { x: 1164, y: 640, text: 'Marta · market cart' },
   ];
   return w;
 }

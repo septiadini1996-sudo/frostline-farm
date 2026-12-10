@@ -20,7 +20,9 @@ frost one night, or let the frost mulch the crop into +25% yield.
 - 80 crops in 10 families x 8 kinds, 6 growth stages each (480 growth drawings)
 - 48 kitchen recipes on 6 shelves: dried, flours & spices, teas & wines, pickles & sauces, sweets, crafts
 - 92 upgrades in 7 branches, 144 village orders, 123 medals, and 13 crafts x 5 ranks = 65 craft ranks
-- 3 animals (goats, hens, ducks), 10 neighbour farms on the village board
+- Wide edge-to-edge terraces over a meltwater valley: frost mill wheel
+  turning beside the frost gauge, snow geese, a dock, market cart, well
+- 4 animals (goats, hens, ducks, snow geese), 10 neighbour farms on the board
 - Day/season/year calendar, weather forecast, energy, seed pouch, harvest basket
 - Season ledger with itemised sales and a village board; a full almanac
 
