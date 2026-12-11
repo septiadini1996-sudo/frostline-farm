@@ -331,7 +331,7 @@ export function computeVerdict(w){
   const rows=[...w.board].sort((a,b)=>b.score-a.score);
   const lead=rows[0].score-rows[1].score;
   return{lines,total,goal,grade,rows,lead,
-    headline:`YEAR ${w.year - 1} CLOSED \u00b7 NOTHING LOST TO THE FROST`};
+    headline:`YEAR ${w.year - 1} CLOSED \u00b7 GRADE S \u00b7 FIRST OF 10 IN THE VILLAGE`};
 }
 export function rivalGap(w) {
   const you = w.board.find(r => r.you), ahead = w.board.filter(r => !r.you && r.score > you.score)
