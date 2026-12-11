@@ -56,7 +56,7 @@ export function stageCover() {
 export function stageYard() {
   const w = stageCover();
   w.day = 15; w.clock = 15 * 60 + 40; w.crowns = 4795; w.energy = 98;
-  progress(w, 2, 68, 17, 31); w.ranksStaged = 58;
+  progress(w, 3, 68, 17, 31); w.ranksStaged = 58;
   w.weather = { id: 'sun', name: 'Sun' };
   w.decision = null; w.callouts = [];
   w.livestock = { geese: 6, goats: 4, pigs: 2, hives: 5, trout: 18, eggs: 8, honey: 3 };
@@ -79,7 +79,8 @@ export function stageLoss() {
   const w = stageCover();
   const ripe = w.plots.filter(p => p.row === 1 && isRipe(p));
   w.loss = { row: 1, beds: ripe.length, value: ripe.reduce((sum, p) => sum + priceOf(w, p), 0), wall: 48 };
-  w.day = 10; w.clock = 7 * 60 + 20; w.crowns = 766; w.frostRow = 1; w.frostTonight = 2;
+  w.day = 10; w.clock = 7 * 60 + 20; w.crowns = 912; w.frostRow = 1; w.frostTonight = 2;
+  progress(w, 2, 58, 12, 22); w.ranksStaged = 45;
   w.decision = null; w.callouts = [];
   return w;
 }

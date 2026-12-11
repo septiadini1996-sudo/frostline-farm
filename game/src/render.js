@@ -519,15 +519,15 @@ export function drawTerraces(ctx, w) {
         ell(ctx, rect.x + rect.w * 0.34, rect.y + rect.h - 11.4, 12, 2, 'rgba(255,255,255,.55)');
       }
       if (frozen) {
-        const fg = grad(ctx, rect.x, rect.y, rect.x, rect.y + rect.h, [[0,'rgba(242,248,255,.52)'],[0.55,'rgba(169,211,240,.40)']]);
-        fg.addColorStop(1, 'rgba(110,159,196,.34)');
+        const fg = grad(ctx, rect.x, rect.y, rect.x, rect.y + rect.h, [[0,'rgba(250,253,255,.72)'],[0.55,'rgba(190,224,248,.58)']]);
+        fg.addColorStop(1, 'rgba(130,180,222,.50)');
         ctx.fillStyle = fg; rr(ctx, rect.x + 3, rect.y + 4, rect.w - 6, rect.h - 8, 7); ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5;
         rr(ctx, rect.x + 3, rect.y + 4, rect.w - 6, rect.h - 8, 7); ctx.stroke();
         for (let i = 0; i < 9; i++) {
           const sx = rect.x + 10 + hash(seed, i + 760) * (rect.w - 20);
           const sy = rect.y + 8 + hash(seed, i + 780) * (rect.h - 16);
-          circ(ctx, Math.round(sx), Math.round(sy), 1.4 + hash(seed, i + 800) * 1.6, PAL.sparkle);
+          circ(ctx, Math.round(sx), Math.round(sy), 1.8 + hash(seed, i + 800) * 2.0, PAL.sparkle);
         }
         for (let i = 0; i < 6; i++) {
           const ix = rect.x + 12 + i * (rect.w - 24) / 5 + hash(seed, i + 820) * 6;
@@ -545,7 +545,7 @@ export function drawTerraces(ctx, w) {
         }
       }
     }
-    if (threatened) {
+    if (threatened && !w.loss) {
       ctx.strokeStyle = 'rgba(169,211,240,.55)'; ctx.lineWidth = 8;
       rr(ctx, TERRACE.x - 4, y + 1, TERRACE.w + 8, TERRACE.rowH + 2, 9); ctx.stroke();
       ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3;
@@ -557,6 +557,16 @@ export function drawTerraces(ctx, w) {
       ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px "Trebuchet MS",Verdana,sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('FROST LINE', TERRACE.x + 98, y + 4);
+      ctx.textAlign = 'left';
+    }
+    if (w.loss && r === w.loss.row) {
+      ctx.fillStyle = PAL.frostShadow;
+      rr(ctx, TERRACE.x + 42, y + TERRACE.rowH - 12, 112, 20, 6); ctx.fill();
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
+      rr(ctx, TERRACE.x + 42, y + TERRACE.rowH - 12, 112, 20, 6); ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px "Trebuchet MS",Verdana,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FROST LINE', TERRACE.x + 98, y + TERRACE.rowH + 3);
       ctx.textAlign = 'left';
     }
     shadow(ctx, TERRACE.x + 18, y + 38, 14, 4, 0.25);

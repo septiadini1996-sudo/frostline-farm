@@ -98,62 +98,42 @@ export function drawTopBar(ctx, w) {
   ctx.fillText(`Ranks ${ranksEarned(w)} of ${RANKS_TOTAL}`, 46, 62);
 }
 export function drawStakesBanner(ctx, w) {
-  const y = TOP_H;
-  const bg = grad(ctx, 0, y, 0, y + BANNER_H, [[0,'#fffaf0'],[1,'#f2e2c0']]);
-  ctx.fillStyle = bg; ctx.fillRect(0, y, W, BANNER_H);
-  ctx.fillStyle = 'rgba(201,164,92,.5)'; ctx.fillRect(0, y + BANNER_H - 2.4, W, 2.4);
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `italic bold 24px ${SERIF}`; ctx.textAlign = 'center';
-  const text = 'The frost takes one terrace every night. Plant high for the sun, harvest before the white line.';
-  ctx.fillText(text, W / 2, y + 29); ctx.strokeStyle = PAL.red; ctx.lineWidth = 2.6;
-  for (const sx of [70, W - 130]) {
-    ctx.beginPath(); for (let i = 0; i <= 24; i++) {
-      const px = sx + i * 2.6, py = y + 20 + Math.sin(i / 3.4) * 5; i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-  }
-  ctx.textAlign = 'left'; const d = w.decision || computeDecision(w);
+  const bg = grad(ctx, 0, TOP_H, 0, TOP_H + BANNER_H, [[0,'#f7e7c2'],[1,'#f3e3bc']]);
+  ctx.fillStyle = bg; ctx.fillRect(0, TOP_H, W, BANNER_H);
+  const d = w.decision || computeDecision(w);
   if (w.loss) giantBanner(ctx, `FROST TOOK TERRACE ${w.loss.row + 1}`,
     `${w.loss.beds} RIPE BEDS LOST · ${num(w.loss.value)}`,
-    `A stone wall would have cost ${w.loss.wall} · wall the high rows first`, 292, 118, 696);
+    `A stone wall would have cost ${w.loss.wall} · wall the high rows first`, 292, 84, 696);
   else if (d) {
     const [pick, wall, mulch] = d.options; giantBanner(ctx, `FROST TAKES TERRACE ${d.row + 1} TONIGHT`,
       `WALL IT FOR ${-wall.value} OR PICK GREEN FOR ${pick.value}`,
-      `Z pick green · X stone wall · C ${mulch.detail}`, 292, 118, 696);
+      `Z pick green · X stone wall · C ${mulch.detail}`, 292, 84, 696);
   }
-  rivalBoard(ctx, w, 14, 118);
+  rivalBoard(ctx, w, 14, 84);
 }
 export function drawDecisionPanel(ctx, w) {
-  if (w.loss) {
-    const x = 916, y = 286, pw = 348, ph = 268; paper(ctx, x, y, pw, ph, 14);
-    ctx.fillStyle = PAL.red; ctx.font = `bold 23px ${SERIF}`; ctx.fillText('Morning after the frost', x + 20, y + 38);
-    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SANS}`;
-    ctx.fillText(`Terrace ${w.loss.row + 1} froze white-blue`, x + 20, y + 82);
-    ctx.fillText(`${w.loss.beds} ripe beds lost · ${num(w.loss.value)} crowns`, x + 20, y + 116);
-    ctx.fillStyle = PAL.profit; ctx.fillText(`Stone wall: ${w.loss.wall} crowns`, x + 20, y + 154);
-    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 16px ${SANS}`; ctx.fillText('Next frost: wall first,', x + 20, y + 196);
-    ctx.fillText('or pick green before dark.', x + 20, y + 220); return;
-  }
+  if (w.loss) return;
   const d = w.decision || computeDecision(w); if (!d) return;
-  const x = 916, y = 286, pw = 348, ph = 268; paper(ctx, x, y, pw, ph, 14);
-  ctx.textAlign = 'left'; ctx.fillStyle = PAL.red; ctx.font = `bold 22px ${SERIF}`;
-  ctx.fillText(`Terrace ${d.row + 1} freezes tonight`, x + 20, y + 34);
+  const x = 1024, y = 296, pw = 244, ph = 204; paper(ctx, x, y, pw, ph, 12);
+  ctx.textAlign = 'left'; ctx.fillStyle = PAL.red; ctx.font = `bold 16px ${SERIF}`;
+  ctx.fillText(`Terrace ${d.row + 1} freezes tonight`, x + 14, y + 26);
   const names = ['sun', 'cloud', 'rain', 'storm', 'snow']; for (let i = 0; i < 7; i++) {
-    const fx = x + 34 + i * 44; weatherIcon(ctx, names[w.forecast[i] % 5], fx, y + 60);
-    const fg2 = grad(ctx, fx, y + 82, fx, y + 108, [[0,i === 0 ? '#d8eefb' : '#e4ecdd'],[1,i === 0 ? '#a8cfe8' : '#c4d6bc']]);
-    ctx.fillStyle = fg2; rr(ctx, fx - 17, y + 82, 34, 26, 4); ctx.fill();
-    ctx.fillStyle = i === 0 ? '#ffffff' : '#eef4e6'; rr(ctx, fx - 17, y + 82, 34, 7 + i * 2.4, 4); ctx.fill();
-    if (i === 0) { ctx.fillStyle = PAL.red; rr(ctx, fx - 17, y + 102, 34, 6, 3); ctx.fill(); }
+    const fx = x + 24 + i * 30; weatherIcon(ctx, names[w.forecast[i] % 5], fx, y + 46);
+    const fg2 = grad(ctx, fx, y + 62, fx, y + 82, [[0,i === 0 ? '#d8eefb' : '#e4ecdd'],[1,i === 0 ? '#a8cfe8' : '#c4d6bc']]);
+    ctx.fillStyle = fg2; rr(ctx, fx - 12, y + 62, 24, 20, 4); ctx.fill();
+    ctx.fillStyle = i === 0 ? '#ffffff' : '#eef4e6'; rr(ctx, fx - 12, y + 62, 24, 6 + i * 1.8, 4); ctx.fill();
+    if (i === 0) { ctx.fillStyle = PAL.red; rr(ctx, fx - 12, y + 77, 24, 5, 3); ctx.fill(); }
   }
-  let oy = y + 140; for (const opt of d.options) {
-    const kg = grad(ctx, x + 18, oy - 22, x + 18, oy + 8, [[0,'#6b4426'],[1,'#3c2513']]);
-    ctx.fillStyle = kg; rr(ctx, x + 18, oy - 22, 30, 30, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,230,190,.4)'; ctx.lineWidth = 1.4; rr(ctx, x + 18, oy - 22, 30, 30, 7); ctx.stroke();
-    ctx.fillStyle = PAL.cream; ctx.font = `bold 18px ${SANS}`; ctx.textAlign = 'center';
-    ctx.fillText(opt.key, x + 33, oy);
-    ctx.textAlign = 'left'; ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SANS}`;
-    ctx.fillText(opt.label, x + 60, oy - 2);
-    ctx.fillStyle = opt.key === 'C' ? PAL.red : PAL.profit; ctx.font = `bold 16px ${SANS}`;
-    ctx.fillText(opt.detail, x + 60, oy + 19); oy += 48;
+  let oy = y + 108; for (const opt of d.options) {
+    const kg = grad(ctx, x + 13, oy - 16, x + 13, oy + 6, [[0,'#6b4426'],[1,'#3c2513']]);
+    ctx.fillStyle = kg; rr(ctx, x + 13, oy - 16, 22, 22, 6); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,230,190,.4)'; ctx.lineWidth = 1.2; rr(ctx, x + 13, oy - 16, 22, 22, 6); ctx.stroke();
+    ctx.fillStyle = PAL.cream; ctx.font = `bold 14px ${SANS}`; ctx.textAlign = 'center';
+    ctx.fillText(opt.key, x + 24, oy);
+    ctx.textAlign = 'left'; ctx.fillStyle = PAL.inkBrown; fit(ctx, opt.label, pw - 52, 14, SANS);
+    ctx.fillText(opt.label, x + 44, oy - 1);
+    ctx.fillStyle = opt.key === 'C' ? PAL.red : PAL.profit; fit(ctx, opt.detail, pw - 52, 12.5, SANS);
+    ctx.fillText(opt.detail, x + 44, oy + 14); oy += 36;
   }
 }
 function slot(ctx, x, y, s, selected) {
@@ -296,8 +276,8 @@ function yardFence(ctx, x, y, wdt) {
 }
 export function drawYard(ctx, w) {
   const d = computeYardDecision(w); const L = w.livestock;
-  const sky = grad(ctx, 0, TOP_H + BANNER_H, 0, 400, [[0,'#f7e8c4'],[1,'#f2dcb0']]);
-  ctx.fillStyle = sky; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
+  const sky = grad(ctx, 0, TOP_H, 0, 400, [[0,'#f7e8c4'],[1,'#f2dcb0']]);
+  ctx.fillStyle = sky; ctx.fillRect(0, TOP_H, W, BOT_Y - TOP_H);
   ctx.fillStyle = '#8fbf6a'; ctx.beginPath(); ctx.moveTo(0, 330);
   for (let x = 0; x <= W; x += 80) ctx.quadraticCurveTo(x + 40, 296 + (x / 80 % 2) * 18, x + 80, 330);
   ctx.lineTo(W, 380); ctx.lineTo(0, 380); ctx.closePath(); ctx.fill();
@@ -352,37 +332,35 @@ export function drawYard(ctx, w) {
   for (const dx of [1036, 1096]) ctx.fillStyle = '#8a6a44', ctx.fillRect(dx, 588, 9, 34);
   ell(ctx, 1164, 590, 22, 8, '#c9d8dc', -0.5); ctx.fillStyle = '#9ab8bc'; ctx.beginPath();
   ctx.moveTo(1144, 596); ctx.lineTo(1128, 584); ctx.lineTo(1132, 602); ctx.closePath(); ctx.fill();
-  circ(ctx, 1178, 586, 2.6, '#3a4a4a'); pill(ctx, 386, 372, `Geese · ${L.eggs} eggs in the basket`);
+  circ(ctx, 1178, 586, 2.6, '#3a4a4a'); pill(ctx, 438, 372, `Geese · ${L.eggs} eggs in the basket`);
   pill(ctx, 386, 404, 'Marta · goose keeper'); pill(ctx, 700, 372, 'Bees · honey on sunny days');
   pill(ctx, 700, 528, 'Pigs · clear spoiled rows · sold at the fair');
-  pill(ctx, 934, 424, `Goats · browse the steep bank · milk daily`); pill(ctx, 1136, 528, `Trout · ${L.trout} fattening in the pond`);
-  paper(ctx, 916, 286, 348, 196, 14);
-  ctx.fillStyle = PAL.red; ctx.font = `bold 21px ${SERIF}`; ctx.textAlign = 'left';
-  ctx.fillText(`${d.eggs} eggs in the larder`, 936, 318); ctx.fillStyle = '#7a5a38'; ctx.font = `bold 15px ${SANS}`;
-  ctx.fillText('Row 1 of 2 · Up and Down choose', 936, 342); let oy = 374;
+  pill(ctx, 920, 500, `Goats · browse the steep bank · milk daily`); pill(ctx, 1136, 528, `Trout · ${L.trout} fattening in the pond`);
+  paper(ctx, 1024, 300, 244, 140, 12);
+  ctx.fillStyle = PAL.red; ctx.font = `bold 16px ${SERIF}`; ctx.textAlign = 'left';
+  ctx.fillText(`${d.eggs} eggs in the larder`, 1038, 326); let oy = 354;
   for (const opt of d.options) {
-    ctx.fillStyle = '#4a2c17'; rr(ctx, 936, oy - 21, 30, 30, 7); ctx.fill();
-    ctx.fillStyle = PAL.cream; ctx.font = `bold 17px ${SANS}`; ctx.textAlign = 'center';
-    ctx.fillText(opt.key, 951, oy); ctx.textAlign = 'left'; ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 18px ${SANS}`;
-    ctx.fillText(opt.label, 978, oy - 2); ctx.fillStyle = '#4a7a3a'; ctx.font = `bold 16px ${SANS}`;
-    ctx.fillText(opt.detail, 978, oy + 19); oy += 50;
+    ctx.fillStyle = '#4a2c17'; rr(ctx, 1038, oy - 16, 22, 22, 6); ctx.fill();
+    ctx.fillStyle = PAL.cream; ctx.font = `bold 14px ${SANS}`; ctx.textAlign = 'center';
+    ctx.fillText(opt.key, 1049, oy); ctx.textAlign = 'left'; ctx.fillStyle = PAL.inkBrown;
+    fit(ctx, opt.label, 192, 14, SANS); ctx.fillText(opt.label, 1068, oy - 1);
+    ctx.fillStyle = '#4a7a3a'; fit(ctx, opt.detail, 192, 12.5, SANS);
+    ctx.fillText(opt.detail, 1068, oy + 14); oy += 38;
   }
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 15.5px ${SANS}`; ctx.fillText(d.honeyLine, 936, 468);
-  paper(ctx, 14, 278, 272, 104, 12); ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 17px ${SERIF}`;
-  ctx.fillText('Yard inventory', 30, 304); ctx.font = `bold 15.5px ${SANS}`;
-  ctx.fillText(`Geese ${L.geese} · Goats ${L.goats} · Pigs ${L.pigs}`, 30, 330);
-  ctx.fillText(`Hives ${L.hives} · Trout ${L.trout} · Eggs ${L.eggs}`, 30, 354);
-  ctx.fillStyle = PAL.profit; ctx.fillText(`Honey ${L.honey} jars · milk daily`, 30, 378);
+  paper(ctx, 14, 262, 272, 104, 12); ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 17px ${SERIF}`;
+  ctx.fillText('Yard inventory', 30, 288); ctx.font = `bold 15.5px ${SANS}`;
+  ctx.fillText(`Geese ${L.geese} · Goats ${L.goats} · Pigs ${L.pigs}`, 30, 314);
+  ctx.fillText(`Hives ${L.hives} · Trout ${L.trout} · Eggs ${L.eggs}`, 30, 338);
+  ctx.fillStyle = PAL.profit; ctx.fillText(`Honey ${L.honey} jars · milk daily`, 30, 362);
   giantBanner(ctx, `${d.eggs} GOOSE EGGS ${num(d.now)} NOW`,
     `OR SALTED ${num(d.later)} IN ${d.nights} NIGHTS`,
-    `Z sell fresh · X salt-cure · ${d.honeyLine}`, 292, 118, 696); rivalBoard(ctx, w, 14, 118);
-  headlineBanner(ctx, d.headline);
+    `Z sell fresh · X salt-cure · ${d.honeyLine}`, 292, 84, 696); rivalBoard(ctx, w, 14, 84);
 }
 function fairFigure(ctx, x, y, s, coat, hat) {
   ell(ctx, x, y + 2, 30 * s, 7 * s, 'rgba(20,12,30,.35)');
   ctx.fillStyle = coat; rr(ctx, x - 17 * s, y - 74 * s, 34 * s, 76 * s, 13 * s); ctx.fill();
   ctx.strokeStyle = PAL.outline; ctx.lineWidth = 1.5; rr(ctx, x - 17 * s, y - 74 * s, 34 * s, 76 * s, 13 * s); ctx.stroke();
-  circ(ctx, x, y - 92 * s, 16 * s, '#f2c9a0');
+  circ(ctx, x, y - 92 * s, 16 * s, '#f7c489'); ell(ctx, x + 7 * s, y - 86 * s, 7 * s, 5 * s, 'rgba(255,150,70,.45)');
   ell(ctx, x, y - 104 * s, 25 * s, 7 * s, hat); ell(ctx, x, y - 110 * s, 13 * s, 8 * s, hat);
   circ(ctx, x - 5 * s, y - 92 * s, 2 * s, PAL.outline); circ(ctx, x + 6 * s, y - 92 * s, 2 * s, PAL.outline);
 }
@@ -419,8 +397,12 @@ function fairPrice(ctx, x, y, text, hot) {
 }
 export function drawFair(ctx, w) {
   const f = computeFair(w);
-  const sky = grad(ctx, 0, TOP_H + BANNER_H, 0, 470, [[0,'#2c2a52'],[0.55,'#6a4470'],[1,'#e08a4e']]);
-  ctx.fillStyle = sky; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
+  const sky = grad(ctx, 0, TOP_H, 0, 470, [[0,'#0d1738'],[0.5,'#1d2c58'],[0.82,'#4a3560'],[1,'#8a5548']]);
+  ctx.fillStyle = sky; ctx.fillRect(0, TOP_H, W, BOT_Y - TOP_H);
+  for (let i = 0; i < 90; i++) {
+    const sx = (i * 137 + 41) % W, sy = TOP_H + 8 + (i * 53) % 190;
+    circ(ctx, sx, sy, i % 5 ? 1.3 : 2.1, i % 3 ? 'rgba(255,246,220,.75)' : 'rgba(190,215,255,.9)');
+  }
   circ(ctx, 1172, 132, 26, '#f7ecd2'); circ(ctx, 1160, 124, 22, '#3a3464');
   ctx.fillStyle = '#33264a';
   for (const [hx, hw, hh] of [[-20, 210, 120], [180, 170, 92], [880, 190, 104], [1050, 260, 132]]) {
@@ -434,8 +416,8 @@ export function drawFair(ctx, w) {
     ctx.strokeStyle = '#f4e9d3'; ctx.lineWidth = 3; rr(ctx, 318, 262, 132, 66, 8); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(318, 262); ctx.lineTo(384, 228); ctx.lineTo(450, 262); ctx.closePath();
     ctx.fillStyle = 'rgba(210,240,245,.8)'; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#f4e9d3'; ctx.font = `bold 15px ${SANS}`; ctx.textAlign = 'center';
-    ctx.fillText('GLASSHOUSE', 384, 252); ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(255,190,90,.85)';
+    for (let i = 0; i < 4; i++) ctx.fillRect(332 + i * 30, 282, 18, 24);
   }
   for (let i = 0; i < 18; i++) { ctx.fillStyle = ['#a3967f', '#9a8d7d', '#b0a28a'][i % 3]; rr(ctx, 820 + i * 25, 632 - (i % 2) * 12, 23, 13, 3); ctx.fill(); }
   fairStall(ctx, 36, 272, '#c95a7a', 'MARTA VANE');
@@ -469,7 +451,7 @@ export function drawFair(ctx, w) {
   fairPrice(ctx, 448, 478, `Strawberry jam x${f.jam} · ${f.jamPrice}`, false);
   fairPrice(ctx, 722, 478, `Saffron x${f.vials} · ${f.vialPrice} x2`, true);
   fairPrice(ctx, 584, 478, `Soup x${f.soup} · ${f.soupPrice}`, false);
-  for (const [y0, sag, n] of [[150, 64, 13], [208, 52, 11]]) {
+  for (const [y0, sag, n] of [[252, 34, 13], [288, 28, 11]]) {
     ctx.strokeStyle = 'rgba(20,12,30,.65)'; ctx.lineWidth = 2.4; ctx.beginPath();
     for (let i = 0; i <= 40; i++) { const px = i * W / 40, py = y0 + Math.sin(i / 40 * Math.PI) * sag; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
     ctx.stroke(); for (let i = 0; i < n; i++) {
@@ -485,18 +467,32 @@ export function drawFair(ctx, w) {
   const crowd = [[430, 648, 1.12, '#6a4a7a'], [512, 660, 1.24, '#3f7a35'], [600, 652, 1.16, '#c8432b'],
     [688, 662, 1.28, '#3a5a8a'], [768, 648, 1.1, '#e08a4e'], [196, 646, 1.08, '#7a5a38'], [272, 656, 1.14, '#4d9a94']];
   for (const [bx, by, bs, coat] of crowd) fairFigure(ctx, bx, by, bs, coat, '#3b2a1e');
-  pill(ctx, 584, 612, 'The crowd is at our stall'); paper(ctx, 14, 118, 272, 168, 14);
-  ctx.fillStyle = PAL.red; ctx.font = `bold 20px ${SERIF}`; ctx.fillText('Tonight only · price is yours', 34, 150);
-  let oy = 186; for (const opt of f.options) {
-    ctx.fillStyle = '#4a2c17'; rr(ctx, 34, oy - 21, 30, 30, 7); ctx.fill();
-    ctx.fillStyle = PAL.cream; ctx.font = `bold 17px ${SANS}`; ctx.textAlign = 'center';
-    ctx.fillText(opt.key, 49, oy); ctx.textAlign = 'left';
-    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 16.5px ${SANS}`; ctx.fillText(opt.label.split(' · ')[0], 76, oy - 2);
-    ctx.fillStyle = PAL.profit; ctx.font = `bold 15.5px ${SANS}`; ctx.fillText(opt.detail, 76, oy + 19);
-    oy += 48;
+  for (const [cx, sign] of [[172, 'MARTA VANE'], [584, 'FROSTLINE · OURS'], [976, 'BERG SISTERS'], [1187, 'HENRIK MOSS']]) {
+    ctx.fillStyle = '#f4e9d3'; rr(ctx, cx - 92, 258, 184, 30, 8); ctx.fill();
+    ctx.strokeStyle = PAL.panelEdge; ctx.lineWidth = 2; rr(ctx, cx - 92, 258, 184, 30, 8); ctx.stroke();
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 17px ${SANS}`; ctx.textAlign = 'center';
+    ctx.fillText(sign, cx, 279); ctx.textAlign = 'left';
+  }
+  for (const [gx, gy, gr] of [[172, 430, 190], [584, 420, 320], [976, 430, 180], [1187, 430, 130], [584, 620, 300]]) {
+    const warm = ctx.createRadialGradient(gx, gy, 8, gx, gy, gr);
+    warm.addColorStop(0, 'rgba(255,166,66,.30)'); warm.addColorStop(1, 'rgba(255,166,66,0)');
+    ctx.fillStyle = warm; circ(ctx, gx, gy, gr, warm);
+  }
+  pill(ctx, 584, 612, 'The crowd is at our stall');
+  paper(ctx, 14, 84, 196, 124, 12);
+  ctx.fillStyle = PAL.red; fit(ctx, 'Tonight only · price is yours', 172, 15, SERIF);
+  ctx.fillText('Tonight only · price is yours', 26, 110);
+  let oy = 138; for (const opt of f.options) {
+    ctx.fillStyle = '#4a2c17'; rr(ctx, 26, oy - 16, 22, 22, 6); ctx.fill();
+    ctx.fillStyle = PAL.cream; ctx.font = `bold 14px ${SANS}`; ctx.textAlign = 'center';
+    ctx.fillText(opt.key, 37, oy); ctx.textAlign = 'left';
+    ctx.fillStyle = PAL.inkBrown; fit(ctx, opt.label.split(' · ')[0], 140, 13.5, SANS);
+    ctx.fillText(opt.label.split(' · ')[0], 56, oy - 1);
+    ctx.fillStyle = PAL.profit; fit(ctx, opt.detail, 140, 12.5, SANS); ctx.fillText(opt.detail, 56, oy + 14);
+    oy += 38;
   }
   giantBanner(ctx, `MARTA CUTS JAM TO ${f.martaJam}`,
     `MATCH HER AT ${f.martaJam - 4} OR HOLD ${f.jamPrice}?`,
-    `Z match: ${num(f.drop)} tonight · X hold: ${num(f.hold)} · saffron x${f.vials} pays double`, 292, 118, 696);
-  rivalBoard(ctx, w, 994, 118); headlineBanner(ctx, f.headline);
+    `Z match: ${num(f.drop)} tonight · X hold: ${num(f.hold)} · saffron x${f.vials} pays double`, 292, 84, 696);
+  rivalBoard(ctx, w, 994, 84);
 }
