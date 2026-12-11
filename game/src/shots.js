@@ -63,42 +63,6 @@ export function stageYard() {
   w.tool = 'basket'; w.selCrop = 'berry';
   return w;
 }
-export function stageLedger() {
-  const w = stageCover();
-  w.day = 28; w.crowns = 2412; w.energy = 84; w.clock = 16 * 60 + 5;
-  w.noHand = true; w.ordersFilled = 17; w.goodsMade = 23; w.ranksStaged = 41;
-  w.medals = Array.from({ length: 51 }, (_, i) => `medal-${i}`);
-  const lines = [
-    { label: 'Orders filled · 17 of 144', amount: 1184 },
-    { label: 'Strawberry jam · 14 jars', amount: 1092 },
-    { label: 'Saffron vials · 9', amount: 1053 },
-    { label: 'Pumpkin soup · 18 bowls', amount: 1244 },
-    { label: 'Barley & wheat · 61 sheaves', amount: 732 },
-    { label: 'Lantern Fair: 14 jars, 9 vials · beat Marta Vane\'s stall by 212', amount: 214 },
-  ];
-  const total = lines.reduce((s, l) => s + l.amount, 0);
-  const board = [
-    { name: 'Marta Vane', role: 'market cart', score: 5818 },
-    { name: 'You · Frostline', role: 'terraces', score: total, you: true },
-    { name: 'Old Tomas', role: 'stone walls', score: 4974 },
-    { name: 'The Berg sisters', role: 'glasshouse', score: 4681 },
-    { name: 'Piotr Lind', role: 'goats & cheese', score: 4402 },
-    { name: 'Ana Ruiz', role: 'saffron beds', score: 4190 },
-    { name: 'Henrik Moss', role: 'orchard', score: 3877 },
-    { name: 'Sister Wren', role: 'herb garden', score: 3540 },
-    { name: 'The miller', role: 'grain loft', score: 3218 },
-    { name: 'The ferryman', role: 'river plots', score: 2906 },
-  ];
-  return {
-    world: w,
-    ledger: {
-      lines, total, rank: 2, board, grade: 'A', goal: 6400, lossAmount: 270,
-      goalNote: 'Grade A · 881 more for S',
-      loss: ['The frost took 9 strawberry beds on Terrace 2 — 270 crowns lost.',
-             'A stone wall would have cost 48. Next season, wall the high rows first.'],
-    },
-  };
-}
 export function stageFair() {
   const w = stageCover();
   w.noHand = true; w.year = 2; w.day = 21; w.clock = 18 * 60 + 40; w.crowns = 12418; w.energy = 72;
@@ -119,4 +83,4 @@ export function stageLoss() {
   w.decision = null; w.callouts = [];
   return w;
 }
-export const SHOTS = { cover: stageCover, frost: stageCover, yard: stageYard, ledger: stageLedger, fair: stageFair, loss: stageLoss };
+export const SHOTS = { cover: stageCover, frost: stageCover, yard: stageYard, fair: stageFair, loss: stageLoss };

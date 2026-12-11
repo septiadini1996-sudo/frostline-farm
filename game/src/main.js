@@ -1,8 +1,8 @@
 import { W, H } from './config.js';
 import { newWorld, computeDecision } from './world.js';
 import { drawSky, drawFarmstead, drawTerraces, drawFarmer, drawStream, drawWeatherFx, pill, drawRightProps } from './render.js';
-import { drawTopBar, drawStakesBanner, drawDecisionPanel, drawBottomBar, drawFooter, drawLedger, drawYard, drawFair } from './panels.js';
-import { SHOTS, stageLedger } from './shots.js';
+import { drawTopBar, drawStakesBanner, drawDecisionPanel, drawBottomBar, drawFooter, drawYard, drawFair } from './panels.js';
+import { SHOTS } from './shots.js';
 import { bindInput } from './input.js';
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
@@ -19,8 +19,7 @@ const shot = params.get('shot');
 const game = { world: newWorld(7), screen: 'play', ledger: null };
 if (shot && SHOTS[shot]) {
   const staged = SHOTS[shot]();
-  if (shot === 'ledger') { game.world = staged.world; game.ledger = staged.ledger; game.screen = 'ledger'; }
-  else { game.world = staged; game.screen = shot === 'yard' ? 'yard' : shot === 'fair' ? 'fair' : 'play'; }
+  game.world = staged; game.screen = shot === 'yard' ? 'yard' : shot === 'fair' ? 'fair' : 'play';
 } else {
   game.world.decision = computeDecision(game.world);
   bindInput(canvas, game);
@@ -39,9 +38,7 @@ function drawPlay(w) {
 function frame() {
   const w = game.world;
   ctx.clearRect(0, 0, W, H);
-  if (game.screen === 'ledger') {
-    drawSky(ctx, w); drawLedger(ctx, w, game.ledger || stageLedger().ledger);
-  } else if (game.screen === 'yard') {
+  if (game.screen === 'yard') {
     drawYard(ctx, w);
   } else if (game.screen === 'fair') {
     drawFair(ctx, w);

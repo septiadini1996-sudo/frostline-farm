@@ -224,65 +224,6 @@ function headlineBanner(ctx, text, seal) {
     ctx.fillText(seal, W - 44, y + 28); ctx.textAlign = 'left';
   }
 }
-function pageBg(ctx) {
-  const pg = grad(ctx, 0, TOP_H + BANNER_H, 0, BOT_Y, [[0,'#f4e8cc'],[1,'#e9d9b4']]);
-  ctx.fillStyle = pg; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
-}
-function clipped(ctx, x, y, w, h, r, fn) {
-  ctx.save(); rr(ctx, x + 3, y + 3, w - 6, h - 6, Math.max(4, r - 3)); ctx.clip();
-  fn(); ctx.restore();
-}
-export function drawLedger(ctx, w, ledger) {
-  pageBg(ctx); const ahead = ledger.board[ledger.rank - 2];
-  headlineBanner(ctx, ahead
-    ? `${ledger.rank}${ledger.rank === 2 ? 'ND' : 'TH'} OF ${ledger.board.length} · ${num(ahead.score - ledger.total)} BEHIND ${ahead.name.toUpperCase()}`
-    : `1ST OF ${ledger.board.length} · ${seasonText(w).toUpperCase()} IS YOURS`, ledger.grade || 'A');
-  paper(ctx, 44, 100, 640, 552, 16); clipped(ctx, 44, 100, 640, 552, 16, () => {
-    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 84px ${SERIF}`; ctx.textAlign = 'left';
-    ctx.fillText(`${ledger.total.toLocaleString('en-US')} cr`, 72, 190);
-    const goal = ledger.goal || 6400, frac = Math.min(1, ledger.total / goal);
-    ctx.fillStyle = '#e2d2ae'; rr(ctx, 76, 206, 520, 14, 7); ctx.fill();
-    const gg = grad(ctx, 76, 0, 596, 0, [[0,'#7fae4c'],[1,'#4a7a3a']]);
-    ctx.fillStyle = gg; rr(ctx, 76, 206, Math.max(16, 520 * frac), 14, 7); ctx.fill();
-    ctx.fillStyle = '#7a5a38'; ctx.font = `bold 17px ${SANS}`;
-    ctx.fillText(`Season goal ${goal.toLocaleString('en-US')} · ${ledger.goalNote || ''}`, 76, 242);
-    let y = 276; ctx.font = `20px ${SANS}`; for (const line of ledger.lines) {
-      ctx.fillStyle = PAL.inkBrown; ctx.font = `${line.label.length > 44 ? 16.5 : 20}px ${SANS}`; ctx.fillText(line.label, 76, y);
-      ctx.fillStyle = '#4a7a3a'; ctx.font = `bold 20px ${SANS}`; ctx.textAlign = 'right';
-      ctx.fillText(`+${line.amount.toLocaleString('en-US')}`, 648, y); ctx.textAlign = 'left';
-      ctx.font = `20px ${SANS}`; y += 28;
-    }
-    ctx.fillStyle = '#fdf3e3'; rr(ctx, 72, y + 4, 584, 62, 10); ctx.fill();
-    ctx.strokeStyle = PAL.red; ctx.lineWidth = 2.2; rr(ctx, 72, y + 4, 584, 62, 10); ctx.stroke();
-    ctx.fillStyle = PAL.red; ctx.font = `bold 17px ${SANS}`; ctx.fillText(ledger.loss[0], 90, y + 31);
-    ctx.fillStyle = PAL.inkBrown; ctx.font = `17px ${SANS}`; ctx.fillText(ledger.loss[1], 90, y + 55);
-    const my = y + 96; ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 21px ${SANS}`;
-    ctx.fillText(`Ranks ${ranksEarned(w)} OF ${RANKS_TOTAL} · Medals ${w.medals.length} OF ${MEDALS.length} · Orders ${w.ordersFilled} OF ${ORDERS.length}`, 76, my);
-    for (let i = 0; i < MEDALS.length; i++)
-      drawMedal(ctx, 88 + (i % 28) * 20.5, my + 24 + Math.floor(i / 28) * 21, i < w.medals.length, 0.58);
-  }); paper(ctx, 712, 100, 524, 336, 16);
-  clipped(ctx, 712, 100, 524, 336, 16, () => {
-    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 24px ${SERIF}`;
-    ctx.fillText(`Village board · you are ${ledger.rank}${ledger.rank === 2 ? 'nd' : 'th'} of ${ledger.board.length}`, 740, 138);
-    let by = 172; ledger.board.forEach((row, i) => {
-      if (row.you) { ctx.fillStyle = '#f2d8a8'; rr(ctx, 728, by - 21, 492, 30, 8); ctx.fill(); }
-      ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 18px ${SANS}`; ctx.fillText(`${i + 1}. ${row.name}`, 740, by);
-      ctx.font = `16px ${SANS}`; ctx.fillStyle = '#7a5a38'; ctx.fillText(row.role, 952, by);
-      ctx.font = `bold 18px ${SANS}`; ctx.fillStyle = row.you ? PAL.red : PAL.inkBrown; ctx.textAlign = 'right';
-      ctx.fillText(row.score.toLocaleString('en-US'), 1204, by); ctx.textAlign = 'left';
-      by += 26.4;
-    });
-  }); paper(ctx, 712, 448, 524, 204, 16);
-  ctx.save(); rr(ctx, 728, 464, 340, 140, 12); ctx.clip();
-  ctx.translate(728, 464); ctx.scale(340 / W, 140 / BOT_Y);
-  drawSky(ctx, w); drawFarmstead(ctx, w); drawTerraces(ctx, w); drawStream(ctx, w);
-  ctx.restore();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.2; rr(ctx, 728, 464, 340, 140, 12); ctx.stroke();
-  ctx.fillStyle = PAL.inkBrown; ctx.font = `italic 19px ${SERIF}`; ctx.fillText('The farm as the', 1084, 500);
-  ctx.fillText('season closed', 1084, 526); ctx.font = `bold 18px ${SANS}`;
-  ctx.fillText('Enter:', 1084, 580); ctx.fillText('next season', 1084, 604);
-  ctx.fillStyle = PAL.red; ctx.font = `bold 15px ${SANS}`; ctx.fillText(`Frost took ${ledger.lossAmount || 270} cr`, 1084, 632);
-}
 function yardGoose(ctx, x, y, s, flip = 1) {
   ell(ctx, x, y, 34 * s, 20 * s, '#fdfaf2'); ell(ctx, x - 6 * s * flip, y - 6 * s, 22 * s, 12 * s, '#efe6d4');
   ctx.strokeStyle = '#fdfaf2'; ctx.lineWidth = 11 * s; ctx.lineCap = 'round';

@@ -1,7 +1,7 @@
 // FROSTLINE engine selftest: frost descent, growth, decision pricing, sales.
 import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, computeYardDecision, applyYardDecision, computeFair, applyFair, rivalGap, isRipe, processRecipe, sellGoods, fillOrder, buyUpgrade, stageOf, ORDERS, MEDALS, UPGRADES, plotState, CRAFTS, RANKS_TOTAL, ranksEarned } from './game/src/world.js';
 import { CROPS, FAMILIES, RECIPES, SHELVES, STAGES } from './game/src/config.js';
-import { stageCover, stageLedger, stageFair } from './game/src/shots.js';
+import { stageCover, stageFair, stageLoss } from './game/src/shots.js';
 let pass = 0, fail = 0;
 const ok = (name, cond) => { cond ? pass++ : (fail++, console.log('FAIL', name)); };
 const w = newWorld(5);
@@ -21,9 +21,8 @@ ok('decision exists', !!d && d.options.length === 3);
 ok('decision priced', d.options[0].value > 0 && d.options[1].value < 0);
 const before = c.crowns; applyDecision(c, 'Z');
 ok('pick green pays', c.crowns > before);
-const { ledger } = stageLedger();
-ok('ledger sums', ledger.lines.reduce((s, l) => s + l.amount, 0) === ledger.total);
-ok('board ranked', ledger.board.every((r, i) => i === 0 || ledger.board[i - 1].score >= r.score) && ledger.board[ledger.rank - 1].you && ledger.board.length === 10);
+const loss = stageLoss();
+ok('loss priced from ripe beds', loss.loss.beds === 6 && loss.loss.value === 305 && loss.frostRow === 1);
 const f = newWorld(9); f.frostTonight = 0;
 plotAt(f, 0, 0).tilled = true; plotAt(f, 0, 0).crop = 'berry'; plotAt(f, 0, 0).age = 5;
 sleep(f);
@@ -34,7 +33,7 @@ ok('576 growth drawings', CROPS.length * STAGES.length === 576 && STAGES.length 
 ok('84 recipes 7 shelves x 12', RECIPES.length === 84 && SHELVES.length === 7 && SHELVES.every(sh => RECIPES.filter(r => r.shelf === sh).length === 12));
 ok('144 upgrades 144 orders 123 medals', UPGRADES.length === 144 && ORDERS.length === 144 && MEDALS.length === 123);
 ok('13 crafts x 9 ranks = 117', CRAFTS.length === 13 && RANKS_TOTAL === 117 && CRAFTS.every(([, , steps]) => steps.length === 9));
-ok('ranks earned counts steps', ranksEarned(stageLedger().world) === 41);
+ok('ranks earned counts steps', ranksEarned(stageCover()) === 41);
 const yd = computeYardDecision(stageCover());
 ok('yard decision priced', yd.eggs === 8 && yd.now === 320 && yd.later === 1440 && yd.options.length === 2);
 const yw = newWorld(8); const yc = yw.crowns;
