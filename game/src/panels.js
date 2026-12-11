@@ -23,13 +23,13 @@ function woodBar(ctx, x, y, w, h) {
 function paper(ctx, x, y, w, h, r = 16) {
   ctx.fillStyle = 'rgba(43,26,16,.26)'; rr(ctx, x + 5, y + 7, w, h, r); ctx.fill();
   const g = ctx.createLinearGradient(x, y, x + w * 0.4, y + h);
-  g.addColorStop(0, '#fffaf0'); g.addColorStop(0.55, PAL.cream); g.addColorStop(1, '#efe0c0');
+  g.addColorStop(0, '#fffaf0'); g.addColorStop(0.55, PAL.cream); g.addColorStop(1, '#efe0c0'); // paper #F4E9D3
   ctx.fillStyle = g; rr(ctx, x, y, w, h, r); ctx.fill();
   ctx.save(); rr(ctx, x, y, w, h, r); ctx.clip();
   for (let i = 0; i < w * h / 2600; i++)
     ell(ctx, x + hash(i, x) * w, y + hash(i, y + 9) * h, 7 + hash(i, 4) * 9, 2.2, i % 2 ? 'rgba(201,164,92,.10)' : 'rgba(255,255,255,.16)');
   ctx.restore();
-  ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 2.4; rr(ctx, x, y, w, h, r); ctx.stroke();
+  ctx.strokeStyle = PAL.panelEdge; ctx.lineWidth = 2.4; rr(ctx, x, y, w, h, r); ctx.stroke();
   ctx.strokeStyle = 'rgba(201,164,92,.45)'; ctx.lineWidth = 1.4; rr(ctx, x + 5, y + 5, w - 10, h - 10, r - 4); ctx.stroke();
 }
 
@@ -47,7 +47,18 @@ function heart(ctx, x, y, s, fill) {
   ctx.bezierCurveTo(x + 7 * s, y - 13 * s, x + 13 * s, y - 4 * s, x, y + 8 * s);
   ctx.fill();
 }
-export const weatherIcon = (ctx, id, x, y, s = 1) => drawWeatherRich(ctx, id, x, y, s);
+// icon grid (v4.0): 24px HUD, 32px tools/toolbar, 48px almanac/seed pouch
+export const ICON = { hud: 24, tool: 32, big: 48 };
+export const weatherIcon = (ctx, id, x, y, s = ICON.hud / 36) =>
+  drawWeatherRich(ctx, id, Math.round(x), Math.round(y), s);
+// count badge: white numerals, dark outline, never under 14px
+function countBadge(ctx, text, x, y) {
+  ctx.font = `bold 14px ${SANS}`; ctx.textAlign = 'right';
+  ctx.strokeStyle = PAL.outline; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+  ctx.strokeText(text, Math.round(x), Math.round(y));
+  ctx.fillStyle = '#FFFFFF'; ctx.fillText(text, Math.round(x), Math.round(y));
+  ctx.textAlign = 'left';
+}
 
 export function drawTopBar(ctx, w) {
   woodBar(ctx, 0, 0, W, TOP_H);
@@ -79,7 +90,7 @@ export function drawTopBar(ctx, w) {
   ctx.fillStyle = 'rgba(255,255,255,.45)';
   rr(ctx, x + 3, 18.4, Math.max(6, 68 * w.energy / 120), 3.6, 2); ctx.fill();
   ctx.fillStyle = PAL.cream; ctx.fillText(String(w.energy), x + 84, 31); x += 128;
-  weatherIcon(ctx, w.weather.id, x + 12, 20, 0.95);
+  weatherIcon(ctx, w.weather.id, x + 12, 20); // 24px HUD grid
   ctx.fillStyle = PAL.cream; ctx.fillText(w.weather.name, x + 34, 31);
   // upgrades + craft ranks, right aligned (the rival's anatomy class)
   ctx.font = `bold 18px ${SANS}`; ctx.textAlign = 'right';
@@ -121,7 +132,7 @@ export function drawDecisionPanel(ctx, w) {
   const names = ['sun', 'cloud', 'rain', 'storm', 'snow'];
   for (let i = 0; i < 7; i++) {
     const fx = x + 34 + i * 44;
-    weatherIcon(ctx, names[w.forecast[i] % 5], fx, y + 60, 0.92);
+    weatherIcon(ctx, names[w.forecast[i] % 5], fx, y + 60); // 24px grid, threat box below
     const fg2 = ctx.createLinearGradient(fx, y + 82, fx, y + 108);
     fg2.addColorStop(0, i === 0 ? '#d8eefb' : '#e4ecdd'); fg2.addColorStop(1, i === 0 ? '#a8cfe8' : '#c4d6bc');
     ctx.fillStyle = fg2; rr(ctx, fx - 17, y + 82, 34, 26, 4); ctx.fill();
@@ -139,7 +150,7 @@ export function drawDecisionPanel(ctx, w) {
     ctx.fillText(opt.key, x + 33, oy);
     ctx.textAlign = 'left'; ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 19px ${SANS}`;
     ctx.fillText(opt.label, x + 60, oy - 2);
-    ctx.fillStyle = opt.key === 'C' ? PAL.red : '#4a7a3a'; ctx.font = `bold 16px ${SANS}`;
+    ctx.fillStyle = opt.key === 'C' ? PAL.red : PAL.profit; ctx.font = `bold 16px ${SANS}`;
     ctx.fillText(opt.detail, x + 60, oy + 19);
     oy += 48;
   }
@@ -155,12 +166,13 @@ function slot(ctx, x, y, s, selected) {
     ctx.beginPath(); ctx.moveTo(x + 5, y + i * s / 4);
     ctx.quadraticCurveTo(x + s / 2, y + i * s / 4 + 2.4, x + s - 5, y + i * s / 4); ctx.stroke();
   }
-  ctx.strokeStyle = selected ? PAL.gold : '#8a6a44'; ctx.lineWidth = selected ? 3.2 : 1.8;
+  ctx.strokeStyle = selected ? PAL.gold : '#8a6a44'; ctx.lineWidth = selected ? 2 : 1.5;
   rr(ctx, x, y, s, s, 9); ctx.stroke();
   ctx.strokeStyle = selected ? 'rgba(255,255,255,.65)' : 'rgba(255,230,190,.28)'; ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.moveTo(x + 8, y + 2.2); ctx.lineTo(x + s - 8, y + 2.2); ctx.stroke();
 }
-const drawToolIcon = (ctx, id, x, y) => drawToolIconRich(ctx, id, x, y, 1.12);
+// toolbar icons on the 32px grid, centred in their slot
+const drawToolIcon = (ctx, id, x, y) => drawToolIconRich(ctx, id, Math.round(x), Math.round(y), ICON.tool / 40);
 
 export function drawBottomBar(ctx, w) {
   woodBar(ctx, 0, BOT_Y, W, FOOT_Y - BOT_Y);
@@ -181,9 +193,8 @@ export function drawBottomBar(ctx, w) {
   seedList.forEach((c, i) => {
     const x = 370 + i * (s + 8);
     slot(ctx, x, y, s, w.selCrop === c.id);
-    drawCrop(ctx, c, 4, x + s / 2, y + s - 8, 0.72);
-    ctx.fillStyle = PAL.cream; ctx.font = `bold 15px ${SANS}`;
-    ctx.fillText(String(w.seeds[c.id]), x + s - 16, y + s - 7);
+    drawCrop(ctx, c, 4, Math.round(x + s / 2), y + s - 6, ICON.big / 48); // 48px grid
+    countBadge(ctx, String(w.seeds[c.id]), x + s - 6, y + s - 6);
   });
   const basketList = [...CROPS].sort((a, b) => w.basket[b.id] - w.basket[a.id]).slice(0, 5);
   ctx.fillStyle = PAL.creamDim; ctx.font = `bold 15px ${SANS}`;
@@ -192,9 +203,8 @@ export function drawBottomBar(ctx, w) {
     const x = 760 + i * (s + 8);
     slot(ctx, x, y, s, false);
     if (w.basket[c.id] > 0) {
-      drawCrop(ctx, c, 4, x + s / 2, y + s - 8, 0.72);
-      ctx.fillStyle = PAL.cream; ctx.font = `bold 15px ${SANS}`;
-      ctx.fillText(String(w.basket[c.id]), x + s - 16, y + s - 7);
+      drawCrop(ctx, c, 4, Math.round(x + s / 2), y + s - 6, ICON.big / 48);
+      countBadge(ctx, String(w.basket[c.id]), x + s - 6, y + s - 6);
     }
   });
   // key hints
@@ -357,7 +367,7 @@ export function drawAlmanac(ctx, w) {
     const cx0 = 812, cy0 = 330, cw = 392, ch = 62;
     ctx.strokeStyle = '#c9b896'; ctx.lineWidth = 1.4;
     for (let i = 0; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(cx0, cy0 - i * ch / 3); ctx.lineTo(cx0 + cw, cy0 - i * ch / 3); ctx.stroke(); }
-    ctx.fillStyle = '#7a5a38'; ctx.font = `bold 12px ${SANS}`; ctx.textAlign = 'right';
+    ctx.fillStyle = '#7a5a38'; ctx.font = `bold 14px ${SANS}`; ctx.textAlign = 'right';
     for (const [d, lab] of [[5, 'Row 5'], [3, 'Row 3'], [1, 'Row 1']]) ctx.fillText(lab, cx0 - 6, cy0 - d / 6 * ch + 4);
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(74,134,184,.5)';
@@ -406,7 +416,7 @@ export function drawAlmanac(ctx, w) {
         ell(ctx, x + 9, y - 17, 6.4, 4.8, r.color);
         ell(ctx, x + 7, y - 19, 2.6, 1.8, 'rgba(255,255,255,.65)', -0.5);
       });
-      ctx.fillStyle = '#6b4a2a'; ctx.font = `bold 13.5px ${SANS}`; ctx.textAlign = 'center';
+      ctx.fillStyle = '#6b4a2a'; ctx.font = `bold 14px ${SANS}`; ctx.textAlign = 'center';
       ctx.fillText(shelf, gx + 50, 644); ctx.textAlign = 'left';
     });
   });
@@ -424,12 +434,12 @@ export function drawAlmanac(ctx, w) {
     ];
     rows.forEach(([icon, threat, tool, counter], i) => {
       const y = 562 + i * 24;
-      weatherIcon(ctx, icon, 862, y - 6, 0.72);
+      weatherIcon(ctx, icon, 862, y - 6); // 24px grid
       ctx.fillStyle = '#f2b8a0'; ctx.font = `bold 16.5px ${SANS}`;
       ctx.fillText(threat, 886, y);
       ctx.fillStyle = PAL.cream; ctx.font = `bold 16px ${SANS}`;
       ctx.fillText('→', 982, y);
-      drawToolIconRich(ctx, tool, 1018, y - 5, 0.72);
+      drawToolIconRich(ctx, tool, 1018, y - 5, ICON.tool / 40); // 32px grid
       ctx.font = `bold 16px ${SANS}`;
       ctx.fillText(counter, 1042, y);
     });

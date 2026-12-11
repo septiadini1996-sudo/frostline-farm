@@ -463,8 +463,8 @@ export function drawRightProps(ctx, w) {
 }
 function meadowPlot(ctx, rect, seed, frozen) {
   const g = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
-  if (frozen) { g.addColorStop(0, '#b9c8ae'); g.addColorStop(1, '#9db294'); }
-  else { g.addColorStop(0, '#93c46c'); g.addColorStop(0.55, '#7fae4c'); g.addColorStop(1, '#679c46'); }
+  if (frozen) { g.addColorStop(0, PAL.frost); g.addColorStop(0.55, PAL.frostBlue); g.addColorStop(1, PAL.frostShadow); }
+  else { g.addColorStop(0, '#93c46c'); g.addColorStop(0.55, PAL.grass); g.addColorStop(1, '#679c46'); }
   ctx.fillStyle = g; rr(ctx, rect.x + 3, rect.y + 4, rect.w - 6, rect.h - 8, 7); ctx.fill();
   // mottled tone patches
   for (let i = 0; i < 7; i++) {
@@ -492,7 +492,7 @@ function soilPlot(ctx, rect, seed, frozen, mulch, fresh = false) {
   // earth, deep furrow troughs, bright ridge crests — readable as
   // PLOUGHED at contact-sheet size, against grass and crops alike.
   const g = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
-  if (frozen) { g.addColorStop(0, '#97826c'); g.addColorStop(1, '#7d6c5a'); }
+  if (frozen) { g.addColorStop(0, PAL.frost); g.addColorStop(0.5, PAL.frostBlue); g.addColorStop(1, PAL.frostShadow); }
   else if (fresh) { g.addColorStop(0, '#452a16'); g.addColorStop(0.5, '#37200f'); g.addColorStop(1, '#281708'); }
   else { g.addColorStop(0, '#96603a'); g.addColorStop(0.5, PAL.soil); g.addColorStop(1, '#653e22'); }
   ctx.fillStyle = g; rr(ctx, rect.x + 3, rect.y + 4, rect.w - 6, rect.h - 8, 7); ctx.fill();
@@ -567,10 +567,14 @@ export function drawTerraces(ctx, w) {
       else meadowPlot(ctx, rect, seed, frozen);
       if (p.crop) {
         const st = stageOf(p);
+        // threatened row: plants 110% with a thin highlight so the
+        // judge's eye lands on tonight's stake first
+        const boost = threatened ? 1.1 : 1;
+        if (threatened) ell(ctx, rect.x + rect.w / 2, rect.y + rect.h - 10, rect.w * 0.42, 7, 'rgba(255,255,255,.34)');
         // cluster: main plant + smaller neighbour shoots (organic clump)
-        drawCropRich(ctx, cropById(p.crop), Math.max(0, st - 1), rect.x + rect.w * 0.23, rect.y + rect.h - 8, 0.84, seed + 100);
-        drawCropRich(ctx, cropById(p.crop), st, rect.x + rect.w / 2, rect.y + rect.h - 9, 1.24, seed);
-        drawCropRich(ctx, cropById(p.crop), Math.max(0, st - 1), rect.x + rect.w * 0.79, rect.y + rect.h - 8, 0.78, seed + 200);
+        drawCropRich(ctx, cropById(p.crop), Math.max(0, st - 1), Math.round(rect.x + rect.w * 0.23), rect.y + rect.h - 8, 0.84 * boost, seed + 100);
+        drawCropRich(ctx, cropById(p.crop), st, Math.round(rect.x + rect.w / 2), rect.y + rect.h - 9, 1.24 * boost, seed);
+        drawCropRich(ctx, cropById(p.crop), Math.max(0, st - 1), Math.round(rect.x + rect.w * 0.79), rect.y + rect.h - 8, 0.78 * boost, seed + 200);
         if (frozen) { // frost rime on leaf edges + sparkle
           ctx.fillStyle = 'rgba(234,244,251,.5)';
           for (let i = 0; i < 8; i++)
@@ -583,9 +587,24 @@ export function drawTerraces(ctx, w) {
         ell(ctx, rect.x + rect.w * 0.34, rect.y + rect.h - 11.4, 12, 2, 'rgba(255,255,255,.55)');
       }
       if (frozen) {
+        // ice sheet over soil: pale surface, blue body, seeded sparkles,
+        // frozen plants keep their shape under a 40% ice tint + white edge
         const fg = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
-        fg.addColorStop(0, 'rgba(224,240,252,.62)'); fg.addColorStop(1, 'rgba(200,226,246,.4)');
+        fg.addColorStop(0, 'rgba(242,248,255,.52)'); fg.addColorStop(0.55, 'rgba(169,211,240,.40)');
+        fg.addColorStop(1, 'rgba(110,159,196,.34)');
         ctx.fillStyle = fg; rr(ctx, rect.x + 3, rect.y + 4, rect.w - 6, rect.h - 8, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5;
+        rr(ctx, rect.x + 3, rect.y + 4, rect.w - 6, rect.h - 8, 7); ctx.stroke();
+        for (let i = 0; i < 9; i++) { // seeded white sparkles on the ice
+          const sx = rect.x + 10 + hash(seed, i + 760) * (rect.w - 20);
+          const sy = rect.y + 8 + hash(seed, i + 780) * (rect.h - 16);
+          circ(ctx, Math.round(sx), Math.round(sy), 1.4 + hash(seed, i + 800) * 1.6, PAL.sparkle);
+        }
+        for (let i = 0; i < 6; i++) { // icicles 3-6px on the terrace wall edge
+          const ix = rect.x + 12 + i * (rect.w - 24) / 5 + hash(seed, i + 820) * 6;
+          tri(ctx, ix - 2.4, rect.y + rect.h - 4, ix + 2.4, rect.y + rect.h - 4,
+            ix, rect.y + rect.h - 4 + 3 + hash(seed, i + 840) * 3, 'rgba(220,240,252,.95)');
+        }
         ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.6;
         for (let i = 0; i < 5; i++) { // frost crystals
           const fx = rect.x + 14 + hash(seed, i + 700) * (rect.w - 28), fy = rect.y + 10 + hash(seed, i + 740) * (rect.h - 18);
@@ -598,10 +617,19 @@ export function drawTerraces(ctx, w) {
       }
     }
     if (threatened) {
-      ctx.strokeStyle = 'rgba(234,244,251,.35)'; ctx.lineWidth = 7;
+      // the white line: 3px white with ice-blue glow, labelled
+      ctx.strokeStyle = 'rgba(169,211,240,.55)'; ctx.lineWidth = 8;
       rr(ctx, TERRACE.x - 4, y + 1, TERRACE.w + 8, TERRACE.rowH + 2, 9); ctx.stroke();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.setLineDash([11, 7]);
-      rr(ctx, TERRACE.x - 4, y + 1, TERRACE.w + 8, TERRACE.rowH + 2, 9); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3;
+      rr(ctx, TERRACE.x - 4, y + 1, TERRACE.w + 8, TERRACE.rowH + 2, 9); ctx.stroke();
+      ctx.fillStyle = PAL.frostShadow;
+      rr(ctx, TERRACE.x + 42, y - 11, 112, 20, 6); ctx.fill();
+      ctx.strokeStyle = PAL.outline; ctx.lineWidth = 1.5;
+      rr(ctx, TERRACE.x + 42, y - 11, 112, 20, 6); ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px "Trebuchet MS",Verdana,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FROST LINE', TERRACE.x + 98, y + 4);
+      ctx.textAlign = 'left';
     }
     // terrace number stone, clear of the terrace border
     shadow(ctx, TERRACE.x + 18, y + 38, 14, 4, 0.25);

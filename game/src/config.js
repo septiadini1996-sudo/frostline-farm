@@ -181,11 +181,16 @@ export const WEATHERS = [
   { id: 'rain', name: 'Rain', icon: 'rain' }, { id: 'storm', name: 'Storm', icon: 'storm' },
   { id: 'snow', name: 'Snow', icon: 'snow' },
 ];
+// v4.0 polish palette (Cio spec): paper/ink/soil/grass base, accents
+// rationed — red only threat, green only profit, gold only crowns.
 export const PAL = {
-  barBrown: '#4a2c17', barBrown2: '#5b3a1f', cream: '#f7ecd2', creamDim: '#e8d9b8',
-  inkBrown: '#4a2c17', soil: '#7a4a2a', soilDark: '#5f3820', soilLight: '#96603a',
-  stone: '#9a8d7d', stoneDark: '#7a6e5e', grass: '#7fae4c', grassDark: '#5d8f3e',
+  barBrown: '#4a2c17', barBrown2: '#5b3a1f', cream: '#F4E9D3', creamDim: '#e8d9b8',
+  panelEdge: '#C9A66B', inkBrown: '#3B2A1E', inkSoft: '#7A5C43',
+  soil: '#7A4E2D', soilDark: '#4E3020', soilLight: '#96603a',
+  stone: '#9a8d7d', stoneDark: '#7a6e5e', grass: '#7FB24A', grassDark: '#3F7A35',
   teal: '#4d9a94', tealDeep: '#357a76', skyCream: '#f3e3bc', skyStorm: '#b9b4a4',
-  red: '#c63a2e', gold: '#e8a81c', frost: '#eaf4fb', frostBlue: '#bcdcf2',
+  red: '#C8432B', profit: '#4C8C3A', gold: '#E0A93A',
+  frost: '#F2F8FF', frostBlue: '#A9D3F0', frostShadow: '#6E9FC4', sparkle: '#FFFFFF',
+  outline: '#3B2A1E',
 };
 export const FOOTER = '96 crops · 576 drawings · 84 recipes · 144 upgrades · 123 medals · 13 crafts x 9 ranks = 117 · 144 orders';

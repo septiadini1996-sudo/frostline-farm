@@ -8,8 +8,17 @@ import { SHOTS, stageLedger } from './shots.js';
 import { bindInput } from './input.js';
 
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-// v3.9: natural v3.7 palette, painted exactly as authored — no grade.
+const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+// v4.0 sharpness system: internal resolution = CSS size x DPR (min 2),
+// all drawing in logical 1280x800 units, text rasterised at DPR.
+const DPR = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+canvas.width = Math.round(W * DPR);
+canvas.height = Math.round(H * DPR);
+canvas.style.width = `${W}px`;
+canvas.style.height = `${H}px`;
+ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+ctx.imageSmoothingEnabled = true;
+ctx.imageSmoothingQuality = 'high';
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
 
@@ -31,7 +40,8 @@ function drawPlay(w) {
   drawFarmer(ctx, w);
   drawStream(ctx, w);
   drawWeatherFx(ctx, w);
-  for (const c of w.callouts || []) pill(ctx, c.x, c.y, c.text);
+  // density rule: at most three floating labels on screen at once
+  for (const c of (w.callouts || []).slice(0, 3)) pill(ctx, Math.round(c.x), Math.round(c.y), c.text);
   drawDecisionPanel(ctx, w);
 }
 

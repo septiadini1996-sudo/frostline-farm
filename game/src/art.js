@@ -24,17 +24,23 @@ export function circ(ctx, x, y, r, fill) { ell(ctx, x, y, r, r, fill); }
 export function tri(ctx, x1, y1, x2, y2, x3, y3, fill) {
   ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath(); ctx.fill();
 }
-// soft contact shadow grounding an object
-export function shadow(ctx, x, y, rx, ry = rx * 0.24, a = 0.22) {
-  ell(ctx, x, y, rx, ry, `rgba(46,30,16,${a})`);
+// soft contact shadow grounding an object: ellipse #3B2A1E at 0.18
+export function shadow(ctx, x, y, rx, ry = rx * 0.24, a = 0.18) {
+  ell(ctx, Math.round(x), Math.round(y), rx, ry, `rgba(59,42,30,${a})`);
+}
+// uniform icon/plant outline: 1.5px dark brown at 1x
+export const OUTLINE = '#3B2A1E';
+export function outlinePath(ctx, width = 1.5) {
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = width; ctx.stroke();
 }
 // one shaded leaf: dark base, lit top, centre vein, warm rim on the sun side
 export function leaf(ctx, x, y, len, wid, ang, color) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(ang);
   ctx.fillStyle = shade(color, 0.72);
   ctx.beginPath(); ctx.moveTo(0, 0);
   ctx.quadraticCurveTo(len * 0.45, -wid, len, 0);
   ctx.quadraticCurveTo(len * 0.45, wid, 0, 0); ctx.fill();
+  outlinePath(ctx, 1.5); // crisp dark edge on every leaf
   ctx.fillStyle = color;
   ctx.beginPath(); ctx.moveTo(0, 0);
   ctx.quadraticCurveTo(len * 0.45, -wid * 0.92, len * 0.97, -wid * 0.08);
@@ -49,7 +55,9 @@ export function leaf(ctx, x, y, len, wid, ang, color) {
 }
 // round shaded fruit/berry with highlight + bounce light
 export function orb(ctx, x, y, r, color) {
-  circ(ctx, x, y, r, shade(color, 0.74));
+  circ(ctx, Math.round(x), Math.round(y), r, shade(color, 0.74));
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), r, 0, 7); ctx.stroke();
   circ(ctx, x - r * 0.14, y - r * 0.16, r * 0.88, color);
   ell(ctx, x - r * 0.36, y - r * 0.42, r * 0.34, r * 0.22, 'rgba(255,246,220,.75)', -0.6);
   ell(ctx, x + r * 0.3, y + r * 0.48, r * 0.4, r * 0.2, 'rgba(255,214,150,.28)', -0.4);
