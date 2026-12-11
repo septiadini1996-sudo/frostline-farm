@@ -3,7 +3,7 @@ export const TOP_H = 46, BANNER_H = 40, BOT_Y = 664, FOOT_Y = 766;
 export const ROWS = 6, COLS = 8;
 export const TERRACE = { x: 40, y: 238, w: 1008, rowH: 50, gap: 4 };
 export const FIELD_BOTTOM = TERRACE.y + ROWS * TERRACE.rowH + (ROWS - 1) * TERRACE.gap;
-export const STREAM_Y = BOT_Y - 72; // river band 72px tall, bank above it
+export const STREAM_Y = BOT_Y - 72;
 export const STAGES = ['Seed', 'Sprout', 'Leafy', 'Flowering', 'Ripe', 'Gone to seed'];
 const FAMILY_TABLE = [
   ['Grains', 'barley,Barley,7fae4c,e8c766,grain,2;wheat,Wheat,a8b45a,e5c15c,grain,2;oat,Oat,8fbf6a,f0dc9a,grain,3;rye,Rye,8aa86b,d8b96a,grain,4;spelt,Spelt,9ab45e,d9a94e,grain,3;emmer,Emmer,7d9a52,c98a3a,grain,3;millet,Millet,6aa84f,f2d06b,grain,1;buckwheat,Buckwheat,5d9a6a,e8d8c8,grain,2'],
@@ -46,25 +46,16 @@ SHELF_TABLE.forEach(([shelf, rows], si) => rows.split(';').forEach((row, ri) => 
 }));
 export const recipeById = (id) => RECIPES.find(r => r.id === id);
 export const recipeValue = (r) => Math.round(cropById(r.from).price * r.need * r.mult);
-export const TOOLS = [
-  { id: 'plough', name: 'Plough', key: '1' }, { id: 'seed', name: 'Seed', key: '2' },
-  { id: 'water', name: 'Water', key: '3' }, { id: 'scythe', name: 'Scythe', key: '4' },
-  { id: 'basket', name: 'Basket', key: '5' },
-];
+export const TOOLS = ['plough', 'seed', 'water', 'scythe', 'basket']
+  .map((id, i) => ({ id, name: id[0].toUpperCase() + id.slice(1), key: String(i + 1) }));
 export const SEASONS = ['First Frost', 'Deep Winter', 'Thaw', 'High Sun'];
-export const WEATHERS = [
-  { id: 'sun', name: 'Sun', icon: 'sun' }, { id: 'cloud', name: 'Cloud', icon: 'cloud' },
-  { id: 'rain', name: 'Rain', icon: 'rain' }, { id: 'storm', name: 'Storm', icon: 'storm' },
-  { id: 'snow', name: 'Snow', icon: 'snow' },
-];
+export const WEATHERS = ['sun', 'cloud', 'rain', 'storm', 'snow']
+  .map(id => ({ id, name: id[0].toUpperCase() + id.slice(1), icon: id }));
 export const PAL = {
-  barBrown: '#4a2c17', cream: '#F4E9D3', creamDim: '#e8d9b8',
-  panelEdge: '#C9A66B', inkBrown: '#3B2A1E', 
-  soil: '#7A4E2D', soilDark: '#4E3020', 
-  grass: '#7FB24A', grassDark: '#3F7A35',
-  teal: '#4d9a94', tealDeep: '#357a76', 
-  red: '#C8432B', profit: '#4C8C3A', gold: '#E0A93A',
-  frost: '#F2F8FF', frostBlue: '#A9D3F0', frostShadow: '#6E9FC4', sparkle: '#FFFFFF',
-  outline: '#3B2A1E',
+  barBrown: '#4a2c17', cream: '#F4E9D3', creamDim: '#e8d9b8', panelEdge: '#C9A66B',
+  inkBrown: '#3B2A1E', soil: '#7A4E2D', grass: '#7FB24A',
+  grassDark: '#3F7A35', teal: '#4d9a94', tealDeep: '#357a76', red: '#C8432B',
+  profit: '#4C8C3A', gold: '#E0A93A', frost: '#F2F8FF', frostBlue: '#A9D3F0',
+  frostShadow: '#6E9FC4', sparkle: '#FFFFFF', outline: '#3B2A1E',
 };
 export const FOOTER = '96 crops · 576 drawings · 84 recipes · 144 upgrades · 123 medals · 13 crafts x 9 ranks = 117 · 144 orders';

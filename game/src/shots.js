@@ -1,5 +1,4 @@
 import { newWorld, plotAt, computeDecision, UPGRADES } from './world.js';
-import { CROPS } from './config.js';
 function plant(w, row, col, crop, age, opts = {}) {
   const p = plotAt(w, row, col);
   p.tilled = true; p.ploughed = true; p.crop = crop; p.age = age;
@@ -18,6 +17,7 @@ export function stageCover() {
   const w = newWorld(11);
   w.day = 9; w.season = 0; w.clock = 15 * 60 + 40; w.crowns = 766; w.energy = 59;
   w.ordersFilled = 9; w.ranksStaged = 41;
+  w.board[0].score = 2140; w.board[1].score = 1877; w.board[2].score = 1642; w.board[3].score = 1205;
   w.ownedUpgrades = UPGRADES.slice(0, 52).map(u => u.id);
   w.weather = { id: 'sun', name: 'Sun' };
   w.forecast = [0, 1, 2, 0, 0, 3, 0];
@@ -31,7 +31,7 @@ export function stageCover() {
     5: [[null], [null], [null], [null], ['carrot', 1], ['cabbage', 3], ['pumpkin', 6], ['sunflower', 5]],
   });
   ploughStrip(w, 5, [0, 1, 2]);
-  plotAt(w, 5, 3).tilled = false; plotAt(w, 5, 3).ploughed = false; // meadow ahead of the share
+  plotAt(w, 5, 3).tilled = false; plotAt(w, 5, 3).ploughed = false;
   w.farmer = { row: 5, col: 3, swing: 0.6, facing: 1 };
   w.tool = 'plough'; w.selCrop = 'berry';
   Object.assign(w.seeds, { barley: 4, carrot: 6, cabbage: 6, potato: 8, kale: 5, wheat: 3 });
@@ -60,7 +60,7 @@ export function stageYard() {
 export function stageLedger() {
   const w = stageCover();
   w.day = 28; w.crowns = 2412; w.energy = 84; w.clock = 16 * 60 + 5;
-  w.ordersFilled = 17; w.goodsMade = 23; w.ranksStaged = 41;
+  w.noHand = true; w.ordersFilled = 17; w.goodsMade = 23; w.ranksStaged = 41;
   w.medals = Array.from({ length: 51 }, (_, i) => `medal-${i}`);
   const lines = [
     { label: 'Orders filled · 17 of 144', amount: 1184 },
@@ -95,9 +95,10 @@ export function stageLedger() {
 }
 export function stageFair() {
   const w = stageCover();
-  w.day = 21; w.clock = 18 * 60 + 40; w.crowns = 918; w.energy = 72;
+  w.noHand = true; w.day = 21; w.clock = 18 * 60 + 40; w.crowns = 918; w.energy = 72;
   w.weather = { id: 'sun', name: 'Sun' };
   w.decision = null; w.callouts = [];
+  w.board[0].score = 4612; w.board[1].score = 4398; w.board[2].score = 3905; w.board[3].score = 3210;
   Object.assign(w.goods, { 'berry-jam': 14, 'saffron-vial': 9 });
   w.fairSoup = 18; w.goodsMade = 41;
   w.tool = 'basket'; w.selCrop = 'saffron';

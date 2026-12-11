@@ -16,15 +16,18 @@ export function newWorld(seed = 7) {
   Object.assign(seeds, { barley: 6, carrot: 6, cabbage: 4, potato: 5, kale: 4, wheat: 5 });
   return {
     seed, rng, day: 1, season: 0, year: 1, clock: 7 * 60, energy: 100, crowns: 420,
-    weather: WEATHERS[0], forecast: [0, 0, 2, 0, 1, 3, 0], // weather ids, index 0 = tonight
-    frostRow: -1,          // highest terrace the frost has taken (-1 = none yet)
-    frostTonight: 0,       // terrace the frost reaches tonight
+    weather: WEATHERS[0], forecast: [0, 0, 2, 0, 1, 3, 0],
+    frostRow: -1,         
+    frostTonight: 0,      
     plots, seeds, basket, goods, tool: 'plough', selCrop: 'barley',
     farmer: { row: 3, col: 3, swing: 0, facing: 1 },
     upgrades: { glasshouse: false, stonewalls: false, cablecart: false, beehives: false },
     ownedUpgrades: [], bonuses: { energy: 0, price: 0, frost: 0, kitchen: 0, yield: 0 },
     medals: [], soldTotal: 0, harvestedTotal: 0, mulchedTotal: 0, ploughedTotal: 0, ordersFilled: 0, goodsMade: 0, log: [],
     livestock: { geese: 6, goats: 4, pigs: 2, hives: 5, trout: 18, eggs: 8, honey: 3 },
+    board: [['Marta Vane', 'market cart', 320], ['YOU · Frostline', 'terraces', 260, 1],
+      ['Berg Sisters', 'glasshouse', 210], ['Henrik Moss', 'orchard', 150]]
+      .map(([name, role, score, you]) => ({ name, role, score, you: !!you })),
     decision: null, screen: 'play', stallOpen: false, toast: null,
   };
 }
@@ -43,7 +46,7 @@ export function plotState(p) {
   return stageOf(p) <= 1 ? 'sown' : 'growing';
 }
 export const isRipe = (p) => p.crop && p.age >= cropById(p.crop).days;
-export const sunBonus = (row) => 1 + (ROWS - 1 - row) * 0.12; // higher terrace, sweeter price
+export const sunBonus = (row) => 1 + (ROWS - 1 - row) * 0.12;
 export const priceOf = (w, p) => Math.round(cropById(p.crop).price * sunBonus(p.row) * (1 + p.mulch * 0.25));
 export function threatenedRow(w) { return w.frostTonight; }
 export function ripeInRow(w, row) {
@@ -148,7 +151,6 @@ export function sleep(w) {
   checkMedals(w);
   return w;
 }
-// Kitchen: turn basket crops into shelf goods (recipes)
 export function processRecipe(w, recipeId) {
   const r = recipeById(recipeId);
   if (!r || w.basket[r.from] < r.need) return false;
@@ -167,7 +169,6 @@ export function sellGoods(w) {
   if (count) w.toast = `Shelf sold ${count} goods · +${gained} crowns`;
   return gained;
 }
-// Village orders: 144 standing orders across the year
 export const ORDERS = [];
 {
   const buyers = ['Marta Vane', 'Old Tomas', 'the Berg sisters', 'Piotr Lind', 'Ana Ruiz',
@@ -182,7 +183,6 @@ export const ORDERS = [];
       pay: Math.round(crop.price * qty * (1.35 + (i % 4) * 0.1)) });
   }
 }
-// Craft ranks: 13 crafts x 9 ranks = 117
 export const CRAFTS = [
   ['Ploughing', (w) => w.ploughedTotal, [2, 8, 16, 28, 44, 64, 88, 116, 150]],
   ['Sowing', (w) => Object.values(w.seeds).reduce((a, b) => a + b, 0), [10, 30, 60, 100, 160, 240, 340, 460, 600]],
@@ -198,7 +198,7 @@ export const CRAFTS = [
   ['Medals', (w) => w.medals.length, [8, 20, 38, 60, 88, 100, 108, 116, 123]],
   ['Crowns', (w) => w.crowns, [700, 1100, 1600, 2300, 3200, 4400, 6000, 8100, 10800]],
 ];
-export const RANKS_TOTAL = CRAFTS.length * 9; // 13 x 9 = 117
+export const RANKS_TOTAL = CRAFTS.length * 9;
 export function ranksEarned(w) {
   if (typeof w.ranksStaged === 'number') return w.ranksStaged;
   return CRAFTS.reduce((sum, [, get, steps]) => sum + steps.filter(n => get(w) >= n).length, 0);
@@ -211,7 +211,6 @@ export function fillOrder(w, orderId) {
   checkMedals(w);
   return true;
 }
-// Livestock yard: animals earn while the terraces sleep
 export const YARD_PRICES = { eggFresh: 40, eggCured: 180, cureNights: 5, honeyJar: 95, honeySweet: 1240 };
 export function computeYardDecision(w) {
   const eggs = w.livestock.eggs;
@@ -219,7 +218,7 @@ export function computeYardDecision(w) {
   const later = eggs * YARD_PRICES.eggCured;
   return {
     eggs, now, later, nights: YARD_PRICES.cureNights,
-    headline: `${eggs} goose eggs: ${now} crowns now or ${later.toLocaleString('en-US')} in ${YARD_PRICES.cureNights} nights`,
+    headline: 'THE YARD EARNS WHILE THE TERRACES SLEEP',
     options: [
       { key: 'Z', label: 'Sell them fresh at the stall', detail: `${now} crowns now`, value: now },
       { key: 'X', label: 'Salt-cure them in the crock', detail: `${later.toLocaleString('en-US')} crowns in ${YARD_PRICES.cureNights} nights`, value: later },
@@ -237,10 +236,9 @@ export function applyYardDecision(w, key) {
   checkMedals(w);
   return true;
 }
-// Lantern Fair: saffron pays double, Marta undercuts jam.
 export function computeFair(w) {
   const jam = w.goods['berry-jam'] || 0, vials = w.goods['saffron-vial'] || 0;
-  const soup = w.fairSoup || 0; // bowls ladled from the pumpkin harvest
+  const soup = w.fairSoup || 0;
   const jamPrice = 78, martaJam = 64, vialPrice = 117, soupPrice = 69;
   const hold = jam * jamPrice + vials * vialPrice * 2 + soup * soupPrice;
   const drop = Math.round(jam * martaJam * 1.18) + vials * vialPrice * 2 + Math.round(soup * soupPrice * 1.12);
@@ -264,7 +262,6 @@ export function applyFair(w, key) {
   checkMedals(w);
   return true;
 }
-// Medals: 123 across harvest, kitchen, orders, frost craft
 export const MEDALS = [];
 {
   const counters = [
@@ -298,7 +295,6 @@ export const MEDALS = [];
     { id: 'lantern', name: 'Lantern Fair', test: (w) => w.season === 3 && w.soldTotal >= 500 },
   );
 }
-// ---- Upgrades: buy from the 144-entry catalogue, effects apply at once ----
 export function buyUpgrade(w, id) {
   const u = upgradeById(id);
   if (!u || w.ownedUpgrades.includes(id) || w.crowns < u.cost) return false;
@@ -314,6 +310,11 @@ export function buyUpgrade(w, id) {
 export function checkMedals(w) {
   for (const m of MEDALS)
     if (!w.medals.includes(m.id) && m.test(w)) { w.medals.push(m.id); w.toast = `Medal: ${m.name}`; }
+}
+export function rivalGap(w) {
+  const you = w.board.find(r => r.you), ahead = w.board.filter(r => !r.you && r.score > you.score)
+    .sort((a, b) => a.score - b.score)[0];
+  return ahead ? { name: ahead.name, gap: ahead.score - you.score } : null;
 }
 export function clockText(w) {
   const h = Math.floor(w.clock / 60) % 24, m = w.clock % 60;

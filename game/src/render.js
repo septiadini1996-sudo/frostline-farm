@@ -1,6 +1,6 @@
 import { W, TOP_H, BANNER_H, BOT_Y, ROWS, COLS, TERRACE, FIELD_BOTTOM, STREAM_Y, PAL, cropById } from './config.js';
 import { plotAt, stageOf } from './world.js';
-import { shade, hash, rr, ell, circ, tri, shadow, leaf, orb, drawCropRich, drawFarmerRich } from './art.js';
+import { shade, hash, rr, ell, circ, tri, shadow, leaf, orb, drawCropRich, drawFarmerRich, grad } from './art.js';
 export const SCENE_Y = TOP_H + BANNER_H;
 const plotW = TERRACE.w / COLS;
 export const plotRect = (row, col) => ({
@@ -40,8 +40,8 @@ export function drawPine(ctx, x, y, s, tone = 0) {
 function mountainLayer(ctx, baseY, peaks, color, snow, haze) {
   for (const [x1, x2, yt] of peaks) {
     const mx = (x1 + x2) / 2;
-    tri(ctx, x1, baseY, mx, yt, x2, baseY, shade(color, 0.82)); // shadow face
-    tri(ctx, x1, baseY, mx, yt, mx + (x2 - x1) * 0.14, baseY, color); // lit face
+    tri(ctx, x1, baseY, mx, yt, x2, baseY, shade(color, 0.82));
+    tri(ctx, x1, baseY, mx, yt, mx + (x2 - x1) * 0.14, baseY, color);
     ctx.strokeStyle = 'rgba(60,70,66,.25)'; ctx.lineWidth = 2.4;
     for (let i = 1; i <= 3; i++) {
       const t = i / 4, ly = yt + (baseY - yt) * t;
@@ -68,7 +68,7 @@ export function drawSky(ctx, w) {
   if (storm) { g.addColorStop(0, '#a8a294'); g.addColorStop(0.55, '#c2bda9'); g.addColorStop(1, '#d8d2ba'); }
   else { g.addColorStop(0, '#f7e7c2'); g.addColorStop(0.5, '#f3e3bc'); g.addColorStop(1, '#eed9ac'); }
   ctx.fillStyle = g; ctx.fillRect(0, SCENE_Y, W, BOT_Y - SCENE_Y);
-  if (!storm) { // sun with halo and warm spill
+  if (!storm) {
     const sg = ctx.createRadialGradient(1146, 146, 6, 1146, 146, 130);
     sg.addColorStop(0, 'rgba(255,224,150,.95)'); sg.addColorStop(0.32, 'rgba(246,196,83,.55)');
     sg.addColorStop(1, 'rgba(246,196,83,0)');
@@ -106,10 +106,10 @@ function drawHouse(ctx, x, y, s, wall, roof, timber = true) {
   ctx.fillStyle = '#8d7f6e'; ctx.fillRect(x - 3 * s, y - 9 * s, 80 * s, 10 * s);
   ctx.fillStyle = '#77685c';
   for (let i = 0; i < 5; i++) rr(ctx, x + (i * 16 - 1) * s, y - 8 * s, 13 * s, 7 * s, 3 * s), ctx.fill();
-  const wg = ctx.createLinearGradient(x, y - 52 * s, x + 74 * s, y);
-  wg.addColorStop(0, shade(wall, 1.1)); wg.addColorStop(0.6, wall); wg.addColorStop(1, shade(wall, 0.86));
+  const wg = grad(ctx, x, y - 52 * s, x + 74 * s, y, [[0,shade(wall, 1.1)],[0.6,wall],[1,shade(wall, 0.86)]]);
+
   ctx.fillStyle = wg; ctx.fillRect(x, y - 52 * s, 74 * s, 45 * s);
-  if (timber) { // half-timber framing
+  if (timber) {
     ctx.strokeStyle = 'rgba(91,58,31,.75)'; ctx.lineWidth = 3.4 * s;
     ctx.strokeRect(x + 1.5 * s, y - 50.5 * s, 71 * s, 42 * s);
     ctx.beginPath();
@@ -125,8 +125,8 @@ function drawHouse(ctx, x, y, s, wall, roof, timber = true) {
   circ(ctx, x + 42.4 * s, y - 20 * s, 1.9 * s, '#e8a81c');
   ctx.fillStyle = '#9a8d7d'; ctx.fillRect(x + 27 * s, y - 7 * s, 21 * s, 4 * s);
   for (const wx of [8, 54]) {
-    const winG = ctx.createLinearGradient(x + wx * s, y - 44 * s, x + wx * s, y - 28 * s);
-    winG.addColorStop(0, '#ffe9a8'); winG.addColorStop(1, '#f2b95e');
+    const winG = grad(ctx, x + wx * s, y - 44 * s, x + wx * s, y - 28 * s, [[0,'#ffe9a8'],[1,'#f2b95e']]);
+
     ctx.fillStyle = winG; ctx.fillRect(x + wx * s, y - 44 * s, 13 * s, 15 * s);
     ctx.strokeStyle = '#5b3a1f'; ctx.lineWidth = 2.2 * s;
     ctx.strokeRect(x + wx * s, y - 44 * s, 13 * s, 15 * s);
@@ -159,8 +159,8 @@ export function drawGoat(ctx, x, y, s, coat = '#f2ead8') {
   for (const dx of [-14, -7, 12, 17]) ctx.fillRect(x + dx * s, y - 2.6 * s, 5.6 * s, 3.4 * s);
   ell(ctx, x, y - 24 * s, 23 * s, 14.4 * s, shade(coat, 0.9));
   ell(ctx, x - 3 * s, y - 27 * s, 20 * s, 12.6 * s, coat);
-  ell(ctx, x - 9 * s, y - 31 * s, 11 * s, 6.4 * s, shade(coat, 1.06)); // lit back
-  ell(ctx, x - 12 * s, y - 22 * s, 7 * s, 5.4 * s, 'rgba(150,120,90,.35)'); // patch
+  ell(ctx, x - 9 * s, y - 31 * s, 11 * s, 6.4 * s, shade(coat, 1.06));
+  ell(ctx, x - 12 * s, y - 22 * s, 7 * s, 5.4 * s, 'rgba(150,120,90,.35)');
   ctx.strokeStyle = coat; ctx.lineWidth = 4.6 * s; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x - 21 * s, y - 30 * s); ctx.quadraticCurveTo(x - 27 * s, y - 40 * s, x - 23 * s, y - 45 * s); ctx.stroke();
   ctx.strokeStyle = coat; ctx.lineWidth = 10 * s;
@@ -175,11 +175,11 @@ export function drawGoat(ctx, x, y, s, coat = '#f2ead8') {
   ctx.beginPath(); ctx.moveTo(x + 29 * s, y - 53 * s);
   ctx.quadraticCurveTo(x + 21 * s, y - 64 * s, x + 28 * s, y - 68 * s); ctx.stroke();
   ctx.lineCap = 'butt';
-  ell(ctx, x + 22 * s, y - 47 * s, 6.4 * s, 3.2 * s, shade(coat, 0.92), 0.9); // ear
-  tri(ctx, x + 33 * s, y - 37 * s, x + 38 * s, y - 37 * s, x + 35.4 * s, y - 28 * s, shade(coat, 0.9)); // beard
+  ell(ctx, x + 22 * s, y - 47 * s, 6.4 * s, 3.2 * s, shade(coat, 0.92), 0.9);
+  tri(ctx, x + 33 * s, y - 37 * s, x + 38 * s, y - 37 * s, x + 35.4 * s, y - 28 * s, shade(coat, 0.9));
   circ(ctx, x + 31 * s, y - 47 * s, 2.1 * s, '#33241a');
   circ(ctx, x + 30.3 * s, y - 47.8 * s, 0.75 * s, '#fff');
-  circ(ctx, x + 24 * s, y - 38 * s, 2.6 * s, PAL.red); // collar bell
+  circ(ctx, x + 24 * s, y - 38 * s, 2.6 * s, PAL.red);
   circ(ctx, x + 23.2 * s, y - 39 * s, 1 * s, '#ffd98a');
 }
 export function drawHen(ctx, x, y, s = 1, coat = '#fff6e6') {
@@ -188,14 +188,14 @@ export function drawHen(ctx, x, y, s = 1, coat = '#fff6e6') {
   for (const dx of [-3, 3]) { ctx.beginPath(); ctx.moveTo(x + dx * s, y - 4 * s); ctx.lineTo(x + dx * s, y); ctx.stroke(); }
   ell(ctx, x, y - 10 * s, 11.4 * s, 8.6 * s, shade(coat, 0.92), -0.16);
   ell(ctx, x - 2 * s, y - 12 * s, 9.4 * s, 7 * s, coat, -0.16);
-  ell(ctx, x - 3 * s, y - 11 * s, 6.4 * s, 4.6 * s, shade(coat, 0.86), -0.5); // wing
+  ell(ctx, x - 3 * s, y - 11 * s, 6.4 * s, 4.6 * s, shade(coat, 0.86), -0.5);
   ctx.strokeStyle = shade(coat, 0.78); ctx.lineWidth = 1.6 * s;
   ctx.beginPath(); ctx.arc(x - 3 * s, y - 11 * s, 5 * s, 0.4, 2.4); ctx.stroke();
-  for (let i = 0; i < 3; i++) // tail feathers
+  for (let i = 0; i < 3; i++)
     leaf(ctx, x - 9 * s, y - 14 * s, 11 * s, 3.6 * s, -2.5 + i * 0.34, shade(coat, 0.94));
   circ(ctx, x + 10 * s, y - 18 * s, 5.6 * s, coat);
-  for (const dx of [-2.6, 0.4, 3.2]) circ(ctx, x + (10 + dx) * s, y - 23.6 * s, 2.7 * s, PAL.red); // comb
-  ell(ctx, x + 12.6 * s, y - 14.6 * s, 2.6 * s, 3.4 * s, '#e05244'); // wattle
+  for (const dx of [-2.6, 0.4, 3.2]) circ(ctx, x + (10 + dx) * s, y - 23.6 * s, 2.7 * s, PAL.red);
+  ell(ctx, x + 12.6 * s, y - 14.6 * s, 2.6 * s, 3.4 * s, '#e05244');
   tri(ctx, x + 15 * s, y - 19 * s, x + 21 * s, y - 16.6 * s, x + 15 * s, y - 15.4 * s, PAL.gold);
   circ(ctx, x + 11.4 * s, y - 19 * s, 1.5 * s, '#33241a');
 }
@@ -215,8 +215,8 @@ function grassTexture(ctx, x0, y0, wdt, hgt, seed, density = 1) {
 }
 export function drawFarmstead(ctx, w) {
   const gy = 270;
-  const gg = ctx.createLinearGradient(0, gy - 62, 0, gy + 4);
-  gg.addColorStop(0, '#8fbf6a'); gg.addColorStop(0.4, PAL.grass); gg.addColorStop(1, PAL.grassDark);
+  const gg = grad(ctx, 0, gy - 62, 0, gy + 4, [[0,'#8fbf6a'],[0.4,PAL.grass],[1,PAL.grassDark]]);
+
   ctx.fillStyle = gg; ctx.fillRect(0, gy - 62, W, 66);
   ctx.fillStyle = 'rgba(255,246,210,.35)'; ctx.fillRect(0, gy - 62, W, 5);
   grassTexture(ctx, 0, gy - 56, W, 52, 41, 0.55);
@@ -257,8 +257,8 @@ export function drawFarmstead(ctx, w) {
   ctx.moveTo(688 + 24, gy - 82); ctx.lineTo(688 + 48, gy - 48);
   ctx.moveTo(688 + 48, gy - 82); ctx.lineTo(688 + 24, gy - 48); ctx.stroke();
   shadow(ctx, 806, gy - 44, 26, 5, 0.22);
-  const siloG = ctx.createLinearGradient(788, 0, 824, 0);
-  siloG.addColorStop(0, '#e2d2ae'); siloG.addColorStop(0.55, '#cbb894'); siloG.addColorStop(1, '#a8936e');
+  const siloG = grad(ctx, 788, 0, 824, 0, [[0,'#e2d2ae'],[0.55,'#cbb894'],[1,'#a8936e']]);
+
   ctx.fillStyle = siloG; ctx.fillRect(788, gy - 118, 36, 70);
   ctx.strokeStyle = 'rgba(122,96,64,.55)'; ctx.lineWidth = 2.2;
   for (const by of [-104, -88, -72, -58]) { ctx.beginPath(); ctx.moveTo(788, gy + by); ctx.lineTo(824, gy + by); ctx.stroke(); }
@@ -279,8 +279,8 @@ export function drawFarmstead(ctx, w) {
   ctx.strokeStyle = '#4a3826'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(cartX, cartY); ctx.lineTo(cartX, cartY + 16); ctx.stroke();
   circ(ctx, cartX, cartY, 6, '#8d99a6'); circ(ctx, cartX, cartY, 2.6, '#5b3a1f');
-  const cartG = ctx.createLinearGradient(cartX - 26, 0, cartX + 26, 0);
-  cartG.addColorStop(0, '#c95f43'); cartG.addColorStop(1, '#93402b');
+  const cartG = grad(ctx, cartX - 26, 0, cartX + 26, 0, [[0,'#c95f43'],[1,'#93402b']]);
+
   ctx.fillStyle = cartG; rr(ctx, cartX - 27, cartY + 16, 54, 34, 7); ctx.fill();
   ctx.strokeStyle = 'rgba(70,36,20,.55)'; ctx.lineWidth = 2;
   for (const px of [-14, 0, 14]) { ctx.beginPath(); ctx.moveTo(cartX + px, cartY + 18); ctx.lineTo(cartX + px, cartY + 48); ctx.stroke(); }
@@ -315,7 +315,7 @@ export function drawRightProps(ctx, w) {
   ctx.strokeStyle = 'rgba(50,30,14,.55)'; ctx.lineWidth = 2.4;
   for (const px of [-52, -26, 0, 26, 52]) { ctx.beginPath(); ctx.moveTo(cx + px, cy + 24); ctx.lineTo(cx + px, cy + 54); ctx.stroke(); }
   ctx.fillStyle = '#96603a'; ctx.fillRect(cx - 82, cy + 16, 164, 9);
-  for (const wx of [-52, 52]) { // spoked wheels
+  for (const wx of [-52, 52]) {
     circ(ctx, cx + wx, cy + 62, 19, '#5b3a1f'); circ(ctx, cx + wx, cy + 62, 15.4, '#8a5a33');
     ctx.strokeStyle = '#5b3a1f'; ctx.lineWidth = 3;
     for (let i = 0; i < 6; i++) {
@@ -367,8 +367,8 @@ export function drawRightProps(ctx, w) {
   ctx.beginPath(); ctx.moveTo(wx - 10, wy - 26); ctx.lineTo(wx + 10, wy - 26); ctx.stroke();
   const hx = 1214, hy = gy + 300;
   shadow(ctx, hx, hy + 4, 58, 9, 0.24);
-  const hayG = ctx.createLinearGradient(hx - 54, 0, hx + 54, 0);
-  hayG.addColorStop(0, '#f0d078'); hayG.addColorStop(0.55, '#e8c766'); hayG.addColorStop(1, '#c9a45c');
+  const hayG = grad(ctx, hx - 54, 0, hx + 54, 0, [[0,'#f0d078'],[0.55,'#e8c766'],[1,'#c9a45c']]);
+
   ctx.fillStyle = hayG;
   ctx.beginPath(); ctx.moveTo(hx - 54, hy);
   ctx.quadraticCurveTo(hx - 40, hy - 66, hx, hy - 74);
@@ -393,7 +393,7 @@ export function drawRightProps(ctx, w) {
       ctx.fillStyle = 'rgba(160,120,50,.4)'; ctx.fillRect(bx + (34 - tw) / 2, by - 4 - tier * 14, tw, 3.4);
     }
     ell(ctx, bx + 17, by - 58, 13, 6, '#c9a45c');
-    ell(ctx, bx + 17, by - 12, 6.4, 3.6, '#5b3a1f'); // entrance
+    ell(ctx, bx + 17, by - 12, 6.4, 3.6, '#5b3a1f');
     for (let b = 0; b < 3; b++) {
       const beeX = bx + 4 + hash(i, b + 60) * 30, beeY = by - 66 - hash(i, b + 70) * 22;
       ell(ctx, beeX, beeY, 4.6, 3.4, '#f2b01e');
@@ -463,7 +463,7 @@ function soilPlot(ctx, rect, seed, frozen, mulch, fresh = false) {
     ell(ctx, rect.x + 10 + hash(seed, i + 300) * (rect.w - 20), rect.y + 9 + hash(seed, i + 340) * (rect.h - 16),
       (fresh ? 3.6 : 2.6) + hash(seed, i + 380) * 2.6, fresh ? 2.6 : 1.8,
       i % 3 ? 'rgba(30,16,6,.55)' : 'rgba(238,214,175,.6)');
-  if (mulch > 0) { // straw mulch strands
+  if (mulch > 0) {
     ctx.strokeStyle = '#dcbc7e'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
     for (let i = 0; i < 12; i++) {
       const mx = rect.x + 12 + hash(seed, i + 420) * (rect.w - 24), my = rect.y + 10 + hash(seed, i + 460) * (rect.h - 18);
@@ -476,8 +476,8 @@ function soilPlot(ctx, rect, seed, frozen, mulch, fresh = false) {
 }
 export function drawTerraces(ctx, w) {
   for (const [bx, bw, seed] of [[0, TERRACE.x - 8, 11], [TERRACE.x + TERRACE.w + 8, W - TERRACE.x - TERRACE.w - 8, 23]]) {
-    const g = ctx.createLinearGradient(bx, TERRACE.y, bx, BOT_Y);
-    g.addColorStop(0, '#7fae4c'); g.addColorStop(1, '#578a42');
+    const g = grad(ctx, bx, TERRACE.y, bx, BOT_Y, [[0,'#7fae4c'],[1,'#578a42']]);
+
     ctx.fillStyle = g; ctx.fillRect(bx, TERRACE.y - 6, bw, BOT_Y - TERRACE.y - 58);
   }
   grassTexture(ctx, 2, TERRACE.y + 8, 82, 300, 31, 0.8);
@@ -514,7 +514,7 @@ export function drawTerraces(ctx, w) {
         drawCropRich(ctx, cropById(p.crop), Math.max(0, st - 1), Math.round(rect.x + rect.w * 0.23), rect.y + rect.h - 8, 0.84 * boost, seed + 100);
         drawCropRich(ctx, cropById(p.crop), st, Math.round(rect.x + rect.w / 2), rect.y + rect.h - 9, 1.24 * boost, seed);
         drawCropRich(ctx, cropById(p.crop), Math.max(0, st - 1), Math.round(rect.x + rect.w * 0.79), rect.y + rect.h - 8, 0.78 * boost, seed + 200);
-        if (frozen) { // frost rime on leaf edges + sparkle
+        if (frozen) {
           ctx.fillStyle = 'rgba(234,244,251,.5)';
           for (let i = 0; i < 8; i++)
             ell(ctx, rect.x + 16 + hash(seed, i + 600) * (rect.w - 32), rect.y + 12 + hash(seed, i + 640) * 22, 5.4, 2.6, 'rgba(234,244,251,.55)');
@@ -526,24 +526,24 @@ export function drawTerraces(ctx, w) {
         ell(ctx, rect.x + rect.w * 0.34, rect.y + rect.h - 11.4, 12, 2, 'rgba(255,255,255,.55)');
       }
       if (frozen) {
-        const fg = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
-        fg.addColorStop(0, 'rgba(242,248,255,.52)'); fg.addColorStop(0.55, 'rgba(169,211,240,.40)');
+        const fg = grad(ctx, rect.x, rect.y, rect.x, rect.y + rect.h, [[0,'rgba(242,248,255,.52)'],[0.55,'rgba(169,211,240,.40)']]);
+
         fg.addColorStop(1, 'rgba(110,159,196,.34)');
         ctx.fillStyle = fg; rr(ctx, rect.x + 3, rect.y + 4, rect.w - 6, rect.h - 8, 7); ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5;
         rr(ctx, rect.x + 3, rect.y + 4, rect.w - 6, rect.h - 8, 7); ctx.stroke();
-        for (let i = 0; i < 9; i++) { // seeded white sparkles on the ice
+        for (let i = 0; i < 9; i++) {
           const sx = rect.x + 10 + hash(seed, i + 760) * (rect.w - 20);
           const sy = rect.y + 8 + hash(seed, i + 780) * (rect.h - 16);
           circ(ctx, Math.round(sx), Math.round(sy), 1.4 + hash(seed, i + 800) * 1.6, PAL.sparkle);
         }
-        for (let i = 0; i < 6; i++) { // icicles 3-6px on the terrace wall edge
+        for (let i = 0; i < 6; i++) {
           const ix = rect.x + 12 + i * (rect.w - 24) / 5 + hash(seed, i + 820) * 6;
           tri(ctx, ix - 2.4, rect.y + rect.h - 4, ix + 2.4, rect.y + rect.h - 4,
             ix, rect.y + rect.h - 4 + 3 + hash(seed, i + 840) * 3, 'rgba(220,240,252,.95)');
         }
         ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.6;
-        for (let i = 0; i < 5; i++) { // frost crystals
+        for (let i = 0; i < 5; i++) {
           const fx = rect.x + 14 + hash(seed, i + 700) * (rect.w - 28), fy = rect.y + 10 + hash(seed, i + 740) * (rect.h - 18);
           ctx.beginPath();
           ctx.moveTo(fx - 4, fy); ctx.lineTo(fx + 4, fy);
@@ -581,15 +581,15 @@ export function drawFarmer(ctx, w) {
   drawFarmerRich(ctx, rect.x + rect.w / 2 + 34, rect.y + rect.h - 2, 1.66, w.tool, w.farmer.swing);
 }
 function drawDuck(ctx, x, y, s, duckling = false) {
-  ell(ctx, x, y + 6 * s, 17 * s, 4 * s, 'rgba(30,80,80,.35)'); // reflection shadow
+  ell(ctx, x, y + 6 * s, 17 * s, 4 * s, 'rgba(30,80,80,.35)');
   ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2 * s;
   ctx.beginPath(); ctx.ellipse(x, y + 7 * s, 21 * s, 5.4 * s, 0, 0.2, Math.PI - 0.2); ctx.stroke();
   ell(ctx, x, y, 15 * s, 9.4 * s, duckling ? '#f7dc7e' : '#fff6e6', -0.1);
   ell(ctx, x - 3 * s, y - 3 * s, 10.4 * s, 6.4 * s, duckling ? '#fbe89a' : '#ffffff', -0.24);
-  ell(ctx, x - 4 * s, y - 1 * s, 8 * s, 4.8 * s, duckling ? '#f0cd5e' : '#e8dcc4', -0.4); // wing
+  ell(ctx, x - 4 * s, y - 1 * s, 8 * s, 4.8 * s, duckling ? '#f0cd5e' : '#e8dcc4', -0.4);
   for (let i = 0; i < 3; i++) leaf(ctx, x - 13 * s, y - 4 * s, 10 * s, 3.4 * s, -2.7 + i * 0.3, duckling ? '#f7dc7e' : '#f2ead8');
   circ(ctx, x + 13 * s, y - 9 * s, 6.6 * s, duckling ? '#f7dc7e' : '#fff6e6');
-  if (!duckling) ell(ctx, x + 13 * s, y - 11 * s, 5.4 * s, 3.6 * s, '#4d9a94'); // mallard cap
+  if (!duckling) ell(ctx, x + 13 * s, y - 11 * s, 5.4 * s, 3.6 * s, '#4d9a94');
   tri(ctx, x + 18 * s, y - 10 * s, x + 27 * s, y - 7.4 * s, x + 18 * s, y - 5.4 * s, PAL.gold);
   circ(ctx, x + 14.6 * s, y - 10.4 * s, 1.6 * s, '#33241a');
   ell(ctx, x + 8 * s, y - 5 * s, 3.4 * s, 2.2 * s, 'rgba(242,167,195,.6)');
@@ -609,8 +609,8 @@ function drawSnowGoose(ctx, x, y, s, standing = false) {
   }
   ell(ctx, x, y - 4 * s, 18 * s, 10.6 * s, '#eef2f4', -0.08);
   ell(ctx, x - 3 * s, y - 7 * s, 14 * s, 8 * s, '#ffffff', -0.18);
-  ell(ctx, x - 6 * s, y - 5 * s, 10 * s, 5.6 * s, '#dfe7ec', -0.42); // folded wing
-  for (let i = 0; i < 3; i++) // black primary tips at the tail
+  ell(ctx, x - 6 * s, y - 5 * s, 10 * s, 5.6 * s, '#dfe7ec', -0.42);
+  for (let i = 0; i < 3; i++)
     leaf(ctx, x - 15 * s, y - 8 * s, 12 * s, 3.8 * s, -2.75 + i * 0.3, i ? '#3a4148' : '#59636c');
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7.6 * s; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x + 13 * s, y - 8 * s);
@@ -636,8 +636,8 @@ function drawMillWheel(ctx, cx, cy, r) {
     const a = i / 8 * Math.PI * 2 + 0.32;
     const px = cx + Math.cos(a) * r * 0.86, py = cy + Math.sin(a) * r * 0.86;
     ctx.save(); ctx.translate(px, py); ctx.rotate(a + Math.PI / 2);
-    const pg = ctx.createLinearGradient(-r * 0.34, 0, r * 0.34, 0);
-    pg.addColorStop(0, '#96603a'); pg.addColorStop(0.55, '#a87c4c'); pg.addColorStop(1, '#7a4a2a');
+    const pg = grad(ctx, -r * 0.34, 0, r * 0.34, 0, [[0,'#96603a'],[0.55,'#a87c4c'],[1,'#7a4a2a']]);
+
     ctx.fillStyle = pg; rr(ctx, -r * 0.34, -r * 0.13, r * 0.68, r * 0.26, 3); ctx.fill();
     ctx.fillStyle = 'rgba(255,230,190,.4)'; ctx.fillRect(-r * 0.34, -r * 0.13, r * 0.68, 2.6);
     ctx.strokeStyle = 'rgba(50,30,14,.5)'; ctx.lineWidth = 1.8;
@@ -699,8 +699,8 @@ function drawDock(ctx, y) {
   ctx.beginPath(); ctx.moveTo(x0 + 6, dy - 18); ctx.lineTo(x0 + 48, dy - 18); ctx.stroke();
   orb(ctx, x0 + 17, dy - 33, 8.4, '#e06a1c'); orb(ctx, x0 + 31, dy - 36, 9, '#e8842c'); orb(ctx, x0 + 43, dy - 32, 7.4, '#d93a3a');
   const bx = x0 + 66;
-  const bg = ctx.createLinearGradient(bx - 15, 0, bx + 15, 0);
-  bg.addColorStop(0, '#96603a'); bg.addColorStop(0.5, '#a87c4c'); bg.addColorStop(1, '#7a4a2a');
+  const bg = grad(ctx, bx - 15, 0, bx + 15, 0, [[0,'#96603a'],[0.5,'#a87c4c'],[1,'#7a4a2a']]);
+
   ctx.fillStyle = bg;
   ctx.beginPath(); ctx.moveTo(bx - 13, dy - 6);
   ctx.quadraticCurveTo(bx - 17, dy - 24, bx - 12, dy - 40);
@@ -714,14 +714,14 @@ function drawDock(ctx, y) {
 }
 function drawEarthBank(ctx) {
   const top = FIELD_BOTTOM + 4, face = STREAM_Y - top;
-  const g = ctx.createLinearGradient(0, top, 0, STREAM_Y);
-  g.addColorStop(0, '#8a5a33'); g.addColorStop(0.55, '#6e4525'); g.addColorStop(1, '#54341c');
+  const g = grad(ctx, 0, top, 0, STREAM_Y, [[0,'#8a5a33'],[0.55,'#6e4525'],[1,'#54341c']]);
+
   ctx.fillStyle = g; ctx.fillRect(0, top, W, face);
-  const lip = ctx.createLinearGradient(0, top - 5, 0, top + 7);
-  lip.addColorStop(0, '#8fbf6a'); lip.addColorStop(1, '#578a42');
+  const lip = grad(ctx, 0, top - 5, 0, top + 7, [[0,'#8fbf6a'],[1,'#578a42']]);
+
   ctx.fillStyle = lip; ctx.fillRect(0, top - 5, W, 12);
   ctx.fillStyle = 'rgba(255,246,210,.4)'; ctx.fillRect(0, top - 5, W, 2.6);
-  for (let i = 0; i < 90; i++) { // grass blades along the lip
+  for (let i = 0; i < 90; i++) {
     const gx = 8 + hash(i, 41) * (W - 16);
     ctx.strokeStyle = i % 2 ? '#6aa84f' : '#8fbf6a'; ctx.lineWidth = 2; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(gx, top + 4);
@@ -750,8 +750,8 @@ function drawEarthBank(ctx) {
 export function drawStream(ctx, w) {
   const y = STREAM_Y, depth = BOT_Y - y;
   drawEarthBank(ctx);
-  const g = ctx.createLinearGradient(0, y, 0, BOT_Y);
-  g.addColorStop(0, '#63b5ae'); g.addColorStop(0.35, PAL.teal); g.addColorStop(1, PAL.tealDeep);
+  const g = grad(ctx, 0, y, 0, BOT_Y, [[0,'#63b5ae'],[0.35,PAL.teal],[1,PAL.tealDeep]]);
+
   ctx.fillStyle = g; ctx.fillRect(0, y, W, depth);
   ctx.fillStyle = 'rgba(255,246,210,.5)'; ctx.fillRect(0, y, W, 3.4);
   for (let i = 0; i < 48; i++) {
@@ -775,7 +775,7 @@ export function drawStream(ctx, w) {
       ctx.beginPath(); ctx.moveTo(rx, y + 12);
       ctx.quadraticCurveTo(rx + (i - 2.5) * 3, y + 12 - rh * 0.6, rx + (i - 2.5) * 6, y + 10 - rh); ctx.stroke();
       ctx.lineCap = 'butt';
-      if (i % 2 === 0) { // cattail head
+      if (i % 2 === 0) {
         ell(ctx, rx + (i - 2.5) * 6, y + 6 - rh, 3.6, 9, '#7a4a2a');
         ell(ctx, rx + (i - 2.5) * 6 - 1.2, y + 2 - rh, 1.6, 5, '#96603a');
       }
@@ -837,8 +837,8 @@ export function drawStream(ctx, w) {
   ctx.fillStyle = PAL.cream; rr(ctx, gx - 14, gy - 16, 28, 132, 13); ctx.fill();
   ctx.strokeStyle = '#a8936e'; ctx.lineWidth = 2.2; rr(ctx, gx - 14, gy - 16, 28, 132, 13); ctx.stroke();
   const frac = (w.frostRow + 1) / ROWS;
-  const fg = ctx.createLinearGradient(gx - 7, 0, gx + 7, 0);
-  fg.addColorStop(0, '#d8eefb'); fg.addColorStop(0.5, PAL.frostBlue); fg.addColorStop(1, '#8fc0e4');
+  const fg = grad(ctx, gx - 7, 0, gx + 7, 0, [[0,'#d8eefb'],[0.5,PAL.frostBlue],[1,'#8fc0e4']]);
+
   ctx.fillStyle = fg; rr(ctx, gx - 7, gy + 100 - frac * 100, 14, frac * 100 + 7, 6); ctx.fill();
   circ(ctx, gx, gy + 105, 10.6, '#8fc0e4'); circ(ctx, gx - 3, gy + 101, 6.4, '#c4e2f5');
   ctx.fillStyle = 'rgba(255,255,255,.65)'; rr(ctx, gx - 10.4, gy - 11, 4.4, 118, 2.2); ctx.fill();
@@ -868,7 +868,7 @@ export function drawWeatherFx(ctx, w) {
     for (let i = 0; i < 130; i++)
       circ(ctx, (i * 83) % W, SCENE_Y + ((i * 47) % (BOT_Y - SCENE_Y)), 1.8 + hash(i, 5) * 2, 'rgba(255,255,255,.88)');
   }
-  if (w.frostRow >= 0) { // drifting frost mist over taken terraces
+  if (w.frostRow >= 0) {
     for (let i = 0; i < 4; i++) {
       const y = TERRACE.y + (w.frostRow + 1) * (TERRACE.rowH + TERRACE.gap) - 18 + i * 5;
       ell(ctx, TERRACE.x + TERRACE.w * (0.3 + i * 0.16), y, 210 - i * 26, 15, 'rgba(234,244,251,.26)');
@@ -879,8 +879,8 @@ export function pill(ctx, x, y, text, fill = PAL.cream, ink = PAL.inkBrown) {
   ctx.font = 'bold 16px "Trebuchet MS",Verdana,sans-serif';
   const tw = ctx.measureText(text).width + 26;
   shadow(ctx, x, y + 15, tw / 2, 5, 0.2);
-  const g = ctx.createLinearGradient(x, y - 15, x, y + 15);
-  g.addColorStop(0, '#fffaf0'); g.addColorStop(1, fill);
+  const g = grad(ctx, x, y - 15, x, y + 15, [[0,'#fffaf0'],[1,fill]]);
+
   ctx.fillStyle = g; rr(ctx, x - tw / 2, y - 15, tw, 30, 15); ctx.fill();
   ctx.strokeStyle = 'rgba(74,44,23,.4)'; ctx.lineWidth = 1.6; rr(ctx, x - tw / 2, y - 15, tw, 30, 15); ctx.stroke();
   ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.fillText(text, x, y + 6); ctx.textAlign = 'left';

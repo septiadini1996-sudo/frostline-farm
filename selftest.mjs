@@ -1,5 +1,5 @@
 // FROSTLINE engine selftest: frost descent, growth, decision pricing, sales.
-import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, computeYardDecision, applyYardDecision, computeFair, applyFair, isRipe, processRecipe, sellGoods, fillOrder, buyUpgrade, stageOf, ORDERS, MEDALS, UPGRADES, plotState, CRAFTS, RANKS_TOTAL, ranksEarned } from './game/src/world.js';
+import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, computeYardDecision, applyYardDecision, computeFair, applyFair, rivalGap, isRipe, processRecipe, sellGoods, fillOrder, buyUpgrade, stageOf, ORDERS, MEDALS, UPGRADES, plotState, CRAFTS, RANKS_TOTAL, ranksEarned } from './game/src/world.js';
 import { CROPS, FAMILIES, RECIPES, SHELVES, STAGES } from './game/src/config.js';
 import { stageCover, stageLedger, stageFair } from './game/src/shots.js';
 let pass = 0, fail = 0;
@@ -53,5 +53,6 @@ const kc = k.crowns; ok('order fills and pays', fillOrder(k, 0) && k.crowns === 
 const fw = stageFair(); const fd = computeFair(fw);
 ok('fair priced from goods', fd.jam === 14 && fd.vials === 9 && fd.soup === 18 && fd.drop > fd.hold && fd.ledgerLine.includes('beat Marta'));
 const fc = fw.crowns; ok('fair sells out', applyFair(fw, 'Z') && fw.crowns === fc + fd.drop && fw.goods['berry-jam'] === 0);
+ok('rival gap from board', rivalGap(stageCover()).gap === 263 && rivalGap(stageFair()).name === 'Marta Vane');
 console.log(`selftest ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

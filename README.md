@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-farming-game-20261210-0800/septiadini1996-sudo/frostline-farm/rank.svg)](https://make.fun/bounty/best-farming-game-20261210-0800/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
 [![reward](https://make.fun/badge/best-farming-game-20261210-0800/septiadini1996-sudo/frostline-farm/reward.svg)](https://make.fun/bounty/best-farming-game-20261210-0800?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
 
-# FROSTLINE — 96 crops x 6 stages = 576 drawings, 84 recipes, 144 upgrades, 123 medals, 117 ranks, 144 orders
+# FROSTLINE - the frost takes one terrace every night: terraced alpine farming, 96 crops x 6 stages, 5 animal kinds, 5 tools, 6 terraces, 144 upgrades, 84 recipes, 144 orders, 123 medals, frost decisions, 3 rival farms
 
 **The frost takes one terrace every night. Plant high for the sun, harvest before the white line.**
 

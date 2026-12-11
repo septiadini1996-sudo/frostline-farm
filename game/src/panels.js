@@ -1,24 +1,74 @@
 import { W, H, TOP_H, BANNER_H, BOT_Y, FOOT_Y, PAL, CROPS, TOOLS, FOOTER, cropById } from './config.js';
 import { UPGRADES } from './catalog.js';
-import { clockText, seasonText, computeDecision, computeYardDecision, computeFair, ORDERS, MEDALS, RANKS_TOTAL, ranksEarned } from './world.js';
+import { clockText, seasonText, computeDecision, computeYardDecision, computeFair, rivalGap, ORDERS, MEDALS, RANKS_TOTAL, ranksEarned } from './world.js';
 import { drawCrop, drawSky, drawFarmstead, drawTerraces, drawStream, pill } from './render.js';
-import { shade, hash, rr, ell, circ, leaf, drawToolIconRich, drawMedal, drawWeatherRich, drawCoin } from './art.js';
+import { shade, rr, ell, circ, leaf, drawToolIconRich, drawMedal, drawWeatherRich, drawCoin, grad } from './art.js';
 function woodBar(ctx, x, y, w, h) {
-  const g = ctx.createLinearGradient(x, y, x, y + h);
-  g.addColorStop(0, '#5f3d20'); g.addColorStop(0.5, PAL.barBrown); g.addColorStop(1, '#3c2513');
+  const g = grad(ctx, x, y, x, y + h, [[0,'#5f3d20'],[0.5,PAL.barBrown],[1,'#3c2513']]);
+
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   ctx.fillStyle = 'rgba(255,230,190,.16)'; ctx.fillRect(x, y, w, 2.4);
 }
 function paper(ctx, x, y, w, h, r = 16) {
   ctx.fillStyle = 'rgba(43,26,16,.26)'; rr(ctx, x + 5, y + 7, w, h, r); ctx.fill();
-  const g = ctx.createLinearGradient(x, y, x + w * 0.4, y + h);
-  g.addColorStop(0, '#fffaf0'); g.addColorStop(0.55, PAL.cream); g.addColorStop(1, '#efe0c0'); // paper #F4E9D3
+  const g = grad(ctx, x, y, x + w * 0.4, y + h, [[0,'#fffaf0'],[0.55,PAL.cream],[1,'#efe0c0']]);
+
   ctx.fillStyle = g; rr(ctx, x, y, w, h, r); ctx.fill();
   ctx.strokeStyle = PAL.panelEdge; ctx.lineWidth = 2.4; rr(ctx, x, y, w, h, r); ctx.stroke();
   ctx.strokeStyle = 'rgba(201,164,92,.45)'; ctx.lineWidth = 1.4; rr(ctx, x + 5, y + 5, w - 10, h - 10, r - 4); ctx.stroke();
 }
 const SERIF = 'Georgia,"Times New Roman",serif';
 const SANS = '"Trebuchet MS",Verdana,sans-serif';
+const num = (n) => n.toLocaleString('en-US');
+function fit(ctx, text, maxW, px, font = SERIF) {
+  ctx.font = `bold ${px}px ${font}`;
+  while (px > 15 && ctx.measureText(text).width > maxW) ctx.font = `bold ${--px}px ${font}`;
+  return px;
+}
+function giantBanner(ctx, title, sub, x, y, wdt) {
+  ctx.fillStyle = 'rgba(20,12,8,.32)'; rr(ctx, x + 5, y + 7, wdt, 104, 14); ctx.fill();
+  const g = grad(ctx, x, y, x, y + 104, [[0,'#274d43'],[1,'#17352e']]);
+
+  ctx.fillStyle = g; rr(ctx, x, y, wdt, 104, 14); ctx.fill();
+  ctx.strokeStyle = PAL.gold; ctx.lineWidth = 3; rr(ctx, x, y, wdt, 104, 14); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#ffd968';
+  fit(ctx, title, wdt - 36, 47);
+  ctx.fillText(title, x + wdt / 2, y + 52);
+  ctx.fillStyle = PAL.cream; fit(ctx, sub, wdt - 30, 21, SANS);
+  ctx.fillText(sub, x + wdt / 2, y + 86); ctx.textAlign = 'left';
+}
+function rivalBoard(ctx, w, x, y) {
+  const bw = 272, bh = 168;
+  ctx.fillStyle = 'rgba(20,12,8,.30)'; rr(ctx, x + 4, y + 6, bw, bh, 12); ctx.fill();
+  const g = grad(ctx, x, y, x, y + bh, [[0,'#274d43'],[1,'#17352e']]);
+
+  ctx.fillStyle = g; rr(ctx, x, y, bw, bh, 12); ctx.fill();
+  ctx.strokeStyle = PAL.gold; ctx.lineWidth = 2.4; rr(ctx, x, y, bw, bh, 12); ctx.stroke();
+  const fairIn = 21 - w.day;
+  ctx.fillStyle = '#ffd968';
+  const title = fairIn > 0 ? `VILLAGE BOARD · FAIR IN ${fairIn} DAYS` : 'VILLAGE BOARD · FAIR TONIGHT';
+  fit(ctx, title, bw - 24, 16, SANS); ctx.fillText(title, x + 14, y + 24);
+  const rows = [...w.board].sort((a, b) => b.score - a.score);
+  rows.forEach((r, i) => {
+    const ry = y + 48 + i * 23;
+    if (r.you) { ctx.fillStyle = 'rgba(255,217,104,.22)'; rr(ctx, x + 8, ry - 17, bw - 16, 22, 6); ctx.fill(); }
+    ctx.fillStyle = r.you ? '#ffd968' : PAL.cream; ctx.font = `bold 16.5px ${SANS}`;
+    ctx.fillText(`${i + 1}  ${r.name}`, x + 14, ry);
+    ctx.textAlign = 'right'; ctx.fillText(num(r.score), x + bw - 14, ry); ctx.textAlign = 'left';
+  });
+  const gap = rivalGap(w);
+  ctx.fillStyle = '#ffb59d'; ctx.font = `bold 15.5px ${SANS}`;
+  ctx.fillText(gap ? `${num(gap.gap)} behind ${gap.name.split(' ')[0]}` : 'You lead the village', x + 14, y + 142);
+  for (let i = 0; i < 7; i++) {
+    const cx = x + 164 + i * 14.6, day = w.day + i;
+    ctx.fillStyle = day === 21 ? PAL.gold : i === 0 ? '#a9d3f0' : 'rgba(244,233,211,.28)';
+    rr(ctx, cx, y + 128, 13, 18, 3); ctx.fill();
+    ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 9.5px ${SANS}`; ctx.textAlign = 'center';
+    ctx.fillText(day === 21 ? '★' : String(day % 28 || 28), cx + 6.5, y + 141); ctx.textAlign = 'left';
+  }
+  ctx.fillStyle = 'rgba(244,233,211,.75)'; ctx.font = `bold 11px ${SANS}`;
+  ctx.fillText(`DAY ${w.day} OF 28 · FROST T${Math.min(6, w.frostTonight + 1)} TONIGHT`, x + 14, y + 160);
+}
 function heart(ctx, x, y, s, fill) {
   ctx.fillStyle = fill; ctx.beginPath();
   ctx.moveTo(x, y + 8 * s);
@@ -26,8 +76,7 @@ function heart(ctx, x, y, s, fill) {
   ctx.bezierCurveTo(x + 7 * s, y - 13 * s, x + 13 * s, y - 4 * s, x, y + 8 * s);
   ctx.fill();
 }
-export const ICON = { hud: 24, tool: 32, big: 48 };
-export const weatherIcon = (ctx, id, x, y, s = ICON.hud / 36) =>
+export const weatherIcon = (ctx, id, x, y, s = 2 / 3) =>
   drawWeatherRich(ctx, id, Math.round(x), Math.round(y), s);
 function countBadge(ctx, text, x, y) {
   ctx.font = `bold 14px ${SANS}`; ctx.textAlign = 'right';
@@ -56,14 +105,14 @@ export function drawTopBar(ctx, w) {
   leaf(ctx, x - 4, 30, 15, 6.4, -2.2, '#7fae4c');
   ctx.fillStyle = '#3a2412'; rr(ctx, x, 15, 74, 15, 7); ctx.fill();
   ctx.strokeStyle = 'rgba(255,230,190,.35)'; ctx.lineWidth = 1.4; rr(ctx, x, 15, 74, 15, 7); ctx.stroke();
-  const eg = ctx.createLinearGradient(x, 17, x, 28);
-  eg.addColorStop(0, w.energy > 30 ? '#b7dc7e' : '#f2a65e'); eg.addColorStop(1, w.energy > 30 ? '#6aa84f' : '#d96f1e');
+  const eg = grad(ctx, x, 17, x, 28, [[0,w.energy > 30 ? '#b7dc7e' : '#f2a65e'],[1,w.energy > 30 ? '#6aa84f' : '#d96f1e']]);
+
   ctx.fillStyle = eg;
   rr(ctx, x + 2, 17, Math.max(8, 70 * w.energy / 120), 11, 5); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.45)';
   rr(ctx, x + 3, 18.4, Math.max(6, 68 * w.energy / 120), 3.6, 2); ctx.fill();
   ctx.fillStyle = PAL.cream; ctx.fillText(String(w.energy), x + 84, 31); x += 128;
-  weatherIcon(ctx, w.weather.id, x + 12, 20); // 24px HUD grid
+  weatherIcon(ctx, w.weather.id, x + 12, 20);
   ctx.fillStyle = PAL.cream; ctx.fillText(w.weather.name, x + 34, 31);
   ctx.font = `bold 18px ${SANS}`; ctx.textAlign = 'right';
   ctx.fillStyle = '#f2d8a8';
@@ -72,8 +121,8 @@ export function drawTopBar(ctx, w) {
 }
 export function drawStakesBanner(ctx, w) {
   const y = TOP_H;
-  const bg = ctx.createLinearGradient(0, y, 0, y + BANNER_H);
-  bg.addColorStop(0, '#fffaf0'); bg.addColorStop(1, '#f2e2c0');
+  const bg = grad(ctx, 0, y, 0, y + BANNER_H, [[0,'#fffaf0'],[1,'#f2e2c0']]);
+
   ctx.fillStyle = bg; ctx.fillRect(0, y, W, BANNER_H);
   ctx.fillStyle = 'rgba(201,164,92,.5)'; ctx.fillRect(0, y + BANNER_H - 2.4, W, 2.4);
   ctx.fillStyle = PAL.inkBrown; ctx.font = `italic bold 24px ${SERIF}`; ctx.textAlign = 'center';
@@ -89,6 +138,13 @@ export function drawStakesBanner(ctx, w) {
     ctx.stroke();
   }
   ctx.textAlign = 'left';
+  const d = w.decision || computeDecision(w);
+  if (d) {
+    const [pick, wall, mulch] = d.options;
+    giantBanner(ctx, `TERRACE ${d.row + 1} FREEZES TONIGHT`,
+      `${pick.label}: ${pick.value} now · stone wall ${-wall.value} · ${mulch.detail}`, 300, 96, 602);
+  }
+  rivalBoard(ctx, w, 14, 96);
 }
 export function drawDecisionPanel(ctx, w) {
   const d = w.decision || computeDecision(w);
@@ -100,9 +156,9 @@ export function drawDecisionPanel(ctx, w) {
   const names = ['sun', 'cloud', 'rain', 'storm', 'snow'];
   for (let i = 0; i < 7; i++) {
     const fx = x + 34 + i * 44;
-    weatherIcon(ctx, names[w.forecast[i] % 5], fx, y + 60); // 24px grid, threat box below
-    const fg2 = ctx.createLinearGradient(fx, y + 82, fx, y + 108);
-    fg2.addColorStop(0, i === 0 ? '#d8eefb' : '#e4ecdd'); fg2.addColorStop(1, i === 0 ? '#a8cfe8' : '#c4d6bc');
+    weatherIcon(ctx, names[w.forecast[i] % 5], fx, y + 60);
+    const fg2 = grad(ctx, fx, y + 82, fx, y + 108, [[0,i === 0 ? '#d8eefb' : '#e4ecdd'],[1,i === 0 ? '#a8cfe8' : '#c4d6bc']]);
+
     ctx.fillStyle = fg2; rr(ctx, fx - 17, y + 82, 34, 26, 4); ctx.fill();
     ctx.fillStyle = i === 0 ? '#ffffff' : '#eef4e6';
     rr(ctx, fx - 17, y + 82, 34, 7 + i * 2.4, 4); ctx.fill();
@@ -110,8 +166,8 @@ export function drawDecisionPanel(ctx, w) {
   }
   let oy = y + 140;
   for (const opt of d.options) {
-    const kg = ctx.createLinearGradient(x + 18, oy - 22, x + 18, oy + 8);
-    kg.addColorStop(0, '#6b4426'); kg.addColorStop(1, '#3c2513');
+    const kg = grad(ctx, x + 18, oy - 22, x + 18, oy + 8, [[0,'#6b4426'],[1,'#3c2513']]);
+
     ctx.fillStyle = kg; rr(ctx, x + 18, oy - 22, 30, 30, 7); ctx.fill();
     ctx.strokeStyle = 'rgba(255,230,190,.4)'; ctx.lineWidth = 1.4; rr(ctx, x + 18, oy - 22, 30, 30, 7); ctx.stroke();
     ctx.fillStyle = PAL.cream; ctx.font = `bold 18px ${SANS}`; ctx.textAlign = 'center';
@@ -138,7 +194,7 @@ function slot(ctx, x, y, s, selected) {
   ctx.strokeStyle = selected ? 'rgba(255,255,255,.65)' : 'rgba(255,230,190,.28)'; ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.moveTo(x + 8, y + 2.2); ctx.lineTo(x + s - 8, y + 2.2); ctx.stroke();
 }
-const drawToolIcon = (ctx, id, x, y) => drawToolIconRich(ctx, id, Math.round(x), Math.round(y), ICON.tool / 40);
+const drawToolIcon = (ctx, id, x, y) => drawToolIconRich(ctx, id, Math.round(x), Math.round(y), 0.8);
 export function drawBottomBar(ctx, w) {
   woodBar(ctx, 0, BOT_Y, W, FOOT_Y - BOT_Y);
   const y = BOT_Y + 32, s = 60;
@@ -157,7 +213,7 @@ export function drawBottomBar(ctx, w) {
   seedList.forEach((c, i) => {
     const x = 370 + i * (s + 8);
     slot(ctx, x, y, s, w.selCrop === c.id);
-    drawCrop(ctx, c, 4, Math.round(x + s / 2), y + s - 6, ICON.big / 48); // 48px grid
+    drawCrop(ctx, c, 4, Math.round(x + s / 2), y + s - 6, 1);
     countBadge(ctx, String(w.seeds[c.id]), x + s - 6, y + s - 6);
   });
   const basketList = [...CROPS].sort((a, b) => w.basket[b.id] - w.basket[a.id]).slice(0, 5);
@@ -167,7 +223,7 @@ export function drawBottomBar(ctx, w) {
     const x = 760 + i * (s + 8);
     slot(ctx, x, y, s, false);
     if (w.basket[c.id] > 0) {
-      drawCrop(ctx, c, 4, Math.round(x + s / 2), y + s - 6, ICON.big / 48);
+      drawCrop(ctx, c, 4, Math.round(x + s / 2), y + s - 6, 1);
       countBadge(ctx, String(w.basket[c.id]), x + s - 6, y + s - 6);
     }
   });
@@ -180,7 +236,10 @@ export function drawBottomBar(ctx, w) {
     ctx.fillText(k, x + (k.length > 1 ? 22 : 15), hy + 17); ctx.textAlign = 'left';
     ctx.font = `bold 16px ${SANS}`; ctx.fillText(label, x + (k.length > 1 ? 52 : 38), hy + 17);
   });
+  const verbs = { plough: 'turns the next furrow', seed: `sows ${cropById(w.selCrop).name}`, water: 'waters the row', scythe: 'cuts ripe rows', basket: 'gathers the harvest' };
+  const tool = TOOLS.find(t => t.id === w.tool);
   if (w.toast) pill(ctx, W / 2, BOT_Y - 26, w.toast);
+  else if (!w.noHand) pill(ctx, W / 2, BOT_Y - 24, `IN HAND: ${tool.name.toUpperCase()} · ${verbs[w.tool]}`, '#274d43', '#ffd968');
 }
 export function drawFooter(ctx) {
   woodBar(ctx, 0, FOOT_Y, W, H - FOOT_Y);
@@ -190,12 +249,13 @@ export function drawFooter(ctx) {
 }
 function headlineBanner(ctx, text, seal) {
   const y = TOP_H;
-  const g = ctx.createLinearGradient(0, y, 0, y + BANNER_H);
-  g.addColorStop(0, '#d94a38'); g.addColorStop(1, '#b53324');
+  const g = grad(ctx, 0, y, 0, y + BANNER_H, [[0,'#d94a38'],[1,'#b53324']]);
+
   ctx.fillStyle = g; ctx.fillRect(0, y, W, BANNER_H);
   ctx.fillStyle = 'rgba(255,230,190,.35)'; ctx.fillRect(0, y, W, 2);
-  ctx.fillStyle = '#fff6e0'; ctx.font = `bold 30px ${SERIF}`; ctx.textAlign = 'center';
-  ctx.fillText(text, W / 2, y + 30); ctx.textAlign = 'left';
+  ctx.fillStyle = '#fff6e0'; ctx.textAlign = 'center';
+  fit(ctx, text, W - 120, 36);
+  ctx.fillText(text, W / 2, y + 31); ctx.textAlign = 'left';
   if (seal) {
     circ(ctx, W - 44, y + 20, 17, '#fdf3e3');
     ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 2.4;
@@ -205,8 +265,8 @@ function headlineBanner(ctx, text, seal) {
   }
 }
 function pageBg(ctx) {
-  const pg = ctx.createLinearGradient(0, TOP_H + BANNER_H, 0, BOT_Y);
-  pg.addColorStop(0, '#f4e8cc'); pg.addColorStop(1, '#e9d9b4');
+  const pg = grad(ctx, 0, TOP_H + BANNER_H, 0, BOT_Y, [[0,'#f4e8cc'],[1,'#e9d9b4']]);
+
   ctx.fillStyle = pg; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
 }
 function clipped(ctx, x, y, w, h, r, fn) {
@@ -215,15 +275,18 @@ function clipped(ctx, x, y, w, h, r, fn) {
 }
 export function drawLedger(ctx, w, ledger) {
   pageBg(ctx);
-  headlineBanner(ctx, `${seasonText(w)} ledger, Year ${w.year} · the frost took ${ledger.lossAmount || 270} crowns`, ledger.grade || 'A');
+  const ahead = ledger.board[ledger.rank - 2];
+  headlineBanner(ctx, ahead
+    ? `${ledger.rank}${ledger.rank === 2 ? 'ND' : 'TH'} OF ${ledger.board.length} · ${num(ahead.score - ledger.total)} BEHIND ${ahead.name.toUpperCase()}`
+    : `1ST OF ${ledger.board.length} · ${seasonText(w).toUpperCase()} IS YOURS`, ledger.grade || 'A');
   paper(ctx, 44, 100, 640, 552, 16);
   clipped(ctx, 44, 100, 640, 552, 16, () => {
     ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 84px ${SERIF}`; ctx.textAlign = 'left';
     ctx.fillText(`${ledger.total.toLocaleString('en-US')} cr`, 72, 190);
     const goal = ledger.goal || 6400, frac = Math.min(1, ledger.total / goal);
     ctx.fillStyle = '#e2d2ae'; rr(ctx, 76, 206, 520, 14, 7); ctx.fill();
-    const gg = ctx.createLinearGradient(76, 0, 596, 0);
-    gg.addColorStop(0, '#7fae4c'); gg.addColorStop(1, '#4a7a3a');
+    const gg = grad(ctx, 76, 0, 596, 0, [[0,'#7fae4c'],[1,'#4a7a3a']]);
+
     ctx.fillStyle = gg; rr(ctx, 76, 206, Math.max(16, 520 * frac), 14, 7); ctx.fill();
     ctx.fillStyle = '#7a5a38'; ctx.font = `bold 17px ${SANS}`;
     ctx.fillText(`Season goal ${goal.toLocaleString('en-US')} · ${ledger.goalNote || ''}`, 76, 242);
@@ -273,8 +336,10 @@ export function drawLedger(ctx, w, ledger) {
   ctx.fillText('The farm as the', 1084, 500);
   ctx.fillText('season closed', 1084, 526);
   ctx.font = `bold 18px ${SANS}`;
-  ctx.fillText('Enter:', 1084, 592);
-  ctx.fillText('next season', 1084, 616);
+  ctx.fillText('Enter:', 1084, 580);
+  ctx.fillText('next season', 1084, 604);
+  ctx.fillStyle = PAL.red; ctx.font = `bold 15px ${SANS}`;
+  ctx.fillText(`Frost took ${ledger.lossAmount || 270} cr`, 1084, 632);
 }
 function yardGoose(ctx, x, y, s, flip = 1) {
   ell(ctx, x, y, 34 * s, 20 * s, '#fdfaf2');
@@ -363,15 +428,15 @@ function yardFence(ctx, x, y, wdt) {
 export function drawYard(ctx, w) {
   const d = computeYardDecision(w);
   const L = w.livestock;
-  const sky = ctx.createLinearGradient(0, TOP_H + BANNER_H, 0, 400);
-  sky.addColorStop(0, '#f7e8c4'); sky.addColorStop(1, '#f2dcb0');
+  const sky = grad(ctx, 0, TOP_H + BANNER_H, 0, 400, [[0,'#f7e8c4'],[1,'#f2dcb0']]);
+
   ctx.fillStyle = sky; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
   ctx.fillStyle = '#8fbf6a'; ctx.beginPath();
   ctx.moveTo(0, 330);
   for (let x = 0; x <= W; x += 80) ctx.quadraticCurveTo(x + 40, 296 + (x / 80 % 2) * 18, x + 80, 330);
   ctx.lineTo(W, 380); ctx.lineTo(0, 380); ctx.closePath(); ctx.fill();
-  const earth = ctx.createLinearGradient(0, 360, 0, BOT_Y);
-  earth.addColorStop(0, '#dcb98a'); earth.addColorStop(1, '#c9a26e');
+  const earth = grad(ctx, 0, 360, 0, BOT_Y, [[0,'#dcb98a'],[1,'#c9a26e']]);
+
   ctx.fillStyle = earth; ctx.fillRect(0, 360, W, BOT_Y - 360);
   for (const [px, ps] of [[330, 1], [560, 0.8], [820, 0.92], [1050, 0.72]]) {
     ctx.fillStyle = '#6a4a2c'; ctx.fillRect(px - 4, 300, 8, 34);
@@ -422,8 +487,8 @@ export function drawYard(ctx, w) {
   yardGoat(ctx, 904, 582, 1.22, '#cbb89a'); yardGoat(ctx, 998, 604, 1.02, '#9a8a76');
   ctx.fillStyle = '#8a6a44'; ctx.fillRect(618, 428, 180, 9);
   yardHive(ctx, 700, 414, 0.92); yardHive(ctx, 762, 420, 0.8); yardHive(ctx, 646, 422, 0.72);
-  const pond = ctx.createLinearGradient(1040, 540, 1280, BOT_Y);
-  pond.addColorStop(0, '#5db8b0'); pond.addColorStop(1, '#357a76');
+  const pond = grad(ctx, 1040, 540, 1280, BOT_Y, [[0,'#5db8b0'],[1,'#357a76']]);
+
   ctx.fillStyle = pond; ctx.beginPath();
   ctx.moveTo(1052, BOT_Y); ctx.quadraticCurveTo(1040, 576, 1130, 556);
   ctx.lineTo(W, 556); ctx.lineTo(W, BOT_Y); ctx.closePath(); ctx.fill();
@@ -437,8 +502,8 @@ export function drawYard(ctx, w) {
   ctx.fillStyle = '#9ab8bc'; ctx.beginPath();
   ctx.moveTo(1144, 596); ctx.lineTo(1128, 584); ctx.lineTo(1132, 602); ctx.closePath(); ctx.fill();
   circ(ctx, 1178, 586, 2.6, '#3a4a4a');
-  pill(ctx, 326, 372, `Geese · ${L.eggs} eggs in the basket`);
-  pill(ctx, 326, 404, 'Marta · goose keeper');
+  pill(ctx, 386, 372, `Geese · ${L.eggs} eggs in the basket`);
+  pill(ctx, 386, 404, 'Marta · goose keeper');
   pill(ctx, 700, 372, 'Bees · honey on sunny days');
   pill(ctx, 700, 528, 'Pigs · clear spoiled rows · sold at the fair');
   pill(ctx, 934, 424, `Goats · browse the steep bank · milk daily`);
@@ -461,9 +526,19 @@ export function drawYard(ctx, w) {
   }
   ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 15.5px ${SANS}`;
   ctx.fillText(d.honeyLine, 936, 286);
+  paper(ctx, 14, 278, 272, 104, 12);
+  ctx.fillStyle = PAL.inkBrown; ctx.font = `bold 17px ${SERIF}`;
+  ctx.fillText('Yard inventory', 30, 304);
+  ctx.font = `bold 15.5px ${SANS}`;
+  ctx.fillText(`Geese ${L.geese} · Goats ${L.goats} · Pigs ${L.pigs}`, 30, 330);
+  ctx.fillText(`Hives ${L.hives} · Trout ${L.trout} · Eggs ${L.eggs}`, 30, 354);
+  ctx.fillStyle = PAL.profit;
+  ctx.fillText(`Honey ${L.honey} jars · milk daily`, 30, 378);
+  giantBanner(ctx, `${d.eggs} GOOSE EGGS: ${num(d.now)} NOW`,
+    `or ${num(d.later)} salt-cured in ${d.nights} nights · ${d.honeyLine}`, 300, 96, 602);
+  rivalBoard(ctx, w, 14, 96);
   headlineBanner(ctx, d.headline);
 }
-// Lantern Fair: the village square at dusk, once a season
 function fairFigure(ctx, x, y, s, coat, hat) {
   ell(ctx, x, y + 2, 30 * s, 7 * s, 'rgba(20,12,30,.35)');
   ctx.fillStyle = coat; rr(ctx, x - 17 * s, y - 74 * s, 34 * s, 76 * s, 13 * s); ctx.fill();
@@ -507,8 +582,8 @@ function fairPrice(ctx, x, y, text, hot) {
 }
 export function drawFair(ctx, w) {
   const f = computeFair(w);
-  const sky = ctx.createLinearGradient(0, TOP_H + BANNER_H, 0, 470);
-  sky.addColorStop(0, '#2c2a52'); sky.addColorStop(0.55, '#6a4470'); sky.addColorStop(1, '#e08a4e');
+  const sky = grad(ctx, 0, TOP_H + BANNER_H, 0, 470, [[0,'#2c2a52'],[0.55,'#6a4470'],[1,'#e08a4e']]);
+
   ctx.fillStyle = sky; ctx.fillRect(0, TOP_H + BANNER_H, W, BOT_Y - TOP_H - BANNER_H);
   circ(ctx, 1172, 132, 26, '#f7ecd2'); circ(ctx, 1160, 124, 22, '#3a3464');
   ctx.fillStyle = '#33264a';
@@ -517,8 +592,8 @@ export function drawFair(ctx, w) {
     ctx.beginPath(); ctx.moveTo(hx - 8, 330 - hh); ctx.lineTo(hx + hw / 2, 268 - hh); ctx.lineTo(hx + hw + 8, 330 - hh); ctx.closePath(); ctx.fill();
     for (let i = 0; i < 6; i++) { ctx.fillStyle = '#f2b01e'; ctx.fillRect(hx + 18 + (i % 3) * (hw / 3.2), 348 - hh + Math.floor(i / 3) * 42, 15, 19); ctx.fillStyle = '#33264a'; }
   }
-  const gnd = ctx.createLinearGradient(0, 470, 0, BOT_Y);
-  gnd.addColorStop(0, '#7a5a6e'); gnd.addColorStop(1, '#4a3550');
+  const gnd = grad(ctx, 0, 470, 0, BOT_Y, [[0,'#7a5a6e'],[1,'#4a3550']]);
+
   ctx.fillStyle = gnd; ctx.fillRect(0, 470, W, BOT_Y - 470);
   fairStall(ctx, 36, 272, '#c95a7a', 'MARTA VANE');
   for (let i = 0; i < 6; i++) fairJar(ctx, 76 + i * 40, 386, i % 2 ? '#d93a3a' : '#e8a81c', '#8a6a44');
@@ -586,5 +661,8 @@ export function drawFair(ctx, w) {
     ctx.fillStyle = PAL.profit; ctx.font = `bold 15.5px ${SANS}`; ctx.fillText(opt.detail, 98, oy + 19);
     oy += 48;
   }
+  giantBanner(ctx, `DROP JAM ${f.martaJam - 4}: ${num(f.drop)} TONIGHT`,
+    `hold jam at ${f.jamPrice}: ${num(f.hold)} · saffron x${f.vials} pays double`, 406, 96, 572);
+  rivalBoard(ctx, w, 994, 96);
   headlineBanner(ctx, f.headline);
 }

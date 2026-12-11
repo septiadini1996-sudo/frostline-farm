@@ -10,11 +10,7 @@ const BRANCHES = [
 export const UPGRADES = [];
 for (const [branch, stat, count, names] of BRANCHES)
   for (let i = 0; i < count; i++)
-    UPGRADES.push({
-      id: `${branch.toLowerCase().replace(/[^a-z]+/g, '-')}-${i + 1}`,
-      name: names.split(',')[i], branch, stat, tier: i + 1,
-      cost: 60 + i * 55 + (i * i) * 6,
-      amount: stat === 'energy' ? 4 : 2,
-      effect: stat === 'energy' ? '+4 daily energy' : `+2% ${stat}`,
-    });
+    UPGRADES.push({ id: `${branch.toLowerCase().replace(/[^a-z]+/g, '-')}-${i + 1}`,
+      name: names.split(',')[i], branch, stat, tier: i + 1, cost: 60 + i * 55 + i * i * 6,
+      amount: stat === 'energy' ? 4 : 2, effect: stat === 'energy' ? '+4 daily energy' : `+2% ${stat}` });
 export const upgradeById = (id) => UPGRADES.find(u => u.id === id);

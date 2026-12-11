@@ -1,5 +1,3 @@
-// FROSTLINE entry: render loop, screens (play / ledger / almanac), and the
-// deterministic ?shot= scenes the dossier screenshots are taken from.
 import { W, H } from './config.js';
 import { newWorld, computeDecision } from './world.js';
 import { drawSky, drawFarmstead, drawTerraces, drawFarmer, drawStream, drawWeatherFx, pill, drawRightProps } from './render.js';
