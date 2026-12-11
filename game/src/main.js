@@ -1,6 +1,6 @@
 // FROSTLINE entry: render loop, screens (play / ledger / almanac), and the
 // deterministic ?shot= scenes the dossier screenshots are taken from.
-import { W, H, sat } from './config.js';
+import { W, H } from './config.js';
 import { newWorld, computeDecision } from './world.js';
 import { drawSky, drawFarmstead, drawTerraces, drawFarmer, drawStream, drawWeatherFx, pill, drawRightProps } from './render.js';
 import { drawTopBar, drawStakesBanner, drawDecisionPanel, drawBottomBar, drawFooter, drawLedger, drawAlmanac, drawYard } from './panels.js';
@@ -9,23 +9,7 @@ import { bindInput } from './input.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-// v3.8 saturation grade at the paint boundary: every flat colour and
-// gradient stop the scenes author is pushed to the rival's vibrancy
-// class (richer greens, warmer earth, stronger banner red), creams
-// untouched — deterministic, unlike a CSS/canvas filter pass.
-for (const prop of ['fillStyle', 'strokeStyle']) {
-  const native = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, prop);
-  Object.defineProperty(ctx, prop, {
-    get: () => native.get.call(ctx),
-    set: (v) => native.set.call(ctx, typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? sat(v) : v),
-  });
-}
-const rawGradient = ctx.createLinearGradient.bind(ctx);
-ctx.createLinearGradient = (...args) => {
-  const grad = rawGradient(...args), rawStop = grad.addColorStop.bind(grad);
-  grad.addColorStop = (at, colour) => rawStop(at, /^#[0-9a-f]{6}$/i.test(colour) ? sat(colour) : colour);
-  return grad;
-};
+// v3.9: natural v3.7 palette, painted exactly as authored — no grade.
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
 

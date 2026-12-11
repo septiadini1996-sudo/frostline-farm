@@ -1,4 +1,4 @@
-// FROSTLINE constants (v3.8): canvas, raised wide terraces above a broad
+// FROSTLINE constants (v3.9): canvas, raised wide terraces above a broad
 // meltwater river, 96 crops x 6 growth stages (576 drawings), 84 recipes
 // on 7 shelves, tools, palette. Every count printed on screen derives
 // from these tables, so the dossier arithmetic multiplies out: 96 x 6 = 576.
@@ -91,27 +91,12 @@ const FAMILY_TABLE = [
   ]],
 ];
 export const FAMILIES = FAMILY_TABLE.map(([fam, crops]) => [fam, crops.map(c => c[0])]);
-// v3.8 saturation grade: push every authored colour toward the rival's
-// vibrancy class — richer greens, warmer earth, stronger reds — while
-// creams and near-blacks stay put so panels still glow against the world.
-export function sat(hex, amt = 1.45) {
-  const n = parseInt(hex.slice(1), 16);
-  let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
-  if (mx === mn || l < 0.12 || l > 0.88) return hex;
-  const d = mx - mn, s = Math.min(1, (l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn)) * amt + 0.05);
-  let h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  h /= 6;
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
-  const hue = (t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
-  r = hue(h + 1 / 3); g = hue(h); b = hue(h - 1 / 3);
-  const to = (v) => Math.round(v * 255).toString(16).padStart(2, '0');
-  return `#${to(r)}${to(g)}${to(b)}`;
-}
+// v3.9: crop colours exactly as authored in the family table — the
+// natural v3.7 palette, no saturation grade anywhere in the pipeline.
 export const CROPS = [];
 FAMILY_TABLE.forEach(([fam, crops], fi) => crops.forEach(([id, name, leaf, fruit, kind, hardy], ci) => {
   const i = fi * 8 + ci;
-  CROPS.push({ id, name, family: fam, kind, leaf: sat(leaf), fruit: sat(fruit), hardy,
+  CROPS.push({ id, name, family: fam, kind, leaf, fruit, hardy,
     days: 3 + (i * 7) % 4, seed: 4 + (i * 3) % 11,
     price: 11 + (i * 13) % 42 + (kind === 'flower' ? 12 : 0) });
 }));
@@ -198,9 +183,9 @@ export const WEATHERS = [
 ];
 export const PAL = {
   barBrown: '#4a2c17', barBrown2: '#5b3a1f', cream: '#f7ecd2', creamDim: '#e8d9b8',
-  inkBrown: '#4a2c17', soil: sat('#7a4a2a'), soilDark: sat('#5f3820'), soilLight: sat('#96603a'),
-  stone: '#9a8d7d', stoneDark: '#7a6e5e', grass: sat('#7fae4c'), grassDark: sat('#5d8f3e'),
-  teal: sat('#4d9a94'), tealDeep: sat('#357a76'), skyCream: '#f3e3bc', skyStorm: '#b9b4a4',
-  red: sat('#c63a2e', 1.6), gold: sat('#e8a81c'), frost: '#eaf4fb', frostBlue: sat('#bcdcf2'),
+  inkBrown: '#4a2c17', soil: '#7a4a2a', soilDark: '#5f3820', soilLight: '#96603a',
+  stone: '#9a8d7d', stoneDark: '#7a6e5e', grass: '#7fae4c', grassDark: '#5d8f3e',
+  teal: '#4d9a94', tealDeep: '#357a76', skyCream: '#f3e3bc', skyStorm: '#b9b4a4',
+  red: '#c63a2e', gold: '#e8a81c', frost: '#eaf4fb', frostBlue: '#bcdcf2',
 };
 export const FOOTER = '96 crops · 576 drawings · 84 recipes · 144 upgrades · 123 medals · 13 crafts x 9 ranks = 117 · 144 orders';
