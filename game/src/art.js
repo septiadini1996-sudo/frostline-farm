@@ -1,9 +1,4 @@
-// FROSTLINE art layer (v2): shaded storybook drawing primitives — organic
-// leaves, two-tone shading with warm rim light, illustrated icons and the
-// farmer character. Everything deterministic: variation comes from a seed
-// hash of position, never Math.random, so dossier captures stay identical.
-
-// ---- colour helpers ----
+// colour helpers
 export function shade(hex, f) {
   const n = parseInt(hex.slice(1), 16);
   const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * f)));
@@ -24,16 +19,13 @@ export function circ(ctx, x, y, r, fill) { ell(ctx, x, y, r, r, fill); }
 export function tri(ctx, x1, y1, x2, y2, x3, y3, fill) {
   ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath(); ctx.fill();
 }
-// soft contact shadow grounding an object: ellipse #3B2A1E at 0.18
 export function shadow(ctx, x, y, rx, ry = rx * 0.24, a = 0.18) {
   ell(ctx, Math.round(x), Math.round(y), rx, ry, `rgba(59,42,30,${a})`);
 }
-// uniform icon/plant outline: 1.5px dark brown at 1x
 export const OUTLINE = '#3B2A1E';
 export function outlinePath(ctx, width = 1.5) {
   ctx.strokeStyle = OUTLINE; ctx.lineWidth = width; ctx.stroke();
 }
-// one shaded leaf: dark base, lit top, centre vein, warm rim on the sun side
 export function leaf(ctx, x, y, len, wid, ang, color) {
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(ang);
   ctx.fillStyle = shade(color, 0.72);
@@ -53,7 +45,6 @@ export function leaf(ctx, x, y, len, wid, ang, color) {
   ctx.beginPath(); ctx.moveTo(1, 0); ctx.quadraticCurveTo(len * 0.5, -wid * 0.08, len * 0.94, -wid * 0.04); ctx.stroke();
   ctx.restore();
 }
-// round shaded fruit/berry with highlight + bounce light
 export function orb(ctx, x, y, r, color) {
   circ(ctx, Math.round(x), Math.round(y), r, shade(color, 0.74));
   ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.5;
@@ -68,9 +59,7 @@ function stem(ctx, x, y, tx, ty, bend, color, wdt) {
   ctx.quadraticCurveTo((x + tx) / 2 + bend, (y + ty) / 2, tx, ty); ctx.stroke();
   ctx.lineCap = 'butt';
 }
-
-// ---- crops: 80 species x 6 stages, organic and distinct ----
-// stage 0 seed · 1 sprout · 2 leafy · 3 flowering · 4 ripe · 5 gone to seed
+// crops: 80 species x 6 stages, organic and distinct
 export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
   const L = crop.leaf, F = crop.fruit, j = (k) => (hash(seed, k) - 0.5);
   shadow(ctx, x, y + 2 * s, 15 * s, 4 * s, 0.2);
@@ -252,7 +241,6 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
     }
     return;
   }
-
   if (crop.kind === 'fruit') { // apple / plum: young orchard tree, laden boughs
     stem(ctx, x, y, x + j(6) * 4 * s, y - H * 0.62, 3 * s, '#6b4426', 5.4 * s);
     stem(ctx, x, y - H * 0.4, x - 13 * s, y - H * 0.78, -4 * s, '#6b4426', 3.4 * s);
@@ -285,7 +273,6 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
     }
     return;
   }
-  // leafy greens / herb sprigs
   if (crop.kind === 'leafy') { // kale / spinach / chard ruffle
     for (let i = 0; i < 8; i++) {
       const a = -2.9 + i * 0.4 + j(i) * 0.14;
@@ -306,14 +293,12 @@ export function drawCropRich(ctx, crop, stage, x, y, s = 1, seed = 0) {
       circ(ctx, x + dx + j(i * 4 + b) * 5 * s, top - b * 2.6 * s, 2.3 * s, b % 2 ? F : shade(F, 1.15));
   }
 }
-
-// ---- farmer: the character (bigger than kiencx's figure, face, layers) ----
+// farmer: the character (bigger than kiencx's figure, face, layers)
 export function drawFarmerRich(ctx, x, y, s, tool, swing) {
   const sw = swing > 0 ? Math.sin(swing * Math.PI) : 0;
   shadow(ctx, x + 4 * s, y + 3 * s, 30 * s, 7 * s, 0.3);
   const lean = -sw * 0.16;
   ctx.save(); ctx.translate(x, y); ctx.rotate(lean); ctx.scale(s, s);
-  // legs: trousers with cuffs, boots with soles and highlights
   for (const [lx, ph] of [[-13, 0], [5, 1]]) {
     ctx.fillStyle = ph ? '#54648a' : '#46587c';
     rr(ctx, lx, -40, 13, 34, 5); ctx.fill();
@@ -323,7 +308,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
     ctx.fillStyle = '#6e4525'; rr(ctx, lx - 2, -8, 17, 3.4, 2); ctx.fill();
     ctx.fillStyle = '#2e1c0e'; ctx.fillRect(lx - 2, -1.6, 17, 2);
   }
-  // coat: shaded body, fur collar, belt, apron, buttons, pocket
   const coat = ctx.createLinearGradient(-20, -92, 22, -34);
   coat.addColorStop(0, '#c95f43'); coat.addColorStop(0.55, '#b5533c'); coat.addColorStop(1, '#93402b');
   ctx.fillStyle = coat; rr(ctx, -20, -92, 42, 58, 13); ctx.fill();
@@ -335,7 +319,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
   ctx.fillStyle = '#5b3a1f'; ctx.fillRect(-20, -40, 42, 7); // belt
   ctx.fillStyle = '#e8a81c'; rr(ctx, -3, -39.4, 9, 5.6, 2); ctx.fill();
   for (const by of [-84, -76]) circ(ctx, 15, by, 2.2, '#f2d8a8');
-  // scarf with tail
   ctx.fillStyle = '#4d9a94'; rr(ctx, -13, -98, 30, 10, 5); ctx.fill();
   ctx.fillStyle = '#357a76'; rr(ctx, -13, -92, 30, 4, 2); ctx.fill();
   ctx.beginPath(); ctx.moveTo(12, -90); ctx.quadraticCurveTo(24 + sw * 6, -76, 18 + sw * 8, -62);
@@ -343,11 +326,9 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
   ctx.fillStyle = '#43918b'; ctx.fill();
   ctx.strokeStyle = '#f7ecd2'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(10, -66); ctx.lineTo(17 + sw * 8, -64); ctx.stroke();
-  // far arm (behind, holding basket strap when harvesting)
   ctx.strokeStyle = '#9c4630'; ctx.lineCap = 'round'; ctx.lineWidth = 11;
   ctx.beginPath(); ctx.moveTo(16, -84); ctx.quadraticCurveTo(30, -66, 27, -48); ctx.stroke();
   circ(ctx, 27, -46, 6, '#e8b48a');
-  // head: big, face, hair bun, ears, cheeks
   circ(ctx, 2, -112, 17, '#e8b48a');
   ell(ctx, -3, -118, 11, 9, '#f2c49c'); // lit side
   circ(ctx, -15, -110, 4.6, '#e0a878'); circ(ctx, 19, -110, 4.6, '#e0a878'); // ears
@@ -355,7 +336,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
   ctx.fillStyle = '#7d4729';
   ctx.beginPath(); ctx.arc(2, -114, 17, Math.PI * 1.02, Math.PI * 1.98); ctx.fill(); // hair cap
   ctx.beginPath(); ctx.arc(-6, -124, 8, Math.PI, Math.PI * 1.9); ctx.fill();
-  // eyes looking down-left at the work, brows, nose, smile, cheeks
   for (const ex of [-6, 7]) {
     ell(ctx, ex, -110, 3.4, 4.2, '#fffaf0');
     circ(ctx, ex - 1.2, -108.6, 2.1, '#33241a');
@@ -369,7 +349,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
   ctx.beginPath(); ctx.arc(1, -100, 6.4, 0.25, Math.PI - 0.7); ctx.stroke();
   ell(ctx, -11, -102, 4.6, 3, 'rgba(232,120,110,.55)');
   ell(ctx, 13, -102, 4.6, 3, 'rgba(232,120,110,.45)');
-  // wide straw hat with band, weave rings, underside shade
   ell(ctx, 2, -124, 30, 8.5, '#c9a45c');
   ell(ctx, 2, -126.5, 30, 8.5, '#e8c766');
   ctx.strokeStyle = 'rgba(160,120,50,.55)'; ctx.lineWidth = 1.6;
@@ -379,7 +358,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
   ctx.fillStyle = '#c63a2e'; ctx.fillRect(-14, -131, 32, 6.4);
   ctx.fillStyle = '#e05244'; ctx.fillRect(-14, -131, 32, 2.4);
   circ(ctx, 14, -128, 3.6, '#f2a7c3'); circ(ctx, 14, -128, 1.6, '#f2b01e'); // hat flower
-  // near arm + tool, mid-swing
   const hx = -34 - sw * 16, hy = -30 + sw * 14;
   ctx.strokeStyle = '#b5533c'; ctx.lineWidth = 12;
   ctx.beginPath(); ctx.moveTo(-14, -84); ctx.quadraticCurveTo(-30, -62, hx + 20, hy - 18); ctx.stroke();
@@ -410,7 +388,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
     drawBasketIcon(ctx, hx + 8, hy - 2, 1.5);
   } else { // hand plough: twin handles, steel share, soil ribbon turning
     const px = hx - 6, py = hy + 16; // share point in the furrow
-    // turned-earth ribbon curling off the mouldboard
     ctx.fillStyle = '#4a2c17';
     ctx.beginPath(); ctx.moveTo(px + 4, py);
     ctx.quadraticCurveTo(px - 30, py - 16 - sw * 8, px - 52, py + 2);
@@ -419,7 +396,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
     ctx.strokeStyle = 'rgba(255,214,150,.8)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(px + 2, py - 2);
     ctx.quadraticCurveTo(px - 28, py - 15 - sw * 8, px - 50, py); ctx.stroke();
-    // wooden frame: beam + two handles up to the hands
     ctx.strokeStyle = '#7a4a2a'; ctx.lineWidth = 7;
     ctx.beginPath(); ctx.moveTo(px + 26, py - 4); ctx.lineTo(px - 2, py); ctx.stroke();
     ctx.lineWidth = 5.6;
@@ -427,7 +403,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
     ctx.beginPath(); ctx.moveTo(px + 16, py - 3); ctx.lineTo(hx + 34, hy - 26); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,230,190,.5)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(px + 7, py - 4); ctx.lineTo(hx + 25, hy - 35); ctx.stroke();
-    // steel share + mouldboard
     const steel = ctx.createLinearGradient(px - 26, py - 14, px + 14, py + 6);
     steel.addColorStop(0, '#eef2f6'); steel.addColorStop(0.55, '#b9c4d0'); steel.addColorStop(1, '#7e8b99');
     ctx.fillStyle = steel;
@@ -442,8 +417,7 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
   }
   ctx.restore();
 }
-
-// ---- illustrated icons (tools, basket, medal, weather, coin) ----
+// illustrated icons (tools, basket, medal, weather, coin)
 export function drawBasketIcon(ctx, x, y, s = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   orb(ctx, -8, -13, 6.4, '#d93a3a'); orb(ctx, 5, -15, 6.8, '#e8c766'); orb(ctx, 13, -11, 5.4, '#e8842c');
@@ -468,7 +442,6 @@ export function drawToolIconRich(ctx, id, x, y, s = 1) {
   steel.addColorStop(0, '#eef2f6'); steel.addColorStop(0.55, '#c3ccd6'); steel.addColorStop(1, '#8d99a6');
   ctx.lineCap = 'round';
   if (id === 'plough' || id === 'hoe') {
-    // hand plough icon: twin handles, beam, steel share in dark furrow
     ctx.strokeStyle = '#4a2c17'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(-20, 17); ctx.quadraticCurveTo(0, 12, 20, 17); ctx.stroke();
     ctx.strokeStyle = wood; ctx.lineWidth = 5.4;

@@ -2,5 +2,5 @@
   { "name": "1-cover.jpg", "query": "?shot=cover" },
   { "name": "2-yard.jpg", "query": "?shot=yard" },
   { "name": "3-ledger.jpg", "query": "?shot=ledger" },
-  { "name": "4-almanac.jpg", "query": "?shot=almanac" }
+  { "name": "4-fair.jpg", "query": "?shot=fair" }
 ]

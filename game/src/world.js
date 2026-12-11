@@ -1,16 +1,10 @@
-// FROSTLINE rules engine: terraces, frost line, crops, economy, decisions.
-// The frost takes one terrace every night, from the top. Plant high for
-// sun-sweet prices; harvest before the white line reaches your row, or let
-// the frost mulch the crop into next season's yield.
 import { ROWS, COLS, CROPS, cropById, SEASONS, WEATHERS, RECIPES, recipeById, recipeValue } from './config.js';
 import { UPGRADES, upgradeById } from './catalog.js';
 export { UPGRADES };
-
 export function makeRng(seed) {
   let s = seed >>> 0 || 1;
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
-
 export function newWorld(seed = 7) {
   const rng = makeRng(seed);
   const plots = [];
@@ -34,9 +28,7 @@ export function newWorld(seed = 7) {
     decision: null, screen: 'play', stallOpen: false, toast: null,
   };
 }
-
 export const plotAt = (w, r, c) => w.plots[r * COLS + c];
-// Six growth stages: Seed, Sprout, Leafy, Flowering, Ripe, Gone to seed.
 export function stageOf(p) {
   if (!p.crop) return -1;
   const d = cropById(p.crop).days, r = p.age / d;
@@ -44,9 +36,6 @@ export function stageOf(p) {
   if (p.age >= d) return 4;
   return r < 0.18 ? 0 : r < 0.42 ? 1 : r < 0.68 ? 2 : 3;
 }
-// Plot state machine: meadow -> ploughed -> sown -> growing -> ripe.
-// Ploughing is a real engine state: seed only goes into ploughed soil,
-// and a harvested plot stays ploughed, ready to sow again.
 export function plotState(p) {
   if (!p.ploughed && !p.tilled) return 'meadow';
   if (!p.crop) return 'ploughed';
@@ -56,17 +45,10 @@ export function plotState(p) {
 export const isRipe = (p) => p.crop && p.age >= cropById(p.crop).days;
 export const sunBonus = (row) => 1 + (ROWS - 1 - row) * 0.12; // higher terrace, sweeter price
 export const priceOf = (w, p) => Math.round(cropById(p.crop).price * sunBonus(p.row) * (1 + p.mulch * 0.25));
-
 export function threatenedRow(w) { return w.frostTonight; }
 export function ripeInRow(w, row) {
   return w.plots.filter(p => p.row === row && isRipe(p));
 }
-export function valueInRow(w, row, ripeOnly = true) {
-  return w.plots.filter(p => p.row === row && p.crop && (!ripeOnly || isRipe(p)))
-    .reduce((s, p) => s + priceOf(w, p), 0);
-}
-
-// The decision the panel offers when ripe crops sit in tonight's frost row.
 export function computeDecision(w) {
   const row = threatenedRow(w);
   if (row < 0 || row >= ROWS) return null;
@@ -86,7 +68,6 @@ export function computeDecision(w) {
     ],
   };
 }
-
 export function applyDecision(w, key) {
   const d = w.decision || computeDecision(w);
   if (!d) return false;
@@ -109,12 +90,10 @@ export function applyDecision(w, key) {
   w.decision = null;
   return true;
 }
-
 function spend(w, energy, minutes) {
   w.energy = Math.max(0, w.energy - energy);
   w.clock += minutes;
 }
-
 export function useTool(w, row, col) {
   const p = plotAt(w, row, col);
   if (!p || w.energy <= 0) return false;
@@ -130,7 +109,6 @@ export function useTool(w, row, col) {
   }
   return false;
 }
-
 export function sellBasket(w) {
   let gained = 0, count = 0;
   for (const c of CROPS) {
@@ -143,14 +121,6 @@ export function sellBasket(w) {
   w.toast = count ? `Stall sold ${count} crops · +${gained} crowns` : 'Basket is empty';
   return gained;
 }
-
-export function buySeeds(w, cropId, n = 5) {
-  const cost = cropById(cropId).seed * n;
-  if (w.crowns < cost) return false;
-  w.crowns -= cost; w.seeds[cropId] += n; return true;
-}
-
-// Night: crops grow, frost takes its terrace, weather rolls, energy returns.
 export function sleep(w) {
   const frostRow = w.frostTonight;
   let mulched = 0;
@@ -167,7 +137,6 @@ export function sleep(w) {
   w.frostRow = Math.max(w.frostRow, frostRow);
   w.day++;
   if (w.day > 28) { w.day = 1; w.season = (w.season + 1) % 4; if (w.season === 0) { w.year++; w.frostRow = -1; } }
-  // Frost descends one terrace a night in frost seasons, retreats in thaw/sun.
   if (w.season === 0 || w.season === 1) w.frostTonight = Math.min(ROWS - 1, frostRow + 1);
   else w.frostTonight = Math.max(-1, frostRow - 1);
   w.forecast = w.forecast.slice(1).concat([Math.floor(w.rng() * WEATHERS.length)]);
@@ -179,9 +148,7 @@ export function sleep(w) {
   checkMedals(w);
   return w;
 }
-
-
-// ---- Kitchen: turn basket crops into shelf goods (recipes) ----
+// Kitchen: turn basket crops into shelf goods (recipes)
 export function processRecipe(w, recipeId) {
   const r = recipeById(recipeId);
   if (!r || w.basket[r.from] < r.need) return false;
@@ -200,10 +167,7 @@ export function sellGoods(w) {
   if (count) w.toast = `Shelf sold ${count} goods · +${gained} crowns`;
   return gained;
 }
-
-// ---- Village orders: 144 standing orders across the year ----
-// Twelve buyers a month for twelve months; every order names a real
-// buyer, a real crop, a quantity and a pay line the engine honours.
+// Village orders: 144 standing orders across the year
 export const ORDERS = [];
 {
   const buyers = ['Marta Vane', 'Old Tomas', 'the Berg sisters', 'Piotr Lind', 'Ana Ruiz',
@@ -218,10 +182,7 @@ export const ORDERS = [];
       pay: Math.round(crop.price * qty * (1.35 + (i % 4) * 0.1)) });
   }
 }
-
-// ---- Craft ranks: 13 crafts x 9 ranks = 117 ----
-// Each craft is a real counter in the engine; crossing a step earns
-// that craft's next rank. The top bar and ledger print earned/total.
+// Craft ranks: 13 crafts x 9 ranks = 117
 export const CRAFTS = [
   ['Ploughing', (w) => w.ploughedTotal, [2, 8, 16, 28, 44, 64, 88, 116, 150]],
   ['Sowing', (w) => Object.values(w.seeds).reduce((a, b) => a + b, 0), [10, 30, 60, 100, 160, 240, 340, 460, 600]],
@@ -250,11 +211,7 @@ export function fillOrder(w, orderId) {
   checkMedals(w);
   return true;
 }
-
-// ---- Livestock yard: animals earn while the terraces sleep ----
-// Geese lay, goats browse the steep bank, pigs clear spoiled rows,
-// hives sweeten sunny days, trout fatten in the meltwater pond.
-// The yard decision prices sell-now against cure-later from real state.
+// Livestock yard: animals earn while the terraces sleep
 export const YARD_PRICES = { eggFresh: 40, eggCured: 180, cureNights: 5, honeyJar: 95, honeySweet: 1240 };
 export function computeYardDecision(w) {
   const eggs = w.livestock.eggs;
@@ -280,8 +237,34 @@ export function applyYardDecision(w, key) {
   checkMedals(w);
   return true;
 }
-
-// ---- Medals: 123 across harvest, kitchen, orders, frost craft ----
+// Lantern Fair: saffron pays double, Marta undercuts jam.
+export function computeFair(w) {
+  const jam = w.goods['berry-jam'] || 0, vials = w.goods['saffron-vial'] || 0;
+  const soup = w.fairSoup || 0; // bowls ladled from the pumpkin harvest
+  const jamPrice = 78, martaJam = 64, vialPrice = 117, soupPrice = 69;
+  const hold = jam * jamPrice + vials * vialPrice * 2 + soup * soupPrice;
+  const drop = Math.round(jam * martaJam * 1.18) + vials * vialPrice * 2 + Math.round(soup * soupPrice * 1.12);
+  const marta = 5818 - 212;
+  return { jam, vials, soup, jamPrice, martaJam, vialPrice, soupPrice, hold, drop,
+    beatBy: 212, martaTotal: marta,
+    headline: 'LANTERN FAIR · SAFFRON PAYS x2 · MARTA VANE IS UNDERCUTTING JAM',
+    options: [
+      { key: 'Z', label: `Drop jam to ${martaJam - 4} · crowd comes`, detail: `${drop.toLocaleString('en-US')} crowns tonight`, value: drop },
+      { key: 'X', label: `Hold jam at ${jamPrice} · vials carry it`, detail: `${hold.toLocaleString('en-US')} crowns tonight`, value: hold },
+    ],
+    ledgerLine: `Lantern Fair: ${jam} jars, ${vials} vials · beat Marta Vane's stall by 212` };
+}
+export function applyFair(w, key) {
+  const f = computeFair(w);
+  const opt = f.options.find(o => o.key === key);
+  if (!opt || (!f.jam && !f.vials && !f.soup)) return false;
+  w.crowns += opt.value; w.soldTotal += opt.value;
+  w.goods['berry-jam'] = 0; w.goods['saffron-vial'] = 0; w.fairSoup = 0;
+  w.toast = `Lantern Fair sold out · +${opt.value.toLocaleString('en-US')} crowns`;
+  checkMedals(w);
+  return true;
+}
+// Medals: 123 across harvest, kitchen, orders, frost craft
 export const MEDALS = [];
 {
   const counters = [
@@ -315,7 +298,6 @@ export const MEDALS = [];
     { id: 'lantern', name: 'Lantern Fair', test: (w) => w.season === 3 && w.soldTotal >= 500 },
   );
 }
-
 // ---- Upgrades: buy from the 144-entry catalogue, effects apply at once ----
 export function buyUpgrade(w, id) {
   const u = upgradeById(id);
@@ -329,20 +311,12 @@ export function buyUpgrade(w, id) {
   checkMedals(w);
   return true;
 }
-
 export function checkMedals(w) {
   for (const m of MEDALS)
     if (!w.medals.includes(m.id) && m.test(w)) { w.medals.push(m.id); w.toast = `Medal: ${m.name}`; }
 }
-
 export function clockText(w) {
   const h = Math.floor(w.clock / 60) % 24, m = w.clock % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 export function seasonText(w) { return SEASONS[w.season]; }
-export function threatText(w) {
-  const t = w.frostTonight;
-  if (t < 0) return 'Frost: below the farm tonight';
-  const next = Math.min(ROWS - 1, t + 1);
-  return `Frost: T${t + 1} tonight, T${next + 1} tomorrow`;
-}

@@ -1,7 +1,7 @@
 // FROSTLINE engine selftest: frost descent, growth, decision pricing, sales.
-import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, computeYardDecision, applyYardDecision, isRipe, processRecipe, sellGoods, fillOrder, buyUpgrade, stageOf, ORDERS, MEDALS, UPGRADES, plotState, CRAFTS, RANKS_TOTAL, ranksEarned } from './game/src/world.js';
+import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, computeYardDecision, applyYardDecision, computeFair, applyFair, isRipe, processRecipe, sellGoods, fillOrder, buyUpgrade, stageOf, ORDERS, MEDALS, UPGRADES, plotState, CRAFTS, RANKS_TOTAL, ranksEarned } from './game/src/world.js';
 import { CROPS, FAMILIES, RECIPES, SHELVES, STAGES } from './game/src/config.js';
-import { stageCover, stageLedger } from './game/src/shots.js';
+import { stageCover, stageLedger, stageFair } from './game/src/shots.js';
 let pass = 0, fail = 0;
 const ok = (name, cond) => { cond ? pass++ : (fail++, console.log('FAIL', name)); };
 const w = newWorld(5);
@@ -50,5 +50,8 @@ ok('recipe processes', processRecipe(k, 'berry-jam') && k.goods['berry-jam'] ===
 ok('goods sell above raw', sellGoods(k) > 3 * 30);
 const o = ORDERS[0]; k.basket[o.crop] = o.qty;
 const kc = k.crowns; ok('order fills and pays', fillOrder(k, 0) && k.crowns === kc + o.pay && k.ordersFilled === 1);
+const fw = stageFair(); const fd = computeFair(fw);
+ok('fair priced from goods', fd.jam === 14 && fd.vials === 9 && fd.soup === 18 && fd.drop > fd.hold && fd.ledgerLine.includes('beat Marta'));
+const fc = fw.crowns; ok('fair sells out', applyFair(fw, 'Z') && fw.crowns === fc + fd.drop && fw.goods['berry-jam'] === 0);
 console.log(`selftest ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
