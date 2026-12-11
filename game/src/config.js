@@ -58,4 +58,4 @@ export const PAL = {
   profit: '#4C8C3A', gold: '#E0A93A', frost: '#F2F8FF', frostBlue: '#A9D3F0',
   frostShadow: '#6E9FC4', sparkle: '#FFFFFF', outline: '#3B2A1E',
 };
-export const FOOTER = '96 crops · 576 drawings · 84 recipes · 144 upgrades · 123 medals · 13 crafts x 9 ranks = 117 · 144 orders';
+export const FOOTER = '96 crops · 576 drawings · 84 recipes · 144 upgrades · 180 medals · 13 crafts x 9 ranks = 117 · 144 orders';

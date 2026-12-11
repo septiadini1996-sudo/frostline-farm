@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-farming-game-20261210-0800/septiadini1996-sudo/frostline-farm/rank.svg)](https://make.fun/bounty/best-farming-game-20261210-0800/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
 [![reward](https://make.fun/badge/best-farming-game-20261210-0800/septiadini1996-sudo/frostline-farm/reward.svg)](https://make.fun/bounty/best-farming-game-20261210-0800?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
 
-# FROSTLINE - the frost takes one terrace every night: terraced alpine farming, 96 crops x 6 stages, 5 animal kinds, 5 tools, 6 terraces, 144 upgrades, 84 recipes, 144 orders, 123 medals, frost decisions, 3 rival farms
+# FROSTLINE - the frost takes one terrace every night: terraced alpine farming, 96 crops x 6 stages, 5 animal kinds, 5 tools, 6 terraces, 144 upgrades, 84 recipes, 144 orders, 180 medals, frost decisions, 3 rival farms
 
 **The frost takes one terrace every night. Plant high for the sun, harvest before the white line.**
 
@@ -20,7 +20,7 @@ frost one night, or let the frost mulch the crop into +25% yield.
 - 96 crops in 12 families x 8 kinds, 6 growth stages each (576 growth drawings)
 - 84 kitchen recipes on 7 shelves x 12: dried, flours & spices, teas & wines,
   pickles & sauces, sweets, crafts, cellar & cure
-- 144 upgrades in 7 branches, 144 village orders, 123 medals, and
+- 144 upgrades in 7 branches, 144 village orders, 180 medals, and
   13 crafts x 9 ranks = 117 craft ranks
 - Wide edge-to-edge terraces over a meltwater valley: frost mill wheel
   turning beside the frost gauge, snow geese, a dock, market cart, well

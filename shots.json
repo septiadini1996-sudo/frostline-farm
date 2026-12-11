@@ -1,6 +1,18 @@
 [
-  { "name": "1-frost.jpg", "query": "?shot=frost" },
-  { "name": "2-loss.jpg", "query": "?shot=loss" },
-  { "name": "3-yard.jpg", "query": "?shot=yard" },
-  { "name": "4-fair.jpg", "query": "?shot=fair" }
+  {
+    "name": "1-frost.jpg",
+    "query": "?shot=frost"
+  },
+  {
+    "name": "2-loss.jpg",
+    "query": "?shot=loss"
+  },
+  {
+    "name": "3-verdict.jpg",
+    "query": "?shot=verdict"
+  },
+  {
+    "name": "4-fair.jpg",
+    "query": "?shot=fair"
+  }
 ]

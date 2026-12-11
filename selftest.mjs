@@ -1,7 +1,7 @@
 // FROSTLINE engine selftest: frost descent, growth, decision pricing, sales.
-import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, computeYardDecision, applyYardDecision, computeFair, applyFair, rivalGap, isRipe, processRecipe, sellGoods, fillOrder, buyUpgrade, stageOf, ORDERS, MEDALS, UPGRADES, plotState, CRAFTS, RANKS_TOTAL, ranksEarned } from './game/src/world.js';
+import { newWorld, plotAt, useTool, sleep, sellBasket, computeDecision, applyDecision, computeYardDecision, applyYardDecision, computeFair, applyFair, computeVerdict, rivalGap, isRipe, processRecipe, sellGoods, fillOrder, buyUpgrade, stageOf, ORDERS, MEDALS, UPGRADES, plotState, CRAFTS, RANKS_TOTAL, ranksEarned } from './game/src/world.js';
 import { CROPS, FAMILIES, RECIPES, SHELVES, STAGES } from './game/src/config.js';
-import { stageCover, stageFair, stageLoss } from './game/src/shots.js';
+import { stageCover, stageFair, stageVerdict, stageLoss } from './game/src/shots.js';
 let pass = 0, fail = 0;
 const ok = (name, cond) => { cond ? pass++ : (fail++, console.log('FAIL', name)); };
 const w = newWorld(5);
@@ -31,7 +31,7 @@ ok('frost descends', f.frostTonight === 1);
 ok('96 crops 12 families x 8', CROPS.length === 96 && FAMILIES.length === 12 && FAMILIES.every(([, ids]) => ids.length === 8));
 ok('576 growth drawings', CROPS.length * STAGES.length === 576 && STAGES.length === 6);
 ok('84 recipes 7 shelves x 12', RECIPES.length === 84 && SHELVES.length === 7 && SHELVES.every(sh => RECIPES.filter(r => r.shelf === sh).length === 12));
-ok('144 upgrades 144 orders 123 medals', UPGRADES.length === 144 && ORDERS.length === 144 && MEDALS.length === 123);
+ok('144 upgrades 144 orders 180 medals', UPGRADES.length === 144 && ORDERS.length === 144 && MEDALS.length === 180);
 ok('13 crafts x 9 ranks = 117', CRAFTS.length === 13 && RANKS_TOTAL === 117 && CRAFTS.every(([, , steps]) => steps.length === 9));
 ok('ranks earned counts steps', ranksEarned(stageCover()) === 41);
 const yd = computeYardDecision(stageCover());
@@ -52,6 +52,8 @@ const kc = k.crowns; ok('order fills and pays', fillOrder(k, 0) && k.crowns === 
 const fw = stageFair(); const fd = computeFair(fw);
 ok('fair priced from goods', fd.jam === 14 && fd.vials === 9 && fd.soup === 18 && fd.drop > fd.hold && fd.ledgerLine.includes('beat Marta'));
 const fc = fw.crowns; ok('fair sells out', applyFair(fw, 'Z') && fw.crowns === fc + fd.drop && fw.goods['berry-jam'] === 0);
-ok('rival gap from board', rivalGap(stageCover()).gap === 263 && rivalGap(stageFair()).name === 'Marta Vane');
+ok('rival gap from board', rivalGap(stageCover()).gap === 263 && rivalGap(stageFair()) === null);
+const vw = stageVerdict(); const vd = computeVerdict(vw);
+ok('verdict grade S six digits first', vd.grade === 'S' && vd.total === 112640 && vd.rows[0].you && vd.lead === 13930);
 console.log(`selftest ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

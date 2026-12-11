@@ -184,19 +184,19 @@ export const ORDERS = [];
   }
 }
 export const CRAFTS = [
-  ['Ploughing', (w) => w.ploughedTotal, [2, 8, 16, 28, 44, 64, 88, 116, 150]],
-  ['Sowing', (w) => Object.values(w.seeds).reduce((a, b) => a + b, 0), [10, 30, 60, 100, 160, 240, 340, 460, 600]],
-  ['Harvest', (w) => w.harvestedTotal, [5, 20, 45, 80, 130, 200, 290, 400, 540]],
-  ['Kitchen', (w) => w.goodsMade, [2, 6, 12, 20, 32, 48, 68, 92, 122]],
-  ['Orders', (w) => w.ordersFilled, [1, 4, 8, 14, 22, 34, 50, 72, 100]],
-  ['Market', (w) => w.soldTotal, [400, 1000, 1800, 2800, 4200, 6000, 8400, 11500, 15500]],
-  ['Frost craft', (w) => w.mulchedTotal, [2, 6, 12, 22, 36, 54, 76, 104, 140]],
-  ['Stonework', (w) => w.plots.filter(p => p.walled).length, [2, 6, 12, 18, 24, 32, 40, 44, 48]],
-  ['Building', (w) => w.ownedUpgrades.length, [2, 6, 11, 17, 24, 36, 54, 78, 110]],
-  ['Variety', (w) => new Set(w.plots.filter(p => p.crop).map(p => cropById(p.crop).family)).size, [2, 3, 4, 5, 6, 7, 8, 10, 12]],
-  ['Seasons', (w) => w.day + (w.year - 1) * 112, [7, 28, 56, 84, 112, 168, 224, 336, 448]],
-  ['Medals', (w) => w.medals.length, [8, 20, 38, 60, 88, 100, 108, 116, 123]],
-  ['Crowns', (w) => w.crowns, [700, 1100, 1600, 2300, 3200, 4400, 6000, 8100, 10800]],
+  ['Ploughing',(w)=>w.ploughedTotal,[2,8,16,28,44,64,88,116,150]],
+  ['Sowing',(w)=>Object.values(w.seeds).reduce((a,b)=>a + b,0),[10,30,60,100,160,240,340,460,600]],
+  ['Harvest',(w)=>w.harvestedTotal,[5,20,45,80,130,200,290,400,540]],
+  ['Kitchen',(w)=>w.goodsMade,[2,6,12,20,32,48,68,92,122]],
+  ['Orders',(w)=>w.ordersFilled,[1,4,8,14,22,34,50,72,100]],
+  ['Market',(w)=>w.soldTotal,[400,1000,1800,2800,4200,6000,8400,11500,15500]],
+  ['Frost craft',(w)=>w.mulchedTotal,[2,6,12,22,36,54,76,104,140]],
+  ['Stonework',(w)=>w.plots.filter(p=>p.walled).length,[2,6,12,18,24,32,40,44,48]],
+  ['Building',(w)=>w.ownedUpgrades.length,[2,6,11,17,24,36,54,78,110]],
+  ['Variety',(w)=>new Set(w.plots.filter(p=>p.crop).map(p=>cropById(p.crop).family)).size,[2,3,4,5,6,7,8,10,12]],
+  ['Seasons',(w)=>w.day + (w.year - 1) * 112,[7,28,56,84,112,168,224,336,448]],
+  ['Medals',(w)=>w.medals.length,[8,20,38,60,88,110,132,156,180]],
+  ['Crowns',(w)=>w.crowns,[700,1100,1600,2300,3200,4400,6000,8100,10800]],
 ];
 export const RANKS_TOTAL = CRAFTS.length * 9;
 export function ranksEarned(w) {
@@ -265,26 +265,35 @@ export function applyFair(w, key) {
 export const MEDALS = [];
 {
   const counters = [
-    ['harvest', 'Harvester', (w) => w.harvestedTotal, [1, 10, 25, 50, 75, 150]],
-    ['seller', 'Sun-Sweet Seller', (w) => w.soldTotal, [300, 800, 1200, 2000, 3000, 6000]],
-    ['mulch', 'Frost Friend', (w) => w.mulchedTotal, [1, 4, 8, 12, 30, 60]],
-    ['kitchen', 'Kitchen Keeper', (w) => w.goodsMade, [1, 3, 6, 10, 15, 30]],
-    ['orders', 'Order Runner', (w) => w.ordersFilled, [1, 3, 5, 8, 12, 24]],
-    ['basket', 'Full Basket', (w) => Object.values(w.basket).reduce((a, b) => a + b, 0), [5, 10, 15, 20, 35, 50]],
-    ['crowns', 'Crown Keeper', (w) => w.crowns, [600, 800, 1200, 1600, 2800, 4500]],
-    ['days', 'Season Hand', (w) => w.day + (w.year - 1) * 112, [3, 7, 14, 28, 56, 112]],
-    ['plough', 'Furrow Turner', (w) => w.ploughedTotal, [1, 6, 12, 20, 30, 48]],
-    ['variety', 'Full Almanac', (w) => Object.values(w.basket).filter(n => n > 0).length, [2, 4, 6, 8, 16, 24]],
-    ['walls', 'Terrace Warden', (w) => w.plots.filter(p => p.walled).length, [1, 2, 4, 6, 12, 24]],
-    ['upgrades', 'Builder', (w) => w.ownedUpgrades.length, [1, 3, 6, 10, 16, 24]],
-    ['seeds', 'Seed Keeper', (w) => Object.values(w.seeds).reduce((a, b) => a + b, 0), [10, 25, 50, 80, 120, 200]],
-    ['goods', 'Shelf Stocker', (w) => Object.values(w.goods).reduce((a, b) => a + b, 0), [1, 4, 8, 14, 22, 36]],
-    ['ripe', 'Ripe Rows', (w) => w.plots.filter(p => isRipe(p)).length, [1, 4, 8, 12, 20, 32]],
-    ['mulchplots', 'Mulched Beds', (w) => w.plots.filter(p => p.mulch > 0).length, [1, 3, 6, 10, 16, 24]],
-    ['families', 'Family Farmer', (w) => new Set(w.plots.filter(p => p.crop).map(p => cropById(p.crop).family)).size, [1, 2, 4, 6, 8, 10]],
-    ['energy', 'Early Riser', (w) => w.energy, [60, 80, 100, 110, 120, 140]],
-    ['frostrow', 'Frost Walker', (w) => w.frostRow + 1, [1, 2, 3, 4, 5, 6]],
-    ['medals', 'Medal Collector', (w) => w.medals.length, [5, 10, 20, 35, 55, 80]],
+  ['harvest','Harvester',(w)=>w.harvestedTotal,[1,10,25,50,75,150]],
+  ['seller','Sun-Sweet Seller',(w)=>w.soldTotal,[300,800,1200,2000,3000,6000]],
+  ['mulch','Frost Friend',(w)=>w.mulchedTotal,[1,4,8,12,30,60]],
+  ['kitchen','Kitchen Keeper',(w)=>w.goodsMade,[1,3,6,10,15,30]],
+  ['orders','Order Runner',(w)=>w.ordersFilled,[1,3,5,8,12,24]],
+  ['basket','Full Basket',(w)=>Object.values(w.basket).reduce((a,b)=>a + b,0),[5,10,15,20,35,50]],
+  ['crowns','Crown Keeper',(w)=>w.crowns,[600,800,1200,1600,2800,4500]],
+  ['days','Season Hand',(w)=>w.day + (w.year - 1) * 112,[3,7,14,28,56,112]],
+  ['plough','Furrow Turner',(w)=>w.ploughedTotal,[1,6,12,20,30,48]],
+  ['variety','Full Almanac',(w)=>Object.values(w.basket).filter(n=>n > 0).length,[2,4,6,8,16,24]],
+  ['walls','Terrace Warden',(w)=>w.plots.filter(p=>p.walled).length,[1,2,4,6,12,24]],
+  ['upgrades','Builder',(w)=>w.ownedUpgrades.length,[1,3,6,10,16,24]],
+  ['seeds','Seed Keeper',(w)=>Object.values(w.seeds).reduce((a,b)=>a + b,0),[10,25,50,80,120,200]],
+  ['goods','Shelf Stocker',(w)=>Object.values(w.goods).reduce((a,b)=>a + b,0),[1,4,8,14,22,36]],
+  ['ripe','Ripe Rows',(w)=>w.plots.filter(p=>isRipe(p)).length,[1,4,8,12,20,32]],
+  ['mulchplots','Mulched Beds',(w)=>w.plots.filter(p=>p.mulch > 0).length,[1,3,6,10,16,24]],
+  ['families','Family Farmer',(w)=>new Set(w.plots.filter(p=>p.crop).map(p=>cropById(p.crop).family)).size,[1,2,4,6,8,10]],
+  ['energy','Early Riser',(w)=>w.energy,[60,80,100,110,120,140]],
+  ['frostrow','Frost Walker',(w)=>w.frostRow + 1,[1,2,3,4,5,6]],
+  ['medals','Medal Collector',(w)=>w.medals.length,[5,10,20,35,55,80]],
+  ['terraces','Wallwright',(w)=>[0,1,2,3,4,5].filter(r=>w.plots.filter(p=>p.row === r).every(p=>p.walled)).length,[1,2,3,4,5,6]],
+  ['treasury','Treasury Keeper',(w)=>w.crowns,[8e3,2e4,45e3,8e4,12e4,18e4]],
+  ['ledger','Ledger Master',(w)=>w.soldTotal,[1e4,3e4,6e4,1e5,15e4,22e4]],
+  ['reaping','Grand Reaper',(w)=>w.harvestedTotal,[200,350,500,700,950,1250]],
+  ['contracts','Contract Baron',(w)=>w.ordersFilled,[30,48,66,88,112,140]],
+  ['cellar','Cellar Master',(w)=>w.goodsMade,[40,65,90,120,155,200]],
+  ['years','Year Walker',(w)=>w.day + (w.year - 1) * 112,[140,196,252,336,420,560]],
+  ['estate','Estate Builder',(w)=>w.ownedUpgrades.length,[32,52,72,96,120,144]],
+  ['frostline','Frostline Keeper',(w)=>w.mulchedTotal + w.plots.filter(p=>p.walled).length,[30,55,85,120,160,210]],
   ];
   const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   for (const [base, name, get, steps] of counters)
@@ -293,6 +302,9 @@ export const MEDALS = [];
     { id: 'high-terrace', name: 'High Terrace', test: (w) => w.plots.some(p => p.row === 0 && isRipe(p)) },
     { id: 'glasshouse', name: 'Glasshouse Keeper', test: (w) => w.upgrades.glasshouse },
     { id: 'lantern', name: 'Lantern Fair', test: (w) => w.season === 3 && w.soldTotal >= 500 },
+    { id: 'nothing-lost', name: 'Nothing Lost', test: (w) => w.year >= 2 && w.soldTotal >= 100000 },
+    { id: 'village-first', name: 'Village First', test: (w) => w.board.find(r => r.you).score > Math.max(...w.board.filter(r => !r.you).map(r => r.score)) },
+    { id: 'grade-s', name: 'Grade S Season', test: (w) => w.crowns >= 100000 },
   );
 }
 export function buyUpgrade(w, id) {
@@ -310,6 +322,16 @@ export function buyUpgrade(w, id) {
 export function checkMedals(w) {
   for (const m of MEDALS)
     if (!w.medals.includes(m.id) && m.test(w)) { w.medals.push(m.id); w.toast = `Medal: ${m.name}`; }
+}
+export function computeVerdict(w){
+  const lines=w.ledgerLines ||[];
+  const total=lines.reduce((sum,[,v])=>sum+v,0);
+  const goal=w.seasonGoal || 60000;
+  const grade=total>=goal*1.6?'S':total>=goal*1.25?'A':total>=goal?'B':'C';
+  const rows=[...w.board].sort((a,b)=>b.score-a.score);
+  const lead=rows[0].score-rows[1].score;
+  return{lines,total,goal,grade,rows,lead,
+    headline:`YEAR ${w.year - 1} CLOSED \u00b7 NOTHING LOST TO THE FROST`};
 }
 export function rivalGap(w) {
   const you = w.board.find(r => r.you), ahead = w.board.filter(r => !r.you && r.score > you.score)

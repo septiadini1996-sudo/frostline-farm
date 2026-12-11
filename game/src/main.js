@@ -1,7 +1,7 @@
 import { W, H } from './config.js';
 import { newWorld, computeDecision } from './world.js';
 import { drawSky, drawFarmstead, drawTerraces, drawFarmer, drawStream, drawWeatherFx, pill, drawRightProps } from './render.js';
-import { drawTopBar, drawStakesBanner, drawDecisionPanel, drawBottomBar, drawFooter, drawYard, drawFair } from './panels.js';
+import { drawTopBar, drawStakesBanner, drawDecisionPanel, drawBottomBar, drawFooter, drawYard, drawFair, drawVerdict } from './panels.js';
 import { SHOTS } from './shots.js';
 import { bindInput } from './input.js';
 const canvas = document.getElementById('game');
@@ -19,7 +19,7 @@ const shot = params.get('shot');
 const game = { world: newWorld(7), screen: 'play', ledger: null };
 if (shot && SHOTS[shot]) {
   const staged = SHOTS[shot]();
-  game.world = staged; game.screen = shot === 'yard' ? 'yard' : shot === 'fair' ? 'fair' : 'play';
+  game.world = staged; game.screen = shot === 'yard' ? 'yard' : shot === 'fair' ? 'fair' : shot === 'verdict' ? 'verdict' : 'play';
 } else {
   game.world.decision = computeDecision(game.world);
   bindInput(canvas, game);
@@ -42,6 +42,8 @@ function frame() {
     drawYard(ctx, w);
   } else if (game.screen === 'fair') {
     drawFair(ctx, w);
+  } else if (game.screen === 'verdict') {
+    drawVerdict(ctx, w);
   } else {
     drawPlay(w);
   }

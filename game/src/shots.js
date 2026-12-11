@@ -65,11 +65,11 @@ export function stageYard() {
 }
 export function stageFair() {
   const w = stageCover();
-  w.noHand = true; w.year = 2; w.day = 21; w.clock = 18 * 60 + 40; w.crowns = 12418; w.energy = 72;
-  progress(w, 4, 96, 41, 57); w.ranksStaged = 84; w.upgrades.glasshouse = true; w.upgrades.stonewalls = true;
+  w.noHand = true; w.year = 2; w.day = 21; w.clock = 18 * 60 + 40; w.crowns = 124418; w.energy = 72;
+  progress(w, 6, 126, 78, 121); w.ranksStaged = 102; w.upgrades.glasshouse = true; w.upgrades.stonewalls = true;
   w.weather = { id: 'sun', name: 'Sun' };
   w.decision = null; w.callouts = [];
-  w.board[0].score = 4612; w.board[1].score = 4398; w.board[2].score = 3905; w.board[3].score = 3210;
+  w.board[0].score = 109640; w.board[1].score = 124418; w.board[2].score = 96420; w.board[3].score = 81260;
   Object.assign(w.goods, { 'berry-jam': 14, 'saffron-vial': 9 });
   w.fairSoup = 18; w.goodsMade = 41;
   w.tool = 'basket'; w.selCrop = 'saffron';
@@ -84,4 +84,19 @@ export function stageLoss() {
   w.decision = null; w.callouts = [];
   return w;
 }
-export const SHOTS = { cover: stageCover, frost: stageCover, yard: stageYard, fair: stageFair, loss: stageLoss };
+export function stageVerdict(){
+  const w=stageCover();
+  w.noHand=true;w.year=2;w.day=1;w.season=0;w.clock=6*60;
+  w.crowns=112640;w.energy=128;w.cropsGrown=92;
+  progress(w,5,110,63,102);w.ranksStaged=94;
+  w.upgrades.glasshouse=true;w.upgrades.stonewalls=true;
+  w.weather={id:'sun',name:'Sun'};w.decision=null;w.callouts=[];
+  w.seasonGoal=62000;
+  w.ledgerLines=[['Terrace sales',68420],['Saffron and jam',14980],['Lantern Fair',4554],
+['Salt-cured eggs and honey',9860],['Village orders',14826]];
+  w.soldTotal=w.ledgerLines.reduce((sum,[,v])=>sum+v,0);
+  w.board=[['YOU \u00b7 Frostline','terraces',112640,1],['Marta Vane','market cart',98710],['Berg Sisters','glasshouse',88420],['Henrik Moss','orchard',76980],['Old Bram','mill wheel',71340],['Sister Wren','bee yard',66890],['Tomas Field','barley rows',61240],['Ana Quill','seed shop',55780],['Piotr Vale','goat pens',50360],['Young Nils','new terraces',44920]].map(([name,role,score,you])=>({name,role,score,you:!!you}));
+  w.tool='basket';w.selCrop='saffron';
+  return w;
+}
+export const SHOTS={cover:stageCover,frost:stageCover,yard:stageYard,fair:stageFair,loss:stageLoss,verdict:stageVerdict};
