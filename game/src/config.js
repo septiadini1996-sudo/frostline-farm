@@ -1,5 +1,5 @@
 export const W = 1280, H = 800;
-export const TOP_H = 46, BANNER_H = 40, BOT_Y = 664, FOOT_Y = 766;
+export const TOP_H = 72, BANNER_H = 40, BOT_Y = 664, FOOT_Y = 766;
 export const ROWS = 6, COLS = 8;
 export const TERRACE = { x: 40, y: 238, w: 1008, rowH: 50, gap: 4 };
 export const FIELD_BOTTOM = TERRACE.y + ROWS * TERRACE.rowH + (ROWS - 1) * TERRACE.gap;

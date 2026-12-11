@@ -1,4 +1,4 @@
-import { newWorld, plotAt, computeDecision, UPGRADES } from './world.js';
+import { newWorld, plotAt, computeDecision, priceOf, isRipe, UPGRADES } from './world.js';
 function plant(w, row, col, crop, age, opts = {}) {
   const p = plotAt(w, row, col);
   p.tilled = true; p.ploughed = true; p.crop = crop; p.age = age;
@@ -13,12 +13,17 @@ function fillFarm(w, plan) {
     items.forEach(([crop, age], col) => { if (crop) plant(w, +row, col, crop, age); else tillRow(w, +row, [col]); });
   }
 }
+function progress(w, walled, upgrades, orders, medals) {
+  for (let r = 0; r < walled; r++) for (let c = 0; c < 8; c++) plotAt(w, r, c).walled = true;
+  w.ownedUpgrades = UPGRADES.slice(0, upgrades).map(u => u.id);
+  w.ordersFilled = orders;
+  w.medals = Array.from({ length: medals }, (_, i) => `medal-${i}`);
+}
 export function stageCover() {
   const w = newWorld(11);
   w.day = 9; w.season = 0; w.clock = 15 * 60 + 40; w.crowns = 766; w.energy = 59;
-  w.ordersFilled = 9; w.ranksStaged = 41;
+  w.ranksStaged = 41; progress(w, 1, 52, 9, 18);
   w.board[0].score = 2140; w.board[1].score = 1877; w.board[2].score = 1642; w.board[3].score = 1205;
-  w.ownedUpgrades = UPGRADES.slice(0, 52).map(u => u.id);
   w.weather = { id: 'sun', name: 'Sun' };
   w.forecast = [0, 1, 2, 0, 0, 3, 0];
   w.frostRow = 0; w.frostTonight = 1;
@@ -50,7 +55,8 @@ export function stageCover() {
 }
 export function stageYard() {
   const w = stageCover();
-  w.day = 9; w.clock = 15 * 60 + 40; w.crowns = 4795; w.energy = 98;
+  w.day = 15; w.clock = 15 * 60 + 40; w.crowns = 4795; w.energy = 98;
+  progress(w, 2, 68, 17, 31); w.ranksStaged = 58;
   w.weather = { id: 'sun', name: 'Sun' };
   w.decision = null; w.callouts = [];
   w.livestock = { geese: 6, goats: 4, pigs: 2, hives: 5, trout: 18, eggs: 8, honey: 3 };
@@ -95,7 +101,8 @@ export function stageLedger() {
 }
 export function stageFair() {
   const w = stageCover();
-  w.noHand = true; w.day = 21; w.clock = 18 * 60 + 40; w.crowns = 918; w.energy = 72;
+  w.noHand = true; w.year = 2; w.day = 21; w.clock = 18 * 60 + 40; w.crowns = 12418; w.energy = 72;
+  progress(w, 4, 96, 41, 57); w.ranksStaged = 84; w.upgrades.glasshouse = true; w.upgrades.stonewalls = true;
   w.weather = { id: 'sun', name: 'Sun' };
   w.decision = null; w.callouts = [];
   w.board[0].score = 4612; w.board[1].score = 4398; w.board[2].score = 3905; w.board[3].score = 3210;
@@ -104,4 +111,12 @@ export function stageFair() {
   w.tool = 'basket'; w.selCrop = 'saffron';
   return w;
 }
-export const SHOTS = { cover: stageCover, yard: stageYard, ledger: stageLedger, fair: stageFair };
+export function stageLoss() {
+  const w = stageCover();
+  const ripe = w.plots.filter(p => p.row === 1 && isRipe(p));
+  w.loss = { row: 1, beds: ripe.length, value: ripe.reduce((sum, p) => sum + priceOf(w, p), 0), wall: 48 };
+  w.day = 10; w.clock = 7 * 60 + 20; w.crowns = 766; w.frostRow = 1; w.frostTonight = 2;
+  w.decision = null; w.callouts = [];
+  return w;
+}
+export const SHOTS = { cover: stageCover, frost: stageCover, yard: stageYard, ledger: stageLedger, fair: stageFair, loss: stageLoss };

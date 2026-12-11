@@ -311,7 +311,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
     ctx.fillStyle = '#2e1c0e'; ctx.fillRect(lx - 2, -1.6, 17, 2);
   }
   const coat = grad(ctx, -20, -92, 22, -34, [[0,'#c95f43'],[0.55,'#b5533c'],[1,'#93402b']]);
-
   ctx.fillStyle = coat; rr(ctx, -20, -92, 42, 58, 13); ctx.fill();
   ctx.fillStyle = 'rgba(255,226,180,.35)'; rr(ctx, -20, -92, 9, 58, 5); ctx.fill();
   ctx.fillStyle = '#f0dcb4'; rr(ctx, -12, -66, 27, 32, 6); ctx.fill();
@@ -373,7 +372,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
     ctx.strokeStyle = 'rgba(255,230,190,.5)'; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.moveTo(hx + 32, hy - 52); ctx.lineTo(hx - 7, hy + 12); ctx.stroke();
     const blade = grad(ctx, hx - 44, hy, hx + 30, hy - 48, [[0,'#f4f8fb'],[0.6,'#c3ccd6'],[1,'#8d99a6']]);
-
     ctx.strokeStyle = blade; ctx.lineWidth = 8.4;
     ctx.beginPath(); ctx.arc(hx + 6, hy - 26, 40, -2.62, -0.42); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2.6;
@@ -406,7 +404,6 @@ export function drawFarmerRich(ctx, x, y, s, tool, swing) {
     ctx.strokeStyle = 'rgba(255,230,190,.5)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(px + 7, py - 4); ctx.lineTo(hx + 25, hy - 35); ctx.stroke();
     const steel = grad(ctx, px - 26, py - 14, px + 14, py + 6, [[0,'#eef2f6'],[0.55,'#b9c4d0'],[1,'#7e8b99']]);
-
     ctx.fillStyle = steel;
     ctx.beginPath(); ctx.moveTo(px - 30, py + 3); ctx.lineTo(px + 6, py - 12);
     ctx.lineTo(px + 16, py - 2); ctx.lineTo(px - 8, py + 6); ctx.closePath(); ctx.fill();
@@ -424,7 +421,6 @@ export function drawBasketIcon(ctx, x, y, s = 1) {
   orb(ctx, -8, -13, 6.4, '#d93a3a'); orb(ctx, 5, -15, 6.8, '#e8c766'); orb(ctx, 13, -11, 5.4, '#e8842c');
   leaf(ctx, -8, -18, 9, 3.6, -2.2, '#5d9247'); leaf(ctx, 5, -20, 9, 3.6, -0.9, '#6aa84f');
   const body = grad(ctx, -19, 0, 19, 0, [[0,'#c99a5b'],[0.5,'#b5854a'],[1,'#8f6535']]);
-
   ctx.fillStyle = body;
   ctx.beginPath(); ctx.moveTo(-19, -8); ctx.lineTo(19, -8); ctx.lineTo(13, 16); ctx.lineTo(-13, 16); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(90,58,28,.65)'; ctx.lineWidth = 2;
@@ -438,9 +434,7 @@ export function drawBasketIcon(ctx, x, y, s = 1) {
 export function drawToolIconRich(ctx, id, x, y, s = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   const wood = grad(ctx, -16, 16, 16, -16, [[0,'#a06a38'],[0.5,'#8a5a33'],[1,'#6e4525']]);
-
   const steel = grad(ctx, -18, 0, 18, 0, [[0,'#eef2f6'],[0.55,'#c3ccd6'],[1,'#8d99a6']]);
-
   ctx.lineCap = 'round';
   if (id === 'plough' || id === 'hoe') {
     ctx.strokeStyle = '#4a2c17'; ctx.lineWidth = 5;
@@ -455,7 +449,6 @@ export function drawToolIconRich(ctx, id, x, y, s = 1) {
     ctx.strokeStyle = 'rgba(70,84,98,.6)'; ctx.lineWidth = 1.6; ctx.stroke();
   } else if (id === 'seed') {
     const sack = grad(ctx, -15, 0, 15, 0, [[0,'#dcbc7e'],[0.55,'#c9a45c'],[1,'#a87f42']]);
-
     ctx.fillStyle = sack;
     ctx.beginPath(); ctx.moveTo(-9, -8);
     ctx.quadraticCurveTo(-17, 2, -14, 12); ctx.quadraticCurveTo(-12, 18, 0, 18);
@@ -470,7 +463,6 @@ export function drawToolIconRich(ctx, id, x, y, s = 1) {
     ctx.beginPath(); ctx.moveTo(-13, 12); ctx.quadraticCurveTo(0, 16, 13, 12); ctx.stroke();
   } else if (id === 'water') {
     const can = grad(ctx, -14, 0, 14, 0, [[0,'#63b5ae'],[0.55,'#4d9a94'],[1,'#357a76']]);
-
     ctx.fillStyle = can; rr(ctx, -14, -7, 25, 22, 6); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.3)'; rr(ctx, -14, -7, 7, 22, 4); ctx.fill();
     ctx.fillStyle = '#2c6660'; rr(ctx, -9, -13, 14, 7, 3); ctx.fill();
@@ -543,7 +535,6 @@ export function drawWeatherRich(ctx, id, x, y, s = 1) {
   }
   const dark = id === 'storm';
   const g = grad(ctx, 0, -14, 0, 12, [[0,dark ? '#9a968a' : '#f4f7f8'],[1,dark ? '#6e6a5e' : '#bcc9ce']]);
-
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.ellipse(-9, 3, 11, 8, 0, 0, 7); ctx.ellipse(2, -3, 13.4, 10.4, 0, 0, 7);
@@ -558,7 +549,6 @@ export function drawWeatherRich(ctx, id, x, y, s = 1) {
   }
   if (dark) {
     const bolt = grad(ctx, 0, 6, 0, 30, [[0,'#ffe9a8'],[1,'#e8a81c']]);
-
     ctx.fillStyle = bolt;
     ctx.beginPath(); ctx.moveTo(4, 7); ctx.lineTo(-5, 21); ctx.lineTo(2, 21);
     ctx.lineTo(-3, 32); ctx.lineTo(10, 17); ctx.lineTo(2.6, 17); ctx.closePath(); ctx.fill();
