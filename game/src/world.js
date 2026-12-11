@@ -218,7 +218,6 @@ export function computeYardDecision(w) {
   const later = eggs * YARD_PRICES.eggCured;
   return {
     eggs, now, later, nights: YARD_PRICES.cureNights,
-    headline: 'THE YARD EARNS WHILE THE TERRACES SLEEP',
     options: [
       { key: 'Z', label: 'Sell them fresh at the stall', detail: `${now} crowns now`, value: now },
       { key: 'X', label: 'Salt-cure them in the crock', detail: `${later.toLocaleString('en-US')} crowns in ${YARD_PRICES.cureNights} nights`, value: later },

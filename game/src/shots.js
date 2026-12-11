@@ -91,7 +91,7 @@ export function stageVerdict(){
   progress(w,5,110,63,102);w.ranksStaged=94;
   w.upgrades.glasshouse=true;w.upgrades.stonewalls=true;
   w.weather={id:'sun',name:'Sun'};w.decision=null;w.callouts=[];
-  w.seasonGoal=62000;
+  w.seasonGoal=62000;const ripe=w.plots.filter(p=>p.row===1&&isRipe(p));w.loss={night:9,beds:ripe.length,value:ripe.reduce((a,p)=>a+priceOf(w,p),0),wall:48};
   w.ledgerLines=[['Terrace sales',68420],['Saffron and jam',14980],['Lantern Fair',4554],
 ['Salt-cured eggs and honey',9860],['Village orders',14826]];
   w.soldTotal=w.ledgerLines.reduce((sum,[,v])=>sum+v,0);
